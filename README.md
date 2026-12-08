@@ -5,7 +5,7 @@ Libreria UI condivisa in Astro (componenti modulari, stili neutri e font locali)
 ## Installazione in qualsiasi progetto Replit / Astro
 
 ```bash
-pnpm add @workspace/landing-ui@github:bmob-agency/landing-ui
+pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 ```
 
 ## Aggiornamento all’ultima versione
