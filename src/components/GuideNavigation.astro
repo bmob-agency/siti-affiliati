@@ -1,0 +1,151 @@
+---
+interface Props {
+  label: string;
+  items: readonly { href: string; label: string }[];
+  headerSelector: string;
+}
+const { label, items, headerSelector } = Astro.props;
+---
+<guide-navigation data-header-selector={headerSelector}>
+  <nav class="page-index" aria-label={label} data-guide-original>
+    <p>{label}</p>
+    <ul>{items.map(item => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+  </nav>
+  <nav class="guide-fixed" aria-label={`${label}, navigazione rapida`} data-guide-fixed hidden>
+    <div class="wrap guide-fixed-inner">
+      <ul class="guide-links">{items.map(item => <li><a href={item.href}><span>{item.label}</span></a></li>)}</ul>
+    </div>
+  </nav>
+</guide-navigation>
+<script>
+  class GuideNavigation extends HTMLElement {
+    private cleanup?: () => void;
+    connectedCallback() {
+      const original = this.querySelector<HTMLElement>("[data-guide-original]");
+      const fixed = this.querySelector<HTMLElement>("[data-guide-fixed]");
+      const strip = this.querySelector<HTMLUListElement>(".guide-links");
+      const header = document.querySelector<HTMLElement>(this.dataset.headerSelector ?? "");
+      if (!original || !fixed || !strip || !header) return;
+      const links = Array.from(fixed.querySelectorAll<HTMLAnchorElement>("a"));
+      const targets = links.flatMap(link => {
+        const element = document.getElementById(link.hash.slice(1));
+        return element ? [{ element, link, href: link.getAttribute("href")! }] : [];
+      });
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
+      const root = document.documentElement;
+      const oldOffset = root.style.getPropertyValue("--guide-scroll-offset");
+      const margins = Array.from(document.querySelectorAll<HTMLElement>("main [id]"))
+        .map(element => ({ element, value: element.style.scrollMarginTop }));
+      margins.forEach(({ element }) => { element.style.scrollMarginTop = "var(--guide-scroll-offset, 90px)"; });
+      let frame = 0;
+      let offset = 0;
+      let activeLink: HTMLAnchorElement | undefined;
+      let stripWidth = 0;
+      let wasStuck = false;
+      const headerBottom = () => Math.max(0, header.getBoundingClientRect().bottom);
+      const update = () => {
+        const top = headerBottom();
+        const stuck = original.getBoundingClientRect().bottom <= top;
+        fixed.hidden = !stuck;
+        this.style.setProperty("--guide-header-bottom", `${top}px`);
+        offset = top + (stuck ? fixed.getBoundingClientRect().height : 0) + 16;
+        root.style.setProperty("--guide-scroll-offset", `${offset}px`);
+        // L'ordine dei link può differire dall'ordine fisico delle sezioni.
+        const ordered = targets.map(target => ({ ...target, top: target.element.getBoundingClientRect().top }))
+          .sort((a, b) => a.top - b.top);
+        const active = ordered.filter(target => target.top <= offset + 12).at(-1) ?? ordered[0];
+        links.forEach(link => {
+          if (link === active?.link) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        });
+        // Mostra la pill attiva senza spostare verticalmente la pagina.
+        // Non contrastare lo swipe dell’utente finché non cambia sezione.
+        const width = strip.clientWidth;
+        if (stuck && active && (active.link !== activeLink || !wasStuck || width !== stripWidth)) {
+          const bounds = strip.getBoundingClientRect();
+          const pill = active.link.getBoundingClientRect();
+          const delta = pill.left < bounds.left + 4 ? pill.left - bounds.left - 4
+            : pill.right > bounds.right - 4 ? pill.right - bounds.right + 4 : 0;
+          if (delta) strip.scrollTo({ left: strip.scrollLeft + delta, behavior: "instant" });
+        }
+        activeLink = active?.link;
+        stripWidth = width;
+        wasStuck = stuck;
+      };
+      const schedule = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(update);
+      };
+      const navigate = (href: string) => {
+        const hash = new URL(href, location.href).hash;
+        const target = document.getElementById(hash.slice(1));
+        if (!target) return;
+        // Calcola l'ingombro futuro prima del salto dall'indice ancora visibile.
+        const hidden = fixed.hidden;
+        fixed.hidden = false;
+        this.style.setProperty("--guide-header-bottom", `${headerBottom()}px`);
+        root.style.setProperty("--guide-scroll-offset", `${headerBottom() + fixed.getBoundingClientRect().height + 16}px`);
+        fixed.hidden = hidden;
+        if (location.hash !== hash) history.pushState(null, "", hash);
+        target.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      };
+      this.addEventListener("click", event => {
+        if (!(event instanceof MouseEvent) || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
+        if (!link) return;
+        event.preventDefault();
+        navigate(link.getAttribute("href")!);
+      }, options);
+      window.addEventListener("scroll", schedule, { ...options, passive: true });
+      window.addEventListener("resize", schedule, options);
+      window.addEventListener("hashchange", schedule, options);
+      window.addEventListener("popstate", schedule, options);
+      const resize = new ResizeObserver(schedule);
+      resize.observe(header);
+      resize.observe(original);
+      resize.observe(fixed);
+      update();
+      // Anche un accesso diretto a un'ancora deve lasciare il titolo scoperto.
+      const initialHash = location.hash;
+      frame = requestAnimationFrame(() => {
+        update();
+        const target = document.getElementById(initialHash.slice(1));
+        if (target && !fixed.hidden) target.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+      this.cleanup = () => {
+        controller.abort();
+        resize.disconnect();
+        cancelAnimationFrame(frame);
+        margins.forEach(({ element, value }) => { element.style.scrollMarginTop = value; });
+        if (oldOffset) root.style.setProperty("--guide-scroll-offset", oldOffset);
+        else root.style.removeProperty("--guide-scroll-offset");
+      };
+    }
+    disconnectedCallback() { this.cleanup?.(); }
+  }
+  if (!customElements.get("guide-navigation")) customElements.define("guide-navigation", GuideNavigation);
+</script>
+<style>
+  guide-navigation { display: block; }
+  .guide-fixed { position: fixed; top: var(--guide-header-bottom, 68px); inset-inline: 0; z-index: 40; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 4px 10px rgb(0 0 0 / .05); }
+  .guide-fixed[hidden] { display: none; }
+  .guide-fixed-inner { padding-block: .45rem; }
+  .guide-links { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+  .guide-links a { display: flex; align-items: center; min-height: 44px; padding: .55rem .85rem; border-radius: 4px; color: var(--link); text-decoration: none; font-size: .95rem; font-weight: 600; }
+  .guide-links a[aria-current="location"] { background: color-mix(in srgb, var(--link) 7%, var(--paper)); color: var(--link); text-decoration: underline; text-underline-offset: .2em; border-radius: 999px; }
+  .guide-links a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .guide-links a:focus-visible { outline: 2px solid var(--link); outline-offset: -3px; }
+  @media (max-width: 1100px) {
+    .guide-fixed-inner { padding-block: .125rem; }
+    .guide-links { flex-wrap: nowrap; overflow-x: auto; gap: .5rem; padding-block: 2px; scrollbar-width: none; }
+    .guide-links::-webkit-scrollbar { display: none; }
+    .guide-links li { flex: none; }
+    .guide-links a { padding: 0; white-space: nowrap; border-radius: 999px; color: var(--ink-soft); font-size: .8125rem; font-weight: 500; line-height: 1.25; }
+    .guide-links a span { padding: .35rem .7rem; border: 1px solid var(--line); border-radius: inherit; background: var(--paper); }
+    .guide-links a[aria-current="location"] { background: transparent; color: var(--link); }
+    .guide-links a[aria-current="location"] span { background: color-mix(in srgb, var(--link) 7%, var(--paper)); border-color: color-mix(in srgb, var(--link) 20%, var(--paper)); }
+    .guide-links a:focus-visible { outline: none; }
+    .guide-links a:focus-visible span { outline: 2px solid var(--link); outline-offset: -2px; }
+  }
+</style>

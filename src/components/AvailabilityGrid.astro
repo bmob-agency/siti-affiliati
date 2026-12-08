@@ -1,0 +1,14 @@
+---
+/** Solo layout: gli snippet ufficiali autorizzati vanno nello slot, senza titoli aggiunti. */
+---
+<div class="availability-grid"><slot /></div>
+<style>
+  .availability-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 80vw; align-items: start; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .availability-grid::-webkit-scrollbar { display: none; }
+  .availability-grid > :global(*) { min-width: 0; min-height: 360px; padding: 1rem; scroll-snap-align: start; }
+  .availability-grid > :global([hidden]),
+  .availability-grid > :global(.is-collapsed) { display: none; }
+  @media (min-width: 600px) {
+    .availability-grid { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow-x: visible; scroll-snap-type: none; }
+  }
+</style>

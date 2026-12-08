@@ -1,0 +1,13 @@
+---
+/** Primitiva portabile: intestazione di sezione con occhiello, titolo e introduzione. */
+interface Props { kicker?: string; title: string; titleId: string; intro?: string; align?: "start" | "split" }
+const { kicker, title, titleId, intro, align = "start" } = Astro.props;
+---
+<header class:list={["ps", align === "split" && "ps-split"]}>
+  <div>
+    {kicker && <p class="kicker">{kicker}</p>}
+    <h2 id={titleId}>{title}</h2>
+  </div>
+  {intro && <p class="ps-intro">{intro}</p>}
+  <slot />
+</header>

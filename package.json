@@ -1,0 +1,37 @@
+{
+  "name": "@workspace/landing-ui",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
+    "./CoastalRouteMap.astro": "./src/components/CoastalRouteMap.astro",
+    "./DepartureLocations.astro": "./src/components/DepartureLocations.astro",
+    "./DestinationContext.astro": "./src/components/DestinationContext.astro",
+    "./DestinationSights.astro": "./src/components/DestinationSights.astro",
+    "./FinalActivityCta.astro": "./src/components/FinalActivityCta.astro",
+    "./GuideNavigation.astro": "./src/components/GuideNavigation.astro",
+    "./HeaderTourLink.astro": "./src/components/HeaderTourLink.astro",
+    "./OperatorLinks.astro": "./src/components/OperatorLinks.astro",
+    "./PlanningIcon.astro": "./src/components/PlanningIcon.astro",
+    "./PlanningSections.astro": "./src/components/PlanningSections.astro",
+    "./PortableCard.astro": "./src/components/PortableCard.astro",
+    "./PortableQaList.astro": "./src/components/PortableQaList.astro",
+    "./PortableSection.astro": "./src/components/PortableSection.astro",
+    "./TourFilterBar.astro": "./src/components/TourFilterBar.astro",
+    "./styles/fonts.css": "./src/styles/fonts.css",
+    "./styles/portable.css": "./src/styles/portable.css",
+    "./styles/guide-index.css": "./src/styles/guide-index.css"
+  },
+  "peerDependencies": {
+    "astro": ">=5.0.0"
+  },
+  "files": [
+    "src",
+    "package.json",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bmob-agency/landing-ui.git"
+  }
+}

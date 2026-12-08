@@ -1,0 +1,281 @@
+---
+export type ContextIcon = "pin" | "unesco" | "compass" | "waves" | "shield";
+
+export interface ContextItem {
+  title: string;
+  text: string;
+  icon?: ContextIcon;
+}
+
+export interface ContextFact {
+  label: string;
+  value: string;
+  icon?: ContextIcon;
+}
+
+export interface ContextMapPin {
+  x: number;
+  y: number;
+  label: string;
+  sublabel?: string;
+  role: "primary" | "reference";
+  align?: "start" | "middle" | "end";
+  dy?: number;
+}
+
+export interface ContextMap {
+  ariaLabel: string;
+  caption?: string;
+  coordinates?: string;
+  seaLabel?: string;
+  seaLabelPos?: { x: number; y: number };
+  landPath: string;
+  highlightPath?: string;
+  pins: readonly ContextMapPin[];
+}
+
+export interface ContextPhoto {
+  src: string;
+  srcSet?: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+interface Props {
+  id?: string;
+  title: string;
+  intro?: string;
+  facts?: readonly ContextFact[];
+  map?: ContextMap;
+  photo?: ContextPhoto;
+  basePath?: string;
+  items: readonly ContextItem[];
+}
+
+const {
+  id = "territorio",
+  title,
+  intro = "",
+  facts = [],
+  map,
+  photo,
+  basePath = "/",
+  items,
+} = Astro.props;
+
+if (!items.length) throw new Error("DestinationContext richiede almeno un blocco informativo.");
+
+const resolveUrl = (src: string) =>
+  /^https?:\/\//i.test(src) ? src : `${basePath}${src.replace(/^\/+/, "")}`;
+
+const resolveSrcSet = (srcSet?: string) =>
+  srcSet
+    ? srcSet
+        .split(",")
+        .map((entry) => {
+          const parts = entry.trim().split(/\s+/);
+          return parts.length ? [resolveUrl(parts[0]), ...parts.slice(1)].join(" ") : "";
+        })
+        .filter(Boolean)
+        .join(", ")
+    : undefined;
+---
+<section class="wrap dest-context" id={id} aria-labelledby={`${id}-h`} data-destination-context>
+  <header class="dest-context-head">
+    <h2 id={`${id}-h`}>{title}</h2>
+    {intro && <p>{intro}</p>}
+  </header>
+
+  {facts.length > 0 && (
+    <dl class="dest-context-facts">
+      {facts.map((fact) => (
+        <div class="dest-fact">
+          <dt>
+            {fact.icon && (
+              <span class="dest-icon dest-icon--sm" aria-hidden="true">
+                {fact.icon === "pin" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+                )}
+                {fact.icon === "unesco" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 20h20M12 3 3 7.5V10h18V7.5L12 3Z" /></svg>
+                )}
+                {fact.icon === "shield" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+                )}
+                {fact.icon === "waves" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /></svg>
+                )}
+                {fact.icon === "compass" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z" /></svg>
+                )}
+              </span>
+            )}
+            <span>{fact.label}</span>
+          </dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )}
+
+  {(map || photo) && (
+    <div class:list={["dest-context-media", map && photo && "is-split"]}>
+      {map && (
+        <div class="dest-context-map" data-context-map>
+          <div class="dest-map-canvas" role="img" aria-label={map.ariaLabel}>
+            <svg viewBox="0 0 460 250" width="460" height="250" class="dest-map-svg" aria-hidden="true" focusable="false">
+              <rect width="460" height="250" fill="#f7f7f7" />
+              <g stroke="#ebebeb" stroke-width="1">
+                <line x1="0" y1="62" x2="460" y2="62" />
+                <line x1="0" y1="125" x2="460" y2="125" />
+                <line x1="0" y1="188" x2="460" y2="188" />
+                <line x1="115" y1="0" x2="115" y2="250" />
+                <line x1="230" y1="0" x2="230" y2="250" />
+                <line x1="345" y1="0" x2="345" y2="250" />
+              </g>
+              <path d={map.landPath} fill="#eeeeee" stroke="#cccccc" stroke-width="1.6" stroke-linejoin="round" />
+              {map.highlightPath && (
+                <path d={map.highlightPath} fill="none" stroke="#0071eb" stroke-width="4" stroke-linecap="round" opacity="0.32" />
+              )}
+              {map.seaLabel && (
+                <text
+                  x={map.seaLabelPos?.x ?? 112}
+                  y={map.seaLabelPos?.y ?? 206}
+                  class="dest-map-sea"
+                >{map.seaLabel}</text>
+              )}
+              {map.pins.map((pin) => {
+                const isPrimary = pin.role === "primary";
+                const align = pin.align ?? "start";
+                const dx = align === "end" ? -10 : align === "middle" ? 0 : 10;
+                const dy = pin.dy ?? (isPrimary ? -10 : -8);
+                return (
+                  <g class={`dest-pin dest-pin--${pin.role}`}>
+                    {isPrimary && <circle cx={pin.x} cy={pin.y} r="13" fill="#0071eb" opacity="0.14" />}
+                    <circle
+                      cx={pin.x}
+                      cy={pin.y}
+                      r={isPrimary ? 5.2 : 3.6}
+                      fill={isPrimary ? "#0071eb" : "#6a6a6a"}
+                      stroke="#ffffff"
+                      stroke-width={isPrimary ? 2 : 1.5}
+                    />
+                    <text x={pin.x + dx} y={pin.y + dy} text-anchor={align} class={isPrimary ? "dest-pin-label dest-pin-label--primary" : "dest-pin-label"}>
+                      {pin.label}
+                    </text>
+                    {pin.sublabel && (
+                      <text x={pin.x + dx} y={pin.y + dy + 13} text-anchor={align} class="dest-pin-sub">
+                        {pin.sublabel}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+          {(map.caption || map.coordinates) && (
+            <div class="dest-map-meta">
+              {map.caption && <span>{map.caption}</span>}
+              {map.coordinates && <span class="dest-map-coords">{map.coordinates}</span>}
+            </div>
+          )}
+        </div>
+      )}
+
+      {photo && (
+        <div class="dest-context-photo">
+          <img
+            src={resolveUrl(photo.src)}
+            srcset={resolveSrcSet(photo.srcSet)}
+            sizes={photo.srcSet ? "(max-width: 760px) 100vw, 48vw" : undefined}
+            alt={photo.alt}
+            width={photo.width}
+            height={photo.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      )}
+    </div>
+  )}
+
+  <div class="dest-context-grid">
+    {items.map((item) => (
+      <div class="dest-context-card">
+        <div class="dest-card-head">
+          {item.icon && (
+            <span class="dest-icon dest-icon--card" aria-hidden="true">
+              {item.icon === "pin" && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+              )}
+              {item.icon === "unesco" && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 20h20M12 3 3 7.5V10h18V7.5L12 3Z" /></svg>
+              )}
+              {item.icon === "shield" && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+              )}
+              {item.icon === "waves" && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /></svg>
+              )}
+              {item.icon === "compass" && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z" /></svg>
+              )}
+            </span>
+          )}
+          <h3>{item.title}</h3>
+        </div>
+        <p>{item.text}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .dest-context { padding-block: clamp(2.25rem, 5vw, 3.75rem); scroll-margin-top: 90px; border-top: 1px solid var(--line); }
+  .dest-context-head { width: 100%; max-width: none; margin-bottom: 1.25rem; }
+  .dest-context-head h2 { width: 100%; max-width: none; text-wrap: wrap; margin: 0 0 .65rem; font-size: clamp(1.5rem, 3vw, 2.15rem); line-height: 1.15; letter-spacing: -.03em; font-weight: 600; }
+  .dest-context-head p { width: 100%; max-width: none; margin: 0; color: var(--ink-soft); font-size: 1rem; line-height: 1.68; }
+
+  .dest-context-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin: 0 0 1.35rem; padding: 0; }
+  .dest-fact { padding: .8rem .95rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  .dest-fact dt { display: flex; align-items: center; gap: .4rem; font-size: .78rem; font-weight: 500; color: var(--ink-soft); margin: 0 0 .25rem; }
+  .dest-fact dd { margin: 0; font-size: .92rem; font-weight: 600; color: var(--ink); line-height: 1.35; }
+
+  .dest-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; color: var(--link); }
+  .dest-icon--sm svg { width: 15px; height: 15px; }
+  .dest-icon--card { width: 34px; height: 34px; border-radius: 8px; background: rgba(0, 113, 235, 0.08); }
+  .dest-icon--card svg { width: 18px; height: 18px; }
+
+  .dest-context-media { display: grid; grid-template-columns: 1fr; gap: clamp(1rem, 2.5vw, 1.5rem); margin-bottom: 1.35rem; }
+  .dest-context-media.is-split { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: stretch; }
+  .dest-context-map { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #ffffff; }
+  .dest-map-canvas { flex: 1 1 auto; display: flex; background: #f7f7f7; }
+  .dest-map-svg { display: block; width: 100%; height: 100%; min-height: 205px; object-fit: cover; }
+  .dest-map-sea { font: 500 11px var(--font-body); fill: #767676; letter-spacing: .12em; text-transform: uppercase; }
+  .dest-pin-label { font: 500 11.5px var(--font-body); fill: var(--ink-soft); }
+  .dest-pin-label--primary { font: 600 12.5px var(--font-body); fill: var(--ink); }
+  .dest-pin-sub { font: 500 10px var(--font-body); fill: var(--ink-soft); }
+  .dest-map-meta { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .55rem .9rem; border-top: 1px solid var(--line); background: #ffffff; font-size: .78rem; color: var(--ink-soft); }
+  .dest-map-coords { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink-soft); }
+
+  .dest-context-photo { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #f7f7f7; }
+  .dest-context-photo img { display: block; width: 100%; height: 100%; min-height: 205px; aspect-ratio: 16 / 10; object-fit: cover; }
+
+  .dest-context-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 1.5rem); }
+  .dest-context-card { padding: 1.35rem 1.5rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  .dest-card-head { display: flex; align-items: center; gap: .65rem; margin-bottom: .65rem; }
+  .dest-context-card h3 { margin: 0; font-size: 1.1rem; line-height: 1.3; letter-spacing: -.015em; font-weight: 600; color: var(--ink); text-wrap: wrap; }
+  .dest-context-card p { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.68; }
+
+  @media (max-width: 900px) {
+    .dest-context-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .dest-context { padding-block: 1.85rem; }
+    .dest-context-media.is-split { grid-template-columns: 1fr; gap: .85rem; }
+    .dest-map-meta { flex-direction: column; align-items: flex-start; gap: .2rem; }
+    .dest-context-grid { grid-template-columns: 1fr; gap: .85rem; }
+    .dest-context-card { padding: 1.1rem 1.15rem; }
+  }
+</style>

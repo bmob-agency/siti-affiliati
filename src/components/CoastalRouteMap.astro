@@ -1,0 +1,157 @@
+---
+export interface CoastalStop {
+  name: string;
+  role: "boarding" | "coastal" | "no-harbor";
+  note: string;
+  filter?: string;
+}
+
+interface Props {
+  title: string;
+  subtitle: string;
+  ariaLabel: string;
+  legendLabel?: string;
+  compassStart?: string;
+  compassEnd?: string;
+  legend: {
+    boarding: string;
+    coastal: string;
+    noHarbor: string;
+  };
+  stops: readonly CoastalStop[];
+}
+
+const {
+  title,
+  subtitle,
+  ariaLabel,
+  legendLabel = "Legenda",
+  compassStart = "",
+  compassEnd = "",
+  legend,
+  stops,
+} = Astro.props;
+
+// Calcola coordinate armoniche lungo la curva costiera per qualsiasi numero di tappe (es. 3–8)
+const waveY = [122, 144, 118, 102, 92, 108, 96, 114];
+const coords = stops.map((_, index) => {
+  const ratio = stops.length <= 1 ? 0.5 : index / (stops.length - 1);
+  const x = Math.round(74 + ratio * (886 - 74));
+  const y = waveY[index % waveY.length];
+  return { x, y };
+});
+---
+<div class="wrap coastal-map-wrap" data-coastal-route-map>
+  <div class="coastal-map" role="region" aria-labelledby="coastal-map-title">
+    <header class="coastal-map-head">
+      <h3 id="coastal-map-title">{title}</h3>
+      <p>{subtitle}</p>
+    </header>
+
+    <div class="coastal-svg-shell" role="img" aria-label={ariaLabel}>
+      <svg viewBox="0 0 960 225" width="960" height="225" class="coastal-svg" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="ct-sea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f2f2f2" />
+            <stop offset="100%" stop-color="#fafafa" />
+          </linearGradient>
+        </defs>
+
+        <path d="M 0,118 C 90,110 140,152 210,148 C 280,144 300,118 355,116 C 420,114 450,98 490,98 C 545,98 585,84 628,88 C 675,92 710,110 760,106 C 815,102 855,92 960,94 L 960,225 L 0,225 Z" fill="url(#ct-sea)" />
+        <path d="M 0,118 C 90,110 140,152 210,148 C 280,144 300,118 355,116 C 420,114 450,98 490,98 C 545,98 585,84 628,88 C 675,92 710,110 760,106 C 815,102 855,92 960,94" fill="none" stroke="#cccccc" stroke-width="2" />
+        <path d="M 74,148 C 145,176 225,180 344,158 C 460,136 585,134 752,144 C 815,148 855,142 886,130" fill="none" stroke="#0071eb" stroke-width="2" stroke-dasharray="5 5" opacity="0.65" />
+
+        {compassStart && <text x="20" y="206" class="svg-compass">{compassStart}</text>}
+        {compassEnd && <text x="940" y="206" text-anchor="end" class="svg-compass">{compassEnd}</text>}
+
+        {stops.map((stop, index) => {
+          const pt = coords[index];
+          const isBoarding = stop.role === "boarding";
+          const isNoHarbor = stop.role === "no-harbor";
+          return (
+            <g class={`svg-stop svg-stop--${stop.role}`}>
+              {isBoarding && <circle cx={pt.x} cy={pt.y} r="13" fill="#0071eb" opacity="0.14" />}
+              {isNoHarbor ? (
+                <rect x={pt.x - 6} y={pt.y - 6} width="12" height="12" rx="2" transform={`rotate(45 ${pt.x} ${pt.y})`} fill="#ffffff" stroke="#555555" stroke-width="2" stroke-dasharray="2 1.5" />
+              ) : isBoarding ? (
+                <circle cx={pt.x} cy={pt.y} r="6.5" fill="#0071eb" stroke="#ffffff" stroke-width="2.5" />
+              ) : (
+                <circle cx={pt.x} cy={pt.y} r="5.5" fill="#ffffff" stroke="#0071eb" stroke-width="2" />
+              )}
+              <text x={pt.x} y={pt.y - 24} text-anchor="middle" class="svg-name">{stop.name}</text>
+              <text x={pt.x} y={pt.y - 11} text-anchor="middle" class={`svg-note ${isNoHarbor ? "svg-note--warn" : ""}`}>{stop.note}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+
+    <ol class="coastal-stops-mobile">
+      {stops.map((stop) => (
+        <li class={`coastal-step coastal-step--${stop.role}`}>
+          <span class="coastal-dot" aria-hidden="true"></span>
+          {stop.filter ? (
+            <a href="#esperienze" class="coastal-step-link" data-tour-filter-trigger={stop.filter}>
+              <strong>{stop.name}</strong>
+              <span class="coastal-step-note">{stop.note}</span>
+              <span class="coastal-step-arrow" aria-hidden="true">→</span>
+            </a>
+          ) : (
+            <div class="coastal-step-static">
+              <strong>{stop.name}</strong>
+              <span class="coastal-step-note">{stop.note}</span>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+
+    <ul class="coastal-legend" aria-label={legendLabel}>
+      <li><span class="legend-dot legend-dot--boarding" aria-hidden="true"></span>{legend.boarding}</li>
+      <li><span class="legend-dot legend-dot--coastal" aria-hidden="true"></span>{legend.coastal}</li>
+      <li><span class="legend-dot legend-dot--no-harbor" aria-hidden="true"></span>{legend.noHarbor}</li>
+    </ul>
+  </div>
+</div>
+
+<style>
+  .coastal-map-wrap { padding-bottom: clamp(2rem, 5vw, 3.5rem); }
+  .coastal-map { margin: 0; padding: clamp(1.25rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  .coastal-map-head { margin-bottom: 1.25rem; }
+  .coastal-map-head h3 { margin: 0 0 .4rem; font-size: clamp(1.15rem, 2vw, 1.35rem); line-height: 1.25; letter-spacing: -.015em; text-wrap: wrap; }
+  .coastal-map-head p { margin: 0; color: var(--ink-soft); font-size: .92rem; line-height: 1.6; max-width: none; }
+  .coastal-svg-shell { width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #ffffff; }
+  .coastal-svg { display: block; width: 100%; height: auto; }
+  .svg-name { font: 600 13.5px var(--font-body); fill: var(--ink); }
+  .svg-note { font: 500 11px var(--font-body); fill: var(--ink-soft); }
+  .svg-note--warn { fill: var(--ink); font-weight: 600; }
+  .svg-compass { font: 500 11px var(--font-body); fill: var(--ink-soft); }
+  .coastal-stops-mobile { display: none; list-style: none; margin: 0; padding: 0; }
+  .coastal-legend { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; list-style: none; margin: 1rem 0 0; padding: 0; font-size: .85rem; color: var(--ink-soft); }
+  .coastal-legend li { display: inline-flex; align-items: center; gap: .45rem; }
+  .legend-dot { display: inline-block; width: 10px; height: 10px; flex: none; }
+  .legend-dot--boarding { border-radius: 50%; background: #0071eb; box-shadow: 0 0 0 3px rgb(0 113 235 / 16%); }
+  .legend-dot--coastal { border-radius: 50%; background: #ffffff; border: 2px solid #0071eb; }
+  .legend-dot--no-harbor { border-radius: 2px; background: #ffffff; border: 2px dashed #555555; transform: rotate(45deg); width: 9px; height: 9px; }
+
+  @media (max-width: 760px) {
+    .coastal-svg-shell { display: none; }
+    .coastal-stops-mobile { display: grid; gap: .25rem; position: relative; padding-left: 1.35rem; }
+    .coastal-stops-mobile::before { content: ""; position: absolute; left: 6px; top: 14px; bottom: 14px; width: 2px; background: linear-gradient(180deg, #0071eb, rgba(0, 113, 235, 0.35)); border-radius: 2px; }
+    .coastal-step { position: relative; }
+    .coastal-dot { position: absolute; left: -1.35rem; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; border-radius: 50%; background: #ffffff; border: 2px solid #0071eb; }
+    .coastal-step--boarding .coastal-dot { background: #0071eb; box-shadow: 0 0 0 3px rgb(0 113 235 / 16%); }
+    .coastal-step--no-harbor .coastal-dot { border-radius: 2px; border: 2px dashed #555555; background: #f5f5f5; transform: translateY(-50%) rotate(45deg); width: 12px; height: 12px; left: calc(-1.35rem + 1px); }
+    .coastal-step-link,
+    .coastal-step-static { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 46px; padding: .5rem .75rem; border-radius: 8px; text-decoration: none; color: inherit; }
+    .coastal-step-link { border: 1px solid var(--line); background: #ffffff; }
+    .coastal-step-link:hover,
+    .coastal-step-link:focus-visible { border-color: var(--link); background: rgba(0, 113, 235, 0.05); }
+    .coastal-step-link strong,
+    .coastal-step-static strong { font-size: .95rem; font-weight: 600; color: var(--ink); }
+    .coastal-step-note { font-size: .82rem; color: var(--ink-soft); margin-left: auto; text-align: right; }
+    .coastal-step--no-harbor .coastal-step-note { color: var(--ink); font-weight: 600; }
+    .coastal-step-arrow { color: var(--link); font-weight: 600; flex: none; }
+    .coastal-legend { flex-direction: column; gap: .45rem; }
+  }
+</style>

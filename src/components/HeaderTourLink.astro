@@ -1,0 +1,13 @@
+---
+interface Props { label: string; href: string; partnerRef?: string }
+const { label, href, partnerRef = "" } = Astro.props;
+if (new URL(href).protocol !== "https:" || !label.trim()) {
+  throw new Error("Il pulsante nell’header richiede un’etichetta e un URL HTTPS verificato.");
+}
+---
+<a class="header-tour-link" href={href} target="_blank" rel="sponsored noopener noreferrer" data-affiliate data-tour="destination-tours" data-ref={partnerRef} data-placement="header">{label}</a>
+<style>
+  .header-tour-link { display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: 44px; padding: .65rem .9rem; border-radius: 4px; background: var(--link); color: #fff; text-decoration: none; font: 600 .9rem/1.25 var(--font-body); }
+  .header-tour-link:hover { background: var(--link-hover); color: #fff; }
+  .header-tour-link:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+</style>

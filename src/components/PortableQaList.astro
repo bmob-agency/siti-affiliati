@@ -1,0 +1,33 @@
+---
+/** Primitiva portabile: domande e risposte sempre visibili (details aperti oppure sezioni ancorate). */
+interface Item { id?: string; q: string; a: string; topic?: string }
+interface Group { label?: string; items: Item[] }
+interface Props { groups: Group[]; mode?: "details" | "sections"; variant?: "plain" | "numbered" | "chapters" }
+const { groups, mode = "details", variant = "plain" } = Astro.props;
+let n = 0;
+---
+<div class:list={["pq", `pq-${variant}`, `pq-${mode}`]}>
+  {groups.filter((g) => g.items.length).map((g) => (
+    <div class="pq-group">
+      {g.label && <p class="pq-label">{g.label} <span>{g.items.length}</span></p>}
+      <div class="pq-items">
+        {g.items.map((item) => {
+          n += 1;
+          const num = String(n).padStart(2, "0");
+          return mode === "details" ? (
+            <details open id={item.id} data-topic={item.topic}>
+              <summary><span>{item.q}</span></summary>
+              <p>{item.a}</p>
+            </details>
+          ) : (
+            <section id={item.id} data-qa>
+              {variant === "numbered" && <span class="pq-num" aria-hidden="true">{num}</span>}
+              <h3>{item.q}</h3>
+              <p>{item.a}</p>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  ))}
+</div>

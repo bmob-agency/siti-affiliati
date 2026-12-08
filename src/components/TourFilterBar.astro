@@ -1,0 +1,166 @@
+---
+/**
+ * Barra filtri riutilizzabile + pulsante "Mostra altri" per griglie di tour/esperienze.
+ * Filtra gli elementi con [data-filter-tags] dentro targetSelector e gestisce anche
+ * i collegamenti esterni con [data-tour-filter-trigger="<key>"].
+ */
+export interface TourFilterOption {
+  key: string;
+  label: string;
+  count?: number;
+}
+
+interface Props {
+  ariaLabel: string;
+  options: readonly TourFilterOption[];
+  targetSelector?: string;
+  initialVisible?: number;
+  showMoreLabel?: string;
+  showLessLabel?: string;
+}
+
+const {
+  ariaLabel,
+  options,
+  targetSelector = "#esperienze",
+  initialVisible = 6,
+  showMoreLabel = "",
+  showLessLabel = "",
+} = Astro.props;
+---
+{options.length > 1 && (
+  <tour-filter-bar
+    data-target={targetSelector}
+    data-initial-visible={String(initialVisible)}
+    data-label-more={showMoreLabel}
+    data-label-less={showLessLabel}
+  >
+    <div class="tour-filters" role="group" aria-label={ariaLabel}>
+      {options.map((opt, index) => (
+        <button
+          type="button"
+          class:list={["tour-filter-pill", index === 0 && "is-active"]}
+          data-tour-filter={opt.key}
+          aria-pressed={index === 0 ? "true" : "false"}
+        >
+          <span>{opt.label}</span>
+          {typeof opt.count === "number" && <span class="tour-filter-count">{opt.count}</span>}
+        </button>
+      ))}
+    </div>
+  </tour-filter-bar>
+)}
+
+<script>
+  class TourFilterBar extends HTMLElement {
+    private cleanup?: () => void;
+
+    connectedCallback() {
+      this.cleanup?.();
+      const targetSelector = this.dataset.target || "#esperienze";
+      const initialVisible = Number(this.dataset.initialVisible || "6");
+      const section = document.querySelector<HTMLElement>(targetSelector);
+      if (!section) return;
+
+      const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>("[data-tour-filter]"));
+      const cards = Array.from(section.querySelectorAll<HTMLElement>("[data-filter-tags]"));
+      const expandWrap = section.querySelector<HTMLElement>("[data-tours-more-wrap]");
+      const expandBtn = section.querySelector<HTMLButtonElement>("[data-tours-expand]");
+      const grid = section.querySelector<HTMLElement>(".availability-grid, .pc-grid");
+      if (!buttons.length || !cards.length) return;
+
+      const controller = new AbortController();
+      const opts = { signal: controller.signal };
+      let activeFilter = buttons[0]?.dataset.tourFilter || "all";
+      let expanded = false;
+
+      const matches = (card: HTMLElement, filter: string) => {
+        if (filter === "all") return true;
+        const tags = (card.dataset.filterTags || "").split(/\s+/).filter(Boolean);
+        return tags.includes(filter);
+      };
+
+      const apply = () => {
+        let shown = 0;
+        let total = 0;
+        cards.forEach((card) => {
+          const ok = matches(card, activeFilter);
+          if (!ok) {
+            card.hidden = true;
+            card.classList.remove("is-collapsed");
+            return;
+          }
+          total += 1;
+          card.hidden = false;
+          const collapse = activeFilter === "all" && !expanded && shown >= initialVisible;
+          card.classList.toggle("is-collapsed", collapse);
+          if (!collapse) shown += 1;
+        });
+
+        buttons.forEach((btn) => {
+          const current = btn.dataset.tourFilter === activeFilter;
+          btn.classList.toggle("is-active", current);
+          btn.setAttribute("aria-pressed", current ? "true" : "false");
+        });
+
+        if (expandWrap && expandBtn) {
+          const needsToggle = activeFilter === "all" && total > initialVisible;
+          expandWrap.hidden = !needsToggle;
+          expandBtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+          expandBtn.textContent = expanded
+            ? (expandBtn.dataset.labelLess || this.dataset.labelLess || "")
+            : (expandBtn.dataset.labelMore || this.dataset.labelMore || "");
+        }
+
+        if (grid) grid.scrollLeft = 0;
+      };
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.dataset.tourFilter || "all";
+          apply();
+        }, opts);
+      });
+
+      expandBtn?.addEventListener("click", () => {
+        expanded = !expanded;
+        apply();
+      }, opts);
+
+      document.querySelectorAll<HTMLElement>("[data-tour-filter-trigger]").forEach((trigger) => {
+        trigger.addEventListener("click", (event) => {
+          const next = trigger.dataset.tourFilterTrigger;
+          if (!next) return;
+          event.preventDefault();
+          activeFilter = next;
+          apply();
+          section.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "start",
+          });
+        }, opts);
+      });
+
+      apply();
+      this.cleanup = () => controller.abort();
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+
+  if (!customElements.get("tour-filter-bar")) {
+    customElements.define("tour-filter-bar", TourFilterBar);
+  }
+</script>
+
+<style>
+  tour-filter-bar { display: block; }
+  .tour-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 1.5rem; }
+  .tour-filter-pill { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: #ffffff; color: var(--ink); font: 500 .9rem/1.2 var(--font-body); cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+  .tour-filter-pill:hover { border-color: var(--link); color: var(--link); }
+  .tour-filter-pill.is-active { border-color: var(--link); background: rgba(0, 113, 235, 0.08); color: var(--link); font-weight: 600; }
+  .tour-filter-count { font-size: .8rem; color: var(--ink-soft); }
+  .tour-filter-pill.is-active .tour-filter-count { color: var(--link); }
+</style>

@@ -1,0 +1,155 @@
+---
+interface SightImage { src: string; srcSet?: string; alt: string; width: number; height: number; author: string; sourceName: string; sourceUrl: string; license: string; licenseUrl: string }
+interface SightItem { title: string; text: string; image: SightImage; source: { name: string; url: string } }
+interface Sights { titleTemplate: string; intro: string; items: readonly SightItem[] }
+interface Labels {
+  carouselRoleDescription?: string;
+  prevLabel?: string;
+  nextLabel?: string;
+  trackLabel?: string;
+  itemOfWord?: string;
+}
+interface Props { name: string; sights: Sights; basePath?: string; labels?: Labels }
+const { name, sights, basePath = "/", labels = {} } = Astro.props;
+const {
+  carouselRoleDescription = "carosello",
+  prevLabel = "Luogo precedente",
+  nextLabel = "Luogo successivo",
+  trackLabel = "Luoghi da vedere, scorri per esplorare",
+  itemOfWord = "di",
+} = labels;
+if (!sights.items.length) throw new Error("La sezione Cosa vedere richiede punti di interesse verificati.");
+const title = sights.titleTemplate.split('{destinazione}').join(name);
+const headingId = 'itinerari-h';
+const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}${src.replace(/^\/+/, "")}`;
+---
+<section class="ds" id="itinerari" aria-labelledby={headingId} aria-roledescription={carouselRoleDescription} data-destination-sights>
+  <destination-carousel class="wrap">
+    <header class="ds-head">
+      <h2 id={headingId}>{title}</h2>
+      <p>{sights.intro}</p>
+    </header>
+    <div class="ds-controls" data-carousel-controls hidden>
+      <button type="button" data-prev aria-label={prevLabel} disabled>←</button>
+      <span data-carousel-status role="status" aria-live="polite" aria-atomic="true">1 / {sights.items.length}</span>
+      <button type="button" data-next aria-label={nextLabel} disabled={sights.items.length < 2}>→</button>
+    </div>
+    <ol class="ds-list" tabindex="0" aria-label={trackLabel} data-carousel-track>
+      {sights.items.map((item, i) => (
+        <li class="ds-item" aria-label={`${i + 1} ${itemOfWord} ${sights.items.length}: ${item.title}`}>
+          <figure class="ds-fig">
+            <div class="ds-media">
+              <img
+                src={imageUrl(item.image.src)}
+                srcset={item.image.srcSet}
+                sizes={item.image.srcSet ? "(max-width: 639px) 82vw, (max-width: 1023px) 43vw, 31vw" : undefined}
+                alt={item.image.alt}
+                width={item.image.width}
+                height={item.image.height}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </figure>
+          <div class="ds-body">
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </destination-carousel>
+</section>
+<script>
+  class DestinationCarousel extends HTMLElement {
+    private cleanup?: () => void;
+
+    connectedCallback() {
+      this.cleanup?.();
+      const track = this.querySelector<HTMLOListElement>("[data-carousel-track]");
+      const previous = this.querySelector<HTMLButtonElement>("[data-prev]");
+      const next = this.querySelector<HTMLButtonElement>("[data-next]");
+      const status = this.querySelector<HTMLElement>("[data-carousel-status]");
+      const controls = this.querySelector<HTMLElement>("[data-carousel-controls]");
+      if (!track || !previous || !next || !status || !controls) return;
+      const slides = Array.from(track.children) as HTMLElement[];
+      if (!slides.length) return;
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
+      let active = 0;
+      let frame = 0;
+      const update = () => {
+        active = slides.reduce((nearest, slide, i) =>
+          Math.abs(slide.offsetLeft - track.scrollLeft) < Math.abs(slides[nearest].offsetLeft - track.scrollLeft) ? i : nearest, 0);
+        const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+        previous.disabled = track.scrollLeft <= 2;
+        next.disabled = track.scrollLeft >= maxScroll - 2;
+        controls.hidden = maxScroll <= 2;
+        const label = `${active + 1} / ${slides.length}`;
+        if (status.textContent !== label) status.textContent = label;
+      };
+      const go = (index: number, instant = false) => {
+        active = Math.max(0, Math.min(index, slides.length - 1));
+        track.scrollTo({
+          left: slides[active].offsetLeft,
+          behavior: instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        });
+      };
+      previous.addEventListener("click", () => go(active - 1), options);
+      next.addEventListener("click", () => go(active + 1), options);
+      track.addEventListener("scroll", () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(update);
+      }, { ...options, passive: true });
+      track.addEventListener("keydown", (event) => {
+        if (event.target !== track) return;
+        const positions: Record<string, number> = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: slides.length - 1 };
+        if (!(event.key in positions)) return;
+        event.preventDefault();
+        go(positions[event.key]);
+      }, options);
+      let width = track.clientWidth;
+      const resize = new ResizeObserver(() => {
+        if (track.clientWidth === width) return;
+        width = track.clientWidth;
+        go(active, true);
+        update();
+      });
+      resize.observe(track);
+      controls.hidden = slides.length < 2;
+      update();
+      this.cleanup = () => {
+        controller.abort();
+        resize.disconnect();
+        cancelAnimationFrame(frame);
+      };
+    }
+
+    disconnectedCallback() { this.cleanup?.(); }
+  }
+  if (!customElements.get("destination-carousel")) customElements.define("destination-carousel", DestinationCarousel);
+</script>
+<style>
+  destination-carousel { display: block; }
+  .ds { padding-block: clamp(2.5rem, 6vw, 5rem); scroll-margin-top: 90px; border-top: 1px solid var(--line); }
+  .ds-head { width: 100%; max-width: none; margin-bottom: 1.25rem; }
+  .ds-head h2, .ds-head p { width: 100%; max-width: none; }
+  .ds-head h2 { text-wrap: wrap; font-size: clamp(1.6rem, 3.4vw, 2.5rem); line-height: 1.12; letter-spacing: -.035em; margin: 0 0 .9rem; }
+  .ds-head p { color: var(--ink-soft); line-height: 1.7; margin: 0; }
+  .ds-controls { display: flex; align-items: center; justify-content: flex-end; gap: .9rem; margin-bottom: 1.25rem; }
+  .ds-controls[hidden] { display: none; }
+  .ds-controls button { background: var(--card); color: var(--link); border: 1px solid var(--line); border-radius: 50%; width: 44px; height: 44px; font: 500 1.3rem var(--font-body); cursor: pointer; }
+  .ds-controls button:hover:not(:disabled) { border-color: var(--link); color: var(--link-hover); }
+  .ds-controls button:disabled { opacity: .35; cursor: default; }
+  .ds-controls span { font-size: .85rem; min-width: 3ch; text-align: center; }
+  .ds-list { position: relative; list-style: none; margin: 0; padding: 0 0 .7rem; display: grid; grid-auto-flow: column; grid-auto-columns: 82%; gap: 1rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--link) var(--paper); }
+  .ds-item { display: grid; gap: 1rem; min-width: 0; align-content: start; scroll-snap-align: start; scroll-snap-stop: always; }
+  .ds-fig { margin: 0; }
+  .ds-media { overflow: hidden; border-radius: 8px; background: var(--paper-2); }
+  .ds-media img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+  .ds-body h3 { margin: 0 0 .6rem; font-size: 1.2rem; line-height: 1.35; letter-spacing: -.015em; }
+  .ds-body p { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.65; }
+  @media (max-width: 760px) { .ds-controls { display: none; } }
+  @media (min-width: 640px) { .ds-list { grid-auto-columns: 43%; gap: 1.25rem; } }
+  @media (min-width: 1024px) { .ds-list { grid-auto-columns: calc((100% - 3rem) / 3.25); gap: 1.5rem; } }
+</style>

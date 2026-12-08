@@ -1,0 +1,53 @@
+---
+interface Props {
+  title: string;
+  text: string;
+  button: string;
+  href: string;
+  image: { src: string; srcSet?: string; alt: string; width: number; height: number };
+}
+const { title, text, button, href, image } = Astro.props;
+if (new URL(href).protocol !== "https:" || !title.trim() || !text.trim() || !button.trim()) {
+  throw new Error("Il banner finale richiede testi completi e un collegamento HTTPS approvato.");
+}
+if (/\b(?:getyourguide|gyg)\b/i.test(`${title} ${text} ${button}`)) {
+  throw new Error("Il banner finale non deve contenere riferimenti testuali a GetYourGuide o GYG.");
+}
+if (!image.src || !image.alt.trim() || image.width <= 0 || image.height <= 0) {
+  throw new Error("Il banner finale richiede una foto con testo alternativo e dimensioni.");
+}
+---
+<div class="wrap">
+  <aside class="final-activity-cta" id="final-activity-cta" aria-labelledby="final-activity-title">
+    <div class="final-activity-copy">
+      <h2 id="final-activity-title">{title}</h2>
+      <p>{text}</p>
+      <a href={href} target="_blank" rel="sponsored noopener noreferrer">{button}</a>
+    </div>
+    <img
+      src={image.src}
+      srcset={image.srcSet}
+      sizes={image.srcSet ? "(max-width: 760px) 100vw, 1140px" : undefined}
+      alt={image.alt}
+      width={image.width}
+      height={image.height}
+      loading="lazy"
+      decoding="async"
+    />
+  </aside>
+</div>
+<style>
+  .final-activity-cta { position: relative; isolation: isolate; display: grid; align-items: center; min-height: 340px; margin-top: 2rem; border-radius: 12px; overflow: hidden; background: #222; color: #fff; scroll-margin-top: 140px; }
+  .final-activity-cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(0 0 0 / 86%), rgb(0 0 0 / 67%) 60%, rgb(0 0 0 / 20%)); }
+  .final-activity-copy { padding: clamp(1.75rem, 5vw, 4rem); max-width: 720px; }
+  .final-activity-copy h2 { margin: 0 0 1rem; max-width: none; color: #fff; font-size: clamp(1.75rem, 3.2vw, 2.75rem); line-height: 1.12; letter-spacing: -.025em; }
+  .final-activity-copy p { margin: 0 0 1.75rem; color: #fff; }
+  .final-activity-copy a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .75rem 1.5rem; border-radius: 999px; background: #0071eb; color: #fff; text-decoration: none; font-weight: 600; }
+  .final-activity-copy a:hover { background: #005bbf; }
+  .final-activity-copy a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  .final-activity-cta > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 599px) {
+    .final-activity-cta { min-height: 380px; }
+    .final-activity-cta::before { background: rgb(0 0 0 / 72%); }
+  }
+</style>

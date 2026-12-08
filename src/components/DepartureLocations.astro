@@ -1,0 +1,92 @@
+---
+interface LocationOption {
+  label: string;
+  filter?: string;
+  hint?: string;
+}
+
+interface Props {
+  title: string;
+  intro: string;
+  locations: readonly (string | LocationOption)[];
+  note: string;
+  id?: string;
+}
+const { title, intro, locations, note, id = "partenza" } = Astro.props;
+const items: LocationOption[] = locations.map((loc) => (typeof loc === "string" ? { label: loc } : loc));
+---
+<section class="wrap departure-section" id={id} aria-labelledby={`${id}-h`} data-departure-locations>
+  <div class="departure-layout">
+    <div class="departure-copy">
+      <h2 id={`${id}-h`}>{title}</h2>
+      {intro && <p>{intro}</p>}
+    </div>
+    <div>
+      <ul class="departure-list">
+        {items.map((item) => (
+          <li class:list={[item.filter && "is-interactive"]}>
+            {item.filter ? (
+              <a href="#esperienze" class="departure-card-link" data-tour-filter-trigger={item.filter}>
+                <span class="departure-card-top">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
+                    <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
+                    <circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                  <span class="departure-arrow" aria-hidden="true">→</span>
+                </span>
+                <span class="departure-card-text">
+                  <strong>{item.label}</strong>
+                  {item.hint && <span class="departure-hint">{item.hint}</span>}
+                </span>
+              </a>
+            ) : (
+              <div class="departure-card-static">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
+                  <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
+                  <circle cx="12" cy="10" r="2.5" />
+                </svg>
+                <span class="departure-card-text">
+                  <strong>{item.label}</strong>
+                  {item.hint && <span class="departure-hint">{item.hint}</span>}
+                </span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {note && <p class="departure-note">{note}</p>}
+    </div>
+  </div>
+</section>
+<style>
+  .departure-section { padding-block: clamp(2.75rem, 6vw, 5rem) clamp(1.5rem, 3vw, 2.25rem); scroll-margin-top: 90px; border-top: 1px solid var(--line); }
+  .departure-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(2rem, 5vw, 5rem); }
+  .departure-copy h2 { width: 100%; max-width: none; text-wrap: wrap; margin: 0 0 1rem; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.15; letter-spacing: -.035em; font-weight: 600; }
+  .departure-copy p { margin: 0; max-width: 52ch; color: var(--ink-soft); line-height: 1.75; }
+  .departure-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
+  .departure-list li { min-width: 0; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--link); border-radius: 6px; transition: border-color .15s ease, background-color .15s ease; }
+  .departure-list li.is-interactive:hover,
+  .departure-list li.is-interactive:focus-within { border-color: var(--link); background: rgba(0, 113, 235, 0.04); }
+  .departure-card-link,
+  .departure-card-static { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 1.25rem; min-height: 160px; padding: 1.5rem; text-decoration: none; color: inherit; }
+  .departure-card-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .departure-arrow { color: var(--link); font-weight: 600; font-size: 1.05rem; transition: transform .15s ease; }
+  .departure-card-link:hover .departure-arrow { transform: translateX(3px); }
+  .departure-list svg { width: 28px; height: 28px; flex: none; color: var(--link); }
+  .departure-card-text { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+  .departure-list strong { font-size: clamp(1.2rem, 2vw, 1.55rem); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; color: var(--ink); }
+  .departure-hint { font-size: .82rem; color: var(--ink-soft); line-height: 1.35; }
+  .departure-note { margin: 1rem 0 0; color: var(--ink-soft); font-size: .85rem; line-height: 1.6; }
+  @media (max-width: 760px) {
+    .departure-section { padding-block: 2rem 1.25rem; }
+    .departure-layout { grid-template-columns: 1fr; gap: 1.25rem; }
+    .departure-copy p { max-width: none; }
+    .departure-list { grid-template-columns: 1fr; gap: .5rem; }
+    .departure-card-link,
+    .departure-card-static { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 60px; padding: .75rem 1rem; gap: .75rem; }
+    .departure-card-top { width: auto; display: contents; }
+    .departure-arrow { order: 3; margin-left: auto; }
+    .departure-list svg { width: 24px; height: 24px; }
+    .departure-list strong { font-size: 1.1rem; }
+  }
+</style>

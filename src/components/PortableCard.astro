@@ -1,0 +1,39 @@
+---
+/** Primitiva portabile: scheda prodotto/categoria. Nessun testo di destinazione: tutto arriva dalle props. */
+interface Fact { label: string; value: string; durationAttr?: boolean }
+interface Props {
+  as?: "li" | "article";
+  id?: string;
+  title: string;
+  titleLang?: string;
+  level?: 2 | 3;
+  eyebrow?: string;
+  description?: string;
+  image: { src: string; alt: string; width?: number; height?: number; chip?: string; credit?: string; creditHref?: string };
+  facts?: Fact[];
+  eager?: boolean;
+  attrs?: Record<string, string>;
+}
+const { as = "article", id, title, titleLang, level = 3, eyebrow, description, image, facts = [], eager = false, attrs = {} } = Astro.props;
+const Tag = as;
+const H = level === 2 ? "h2" : "h3";
+---
+<Tag class="pc" id={id} {...attrs}>
+  <figure class="pc-media">
+    <img src={image.src} alt={image.alt} width={image.width ?? 800} height={image.height ?? 800} loading={eager ? "eager" : "lazy"} decoding="async" referrerpolicy="no-referrer" />
+    {image.chip && <span class="pc-chip">{image.chip}</span>}
+  </figure>
+  <slot name="image-credit" />
+  <div class="pc-body">
+    {eyebrow && <p class="pc-eyebrow">{eyebrow}</p>}
+    <H class="pc-title" lang={titleLang}>{title}</H>
+    {description && <p class="pc-desc">{description}</p>}
+    {facts.length > 0 && (
+      <dl class="pc-facts">
+        {facts.map((f) => <div><dt>{f.label}</dt>{f.durationAttr ? <dd data-tour-duration>{f.value}</dd> : <dd>{f.value}</dd>}</div>)}
+      </dl>
+    )}
+    <div class="pc-action"><slot /></div>
+    {image.credit && <p class="pc-credit">{image.creditHref ? <a href={image.creditHref} rel="noopener noreferrer" target="_blank">{image.credit}</a> : image.credit}</p>}
+  </div>
+</Tag>

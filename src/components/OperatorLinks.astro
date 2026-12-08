@@ -1,0 +1,33 @@
+---
+interface Operator { name: string; url: string }
+interface Props { title: string; intro: string; items: readonly Operator[] }
+const { title, intro, items } = Astro.props;
+---
+<section class="operators wrap" id="operatori" aria-labelledby="operators-h" data-operator-links>
+  <header>
+    <h2 id="operators-h">{title}</h2>
+    <p>{intro}</p>
+  </header>
+  <ul>
+    {items.map(operator => (
+      <li>
+        <a href={operator.url} target="_blank" rel="sponsored noopener noreferrer">
+          <span>{operator.name}</span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .operators { padding-block: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+  header { width: 100%; max-width: none; margin-bottom: 1.25rem; }
+  h2 { font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.15; margin: 0 0 .5rem; letter-spacing: -.025em; max-width: none; text-wrap: wrap; }
+  header p { color: var(--ink-soft); margin: 0; max-width: none; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .75rem; }
+  li { min-width: 0; }
+  a { display: flex; align-items: center; gap: .6rem; min-height: 58px; padding: .85rem 1rem; color: var(--link); text-decoration: none; border: 1px solid var(--line); background: var(--card); }
+  a:hover, a:focus-visible { border-color: var(--link); color: var(--link-hover); }
+  a > span:first-child { font-weight: 600; }
+  .arrow { margin-left: auto; font-size: 1rem; }
+</style>
