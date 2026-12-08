@@ -14,6 +14,14 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Pubblicazione di nuovi aggiornamenti dal monorepo
+
+```bash
+pnpm run publish:landing-ui
+```
+
+Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dry-run`.
+
 ## Componenti inclusi
 
 - `DestinationContext.astro` (mappa geografica neutra SVG, fascia 4 dati chiave SEO/LLM, fotografia e card con icone)
