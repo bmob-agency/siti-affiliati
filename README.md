@@ -48,3 +48,8 @@ Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (ome
 ## Titolo della sezione fornitori
 
 Il titolo della sezione operatori (`OperatorLinks.astro`, prop `title`) va impostato nel config di ogni sito con il formato "I migliori fornitori di escursioni a <località>". Non usare il titolo generico "I migliori fornitori": la località è una parola chiave per la SEO.
+
+
+## Ordine aggiornato (2026-12-09)
+
+Dopo "Partenze e mappa costiera" (#partenza) va subito "Cosa vedere" (#itinerari, DestinationSights.astro), prima di "Dove si trova" (#territorio). La barra di navigazione (GuideNavigation) segue lo stesso ordine. L'elenco numerato sopra resta come riferimento per le altre sezioni.
