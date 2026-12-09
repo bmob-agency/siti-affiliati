@@ -24,6 +24,7 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 
 ## Componenti inclusi
 
+- `PortableHero.astro` (H1 SEO, risposta diretta, slot CTA)
 - `DestinationContext.astro` (mappa geografica neutra SVG, fascia 4 dati chiave SEO/LLM, fotografia e card con icone)
 - `DestinationSights.astro`, `CoastalRouteMap.astro`, `DepartureLocations.astro`, `AvailabilityGrid.astro`, `TourFilterBar.astro`, `FinalActivityCta.astro`, `GuideNavigation.astro`, `HeaderTourLink.astro`, `OperatorLinks.astro`, `PlanningSections.astro`, `PlanningIcon.astro`, `PortableCard.astro`, `PortableQaList.astro`, `PortableSection.astro`
 - Stili condivisi: `styles/fonts.css`, `styles/portable.css`, `styles/guide-index.css`
@@ -54,6 +55,9 @@ Il titolo della sezione operatori (`OperatorLinks.astro`, prop `title`) va impos
 
 Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti, FAQ, tour) stanno nella configurazione di ogni destinazione, non qui.
 
+- Hero: usa `PortableHero.astro` (props `h1`, `answer`, `kicker`, `note`, slot per la CTA). Un solo H1 per pagina, con la query principale "[attività] + [località]" (es. "Escursioni in barca a Buggerru"), senza prezzi, valutazioni o nomi di partner.
+- Prima frase di `answer` (risposta diretta): deve nominare località e tipo di tour nelle prime parole.
+- Tipografia hero fissa nel template (`portable.css`, `.lp-hero h1`): H1 `clamp(1.75rem, 4vw, 2.5rem)`, interlinea 1.15, lettering -0.02em, larghezza massima 28ch. Il testo risposta è 1.0625rem con interlinea 1.55 e max 62ch. Non cambiare questi valori nei singoli siti.
 - Ordine sezioni: Hero, Esperienze, Fornitori, Partenze, Cosa vedere, Territorio, Prepararsi, FAQ, CTA finale. GuideNavigation segue lo stesso ordine.
 - Titolo fornitori: "I migliori fornitori di escursioni a <destinazione>".
 - H1 e H2 di Esperienze contengono la query primaria "[attività] + [destinazione]".

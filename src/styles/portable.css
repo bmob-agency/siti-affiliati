@@ -48,8 +48,9 @@ h1, h2, h3 { font-family: var(--font-body); font-weight: 600; letter-spacing: -0
 .lp-hero { padding-block: 1.25rem 0.5rem; }
 .lp-hero-in { display: flex; flex-direction: column; align-items: flex-start; }
 .lp-hero-in > * { min-width: 0; max-width: 100%; }
-.lp-hero h1 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.2; margin: 0.35rem 0 0.5rem; font-weight: 600; overflow-wrap: break-word; }
-.lp-answer { font-size: 1rem; line-height: 1.5; color: var(--ink-soft); max-width: 80ch; margin: 0 0 1rem; }
+/* H1 SEO: un solo H1 per pagina, query "attività + località", dimensione e interlinea fisse nel template */
+.lp-hero h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0.35rem 0 0.75rem; font-weight: 600; max-width: 28ch; text-wrap: balance; overflow-wrap: break-word; }
+.lp-answer { font-size: 1.0625rem; line-height: 1.55; color: var(--ink-soft); max-width: 62ch; margin: 0 0 1.25rem; }
 .lp-jump { display: flex; gap: 0.5rem; width: 100%; overflow-x: auto; padding: 0.1rem 0.1rem 0.6rem; scrollbar-width: none; border-bottom: 1px solid var(--line-soft); }
 .lp-jump::-webkit-scrollbar { display: none; }
 .lp-jump-row, .lp-chips { display: contents; }
