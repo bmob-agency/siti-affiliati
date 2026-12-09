@@ -48,3 +48,19 @@ Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (ome
 ## Titolo della sezione fornitori
 
 Il titolo della sezione operatori (`OperatorLinks.astro`, prop `title`) va impostato nel config di ogni sito con il formato "I migliori fornitori di escursioni a <località>". Non usare il titolo generico "I migliori fornitori": la località è una parola chiave per la SEO.
+
+
+## Regole SEO e contenuti per tutti i siti
+
+Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti, FAQ, tour) stanno nella configurazione di ogni destinazione, non qui.
+
+- Ordine sezioni: Hero, Esperienze, Fornitori, Partenze, Cosa vedere, Territorio, Prepararsi, FAQ, CTA finale. GuideNavigation segue lo stesso ordine.
+- Titolo fornitori: "I migliori fornitori di escursioni a <destinazione>".
+- H1 e H2 di Esperienze contengono la query primaria "[attività] + [destinazione]".
+- Nessun prezzo, valutazione, recensione o disponibilità in testi, tabelle o JSON-LD: quei dati stanno solo nei widget ufficiali.
+- Il banner CTA finale non cita GetYourGuide né la piattaforma affiliata.
+- Nessuna nota di disclosure affiliata scritta a mano nella pagina.
+- Immagini: niente immagini generate con AI; foto con licenza compatibile, alt descrittivi e attribuzione nei Crediti.
+- Pre-lancio: noindex, nofollow e Disallow: / in robots.txt finché il dominio finale non è operativo.
+- Parità IT/EN per struttura, metadati, FAQ, hreflang e llms.txt.
+- 
