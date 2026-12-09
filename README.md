@@ -10,7 +10,7 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 
 ## Aggiornamento all’ultima versione
 
-```bash
+```bashh
 pnpm update @workspace/landing-ui
 ```
 
@@ -36,8 +36,8 @@ Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (ome
 2. **Tour / esperienze** (`#esperienze`, `AvailabilityGrid.astro` + `TourFilterBar.astro`) — griglia dei widget ufficiali di disponibilità.
 3. **I migliori fornitori** (`#operatori`, `OperatorLinks.astro`) — subito sotto i tour, con link tracciati agli operatori reali verificati.
 4. **Partenze e mappa costiera** (`#partenza`, `DepartureLocations.astro` + `CoastalRouteMap.astro`) — porti di imbarco e rotta lungo la costa.
-5. **Dove si trova e perché visitare** (`#territorio`, `DestinationContext.astro`) — 4 dati chiave SEO/LLM, mappa geografica neutra, foto verificata e schede editoriali.
-6. **Cosa vedere** (`#itinerari`, `DestinationSights.astro`) — punti di interesse con foto accreditate e fonti.
+5. **Cosa vedere** (`#itinerari`, `DestinationSights.astro`) — punti di interesse con foto accreditate e fonti.
+6. **Dove si trova e perché visitare** (`#territorio`, `DestinationContext.astro`) — 4 dati chiave SEO/LLM, mappa geografica neutra, foto verificata e schede editoriali.
 7. **Informazioni pratiche / Cosa portare** (`#preparare`, `PlanningSections.astro`) — checklist con icone SVG e note utili.
 8. **Domande frequenti** (`#faq`, `PortableQaList.astro`) — FAQ aperte nell’HTML iniziale e coerenti con JSON-LD `FAQPage`.
 9. **Banner CTA finale** (`FinalActivityCta.astro`) — invito finale verso le attività della destinazione (senza citare piattaforme o nomi partner nel testo).
@@ -48,8 +48,3 @@ Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (ome
 ## Titolo della sezione fornitori
 
 Il titolo della sezione operatori (`OperatorLinks.astro`, prop `title`) va impostato nel config di ogni sito con il formato "I migliori fornitori di escursioni a <località>". Non usare il titolo generico "I migliori fornitori": la località è una parola chiave per la SEO.
-
-
-## Ordine aggiornato (2026-12-09)
-
-Dopo "Partenze e mappa costiera" (#partenza) va subito "Cosa vedere" (#itinerari, DestinationSights.astro), prima di "Dove si trova" (#territorio). La barra di navigazione (GuideNavigation) segue lo stesso ordine. L'elenco numerato sopra resta come riferimento per le altre sezioni.
