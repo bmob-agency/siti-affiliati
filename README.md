@@ -24,6 +24,7 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 
 ## Componenti inclusi
 
+- `SourceLinks.astro` (elenco "Tutti i tour" con link GYG, prima del footer)
 - `PortableHero.astro` (H1 SEO, risposta diretta, slot CTA)
 - `DestinationContext.astro` (mappa geografica neutra SVG, fascia 4 dati chiave SEO/LLM, fotografia e card con icone)
 - `DestinationSights.astro`, `CoastalRouteMap.astro`, `DepartureLocations.astro`, `AvailabilityGrid.astro`, `TourFilterBar.astro`, `FinalActivityCta.astro`, `GuideNavigation.astro`, `HeaderTourLink.astro`, `OperatorLinks.astro`, `PlanningSections.astro`, `PlanningIcon.astro`, `PortableCard.astro`, `PortableQaList.astro`, `PortableSection.astro`
@@ -42,6 +43,7 @@ Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (ome
 7. **Informazioni pratiche / Cosa portare** (`#preparare`, `PlanningSections.astro`) — checklist con icone SVG e note utili.
 8. **Domande frequenti** (`#faq`, `PortableQaList.astro`) — FAQ aperte nell’HTML iniziale e coerenti con JSON-LD `FAQPage`.
 9. **Banner CTA finale** (`FinalActivityCta.astro`) — invito finale verso le attività della destinazione (senza citare piattaforme o nomi partner nel testo).
+10. **Elenco tour** (`SourceLinks.astro`) — elenco dei tour reali con link tracciati, subito prima del footer. Titoli e link solo dalle schede verificate del sito.
 
 **Regola di navigazione:** le voci in `GuideNavigation` (indice iniziale e barra fissa allo scorrimento) devono sempre rispettare esattamente l’ordine delle sezioni presenti in pagina.
 

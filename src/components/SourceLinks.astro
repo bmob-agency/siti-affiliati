@@ -1,0 +1,35 @@
+---
+interface Item { title: string; url: string }
+interface Props { title: string; items: readonly Item[] }
+const { title, items } = Astro.props;
+if (!title.trim() || items.length === 0) {
+  throw new Error("L'elenco tour richiede un titolo e almeno un tour.");
+}
+for (const item of items) {
+  if (!item.title.trim() || new URL(item.url).protocol !== "https:") {
+    throw new Error("Ogni tour dell'elenco richiede un titolo e un link HTTPS.");
+  }
+}
+---
+<aside class="wrap source-links" id="elenco-tour" aria-labelledby="elenco-tour-h" data-source-links>
+  <h2 id="elenco-tour-h">{title}</h2>
+  <ul>
+    {items.map(item => (
+      <li>
+        <a href={item.url} target="_blank" rel="sponsored noopener noreferrer">
+          <span>{item.title}</span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</aside>
+<style>
+  .source-links { padding-block: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+  h2 { font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.15; margin: 0 0 1.25rem; letter-spacing: -.025em; max-width: none; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 2rem; }
+  li { min-width: 0; border-bottom: 1px solid var(--line); }
+  a { display: flex; align-items: center; gap: .75rem; min-height: 52px; padding: .8rem 0; color: var(--link); text-decoration: none; }
+  a:hover, a:focus-visible { color: var(--link-hover); text-decoration: underline; }
+  .arrow { margin-left: auto; font-size: 1rem; flex: none; }
+</style>
