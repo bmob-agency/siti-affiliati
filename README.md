@@ -99,3 +99,12 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
 **sameAs:** solo link Wikidata o Wikipedia verificati e reali, mai inventati.
 
 **Legenda mappa costiera:** la voce noHarbor e opzionale in CoastalRouteMap.astro e viene mostrata solo se valorizzata.
+
+
+## Immagini (vale per tutti i siti)
+
+Tutte le foto usano varianti dimensionate (srcset) e formati moderni WebP o AVIF con fallback, non solo hero e carosello: anche la foto del territorio e il banner CTA finale.
+
+Dimensioni e peso vanno verificati su mobile prima della pubblicazione, per Core Web Vitals.
+
+Licenza e attribuzione restano invariate: solo foto con licenza libera.
