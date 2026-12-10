@@ -1,6 +1,6 @@
 {
   "name": "@workspace/landing-ui",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
   "exports": {
     "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
@@ -15,12 +15,14 @@
     "./PlanningIcon.astro": "./src/components/PlanningIcon.astro",
     "./PlanningSections.astro": "./src/components/PlanningSections.astro",
     "./PortableCard.astro": "./src/components/PortableCard.astro",
+    "./PortableHero.astro": "./src/components/PortableHero.astro",
     "./PortableQaList.astro": "./src/components/PortableQaList.astro",
     "./PortableSection.astro": "./src/components/PortableSection.astro",
-    "./TourFilterBar.astro": "./src/components/TourFilterBar.astro",
+    "./SourceLinks.astro": "./src/components/SourceLinks.astro",
     "./styles/fonts.css": "./src/styles/fonts.css",
+    "./styles/guide-index.css": "./src/styles/guide-index.css",
     "./styles/portable.css": "./src/styles/portable.css",
-    "./styles/guide-index.css": "./src/styles/guide-index.css"
+    "./TourFilterBar.astro": "./src/components/TourFilterBar.astro"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"
