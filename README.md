@@ -66,7 +66,7 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
 - H1 e H2 di Esperienze contengono la query primaria "[attività] + [destinazione]".
 - Nessun prezzo, valutazione, recensione o disponibilità in testi, tabelle o JSON-LD: quei dati stanno solo nei widget ufficiali.
 - Il banner CTA finale non cita GetYourGuide né la piattaforma affiliata.
-- Nessuna nota di disclosure affiliata scritta a mano nella pagina.
+- Nessuna nota di disclosure affiliata nel footer o nella pagina: il campo `affiliate.disclosure` resta vuoto ("") in ogni sito e non va riempito con testi di trasparenza o di partner_id.
 - Immagini: niente immagini generate con AI; foto con licenza compatibile, alt descrittivi e attribuzione nei Crediti.
 - Pre-lancio: noindex, nofollow e Disallow: / in robots.txt finché il dominio finale non è operativo.
 - Parità IT/EN per struttura, metadati, FAQ, hreflang e llms.txt.
