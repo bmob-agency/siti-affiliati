@@ -71,3 +71,8 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
 - Pre-lancio: noindex, nofollow e Disallow: / in robots.txt finché il dominio finale non è operativo.
 - Parità IT/EN per struttura, metadati, FAQ, hreflang e llms.txt.
 - 
+
+## Indicizzazione (vale per tutti i siti)
+
+- `noindex`/`index` non va mai scritto a mano nel layout di un sito. Il layout legge `seo.indexing` dalla configurazione del sito.
+- Il valore `true` si attiva solo quando il dominio ufficiale risponde (vedi memoria `feedback-seo-after-domain-live`).
