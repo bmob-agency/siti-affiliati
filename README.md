@@ -84,3 +84,18 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
 - `llms.txt`: il percorso inglese è /en/index.html (non /en/). Nessuna nota di pre-lancio (noindex, Disallow: /) una volta che il dominio ufficiale è attivo.
 - Crawler di addestramento bloccati (`Disallow: /`): GPTBot, ClaudeBot, Google-Extended, Amazonbot.
 - Crawler di ricerca e citazione aperti (`Allow: /`): OAI-SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User, Claude-SearchBot, Claude-User, Applebot.
+
+
+## Allineamento file SEO su tutti i siti
+
+**URL inglese unico:** llms.txt, sitemap.xml, canonical e hreflang usano /en/index.html. Non mischiare /en/ e /en/index.html.
+
+**Nessuna sezione vuota** in llms.txt: rimuovere le intestazioni senza contenuto.
+
+**Nome inglese nei metadati:** il ramo /en/ usa il focusKeyword inglese in og:site_name, WebSite.name, Organization.name, BreadcrumbList e nel titolo inglese di llms.txt.
+
+**BreadcrumbList:** nella homepage una sola voce per la root.
+
+**sameAs:** solo link Wikidata o Wikipedia verificati e reali, mai inventati.
+
+**Legenda mappa costiera:** la voce noHarbor e opzionale in CoastalRouteMap.astro e viene mostrata solo se valorizzata.
