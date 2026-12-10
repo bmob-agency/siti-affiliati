@@ -108,3 +108,10 @@ Tutte le foto usano varianti dimensionate (srcset) e formati moderni WebP o AVIF
 Dimensioni e peso vanno verificati su mobile prima della pubblicazione, per Core Web Vitals.
 
 Licenza e attribuzione restano invariate: solo foto con licenza libera.
+
+
+## Niente annotazioni nelle sezioni (vale per tutti i siti)
+
+Non aggiungere sotto le card o nelle sezioni frasi di riempimento o di annotazione come "Porto di partenza citato nelle schede" o "Le partenze e gli itinerari dipendono dalla singola scheda.". Le sezioni mostrano solo titolo, intro e contenuto. Se un dato non è nella scheda, non va scritto.
+
+Le prop `hint` e `note` di DepartureLocations e simili restano vuote di default.
