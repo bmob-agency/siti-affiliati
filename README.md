@@ -115,3 +115,11 @@ Licenza e attribuzione restano invariate: solo foto con licenza libera.
 Non aggiungere sotto le card o nelle sezioni frasi di riempimento o di annotazione come "Porto di partenza citato nelle schede" o "Le partenze e gli itinerari dipendono dalla singola scheda.". Le sezioni mostrano solo titolo, intro e contenuto. Se un dato non è nella scheda, non va scritto.
 
 Le prop `hint` e `note` di DepartureLocations e simili restano vuote di default.
+## Tipografia della USP nella hero (vale per tutti i siti)
+
+Riferimento: https://asinara-escursioni.com/ (misure a 1920px).
+
+- Risposta diretta (USP, `.lp-answer` in PortableHero): font-size 1.22rem (circa 19.5px), line-height 1.65, font-weight 400, color #656565, max-width 845px.
+- - Testo di corpo: 1rem–1.0625rem. La USP deve restare sempre più grande del corpo.
+  - - H1: il riferimento usa 76px. Il tetto attuale del template è 2.5rem (40px): decisione aperta, da non cambiare senza conferma.
+    - 
