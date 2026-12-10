@@ -122,4 +122,11 @@ Riferimento: https://asinara-escursioni.com/ (misure a 1920px).
 - Risposta diretta (USP, `.lp-answer` in PortableHero): font-size 1.22rem (circa 19.5px), line-height 1.65, font-weight 400, color #656565, max-width 845px.
 - - Testo di corpo: 1rem–1.0625rem. La USP deve restare sempre più grande del corpo.
   - - H1: il riferimento usa 76px. Il tetto attuale del template è 2.5rem (40px): decisione aperta, da non cambiare senza conferma.
-    - 
+    ## Copy: informare, non riportare (vale per tutti i siti)
+
+    Il sito deve informare. Non parlare mai delle schede come fonte.
+
+    Vietato nel copy (IT e EN): "Le schede riportano...", "Le schede indicano...", "...nelle schede", "...basate sulle informazioni indicate nelle schede", "Le partenze e gli itinerari dipendono dalla singola scheda.".
+
+    Scrivi il dato direttamente: "Partenze da Palau, Cannigione e La Maddalena." (EN: "Departures from Palau, Cannigione and La Maddalena.").
+    
