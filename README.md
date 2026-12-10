@@ -76,3 +76,11 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
 
 - `noindex`/`index` non va mai scritto a mano nel layout di un sito. Il layout legge `seo.indexing` dalla configurazione del sito.
 - Il valore `true` si attiva solo quando il dominio ufficiale risponde (vedi memoria `feedback-seo-after-domain-live`).
+
+## Sitemap, llms.txt e crawler AI (vale per tutti i siti)
+
+- `sitemap.xml` deve essere un XML reale (Content-Type application/xml o text/xml) con un `<loc>` per ogni pagina pubblica: home IT e /en/index.html. Non deve mai restituire la homepage HTML. Il controllo sul live va fatto su Content-Type e conteggio di `<loc>`, non solo sullo status 200.
+- `robots.txt` deve contenere la riga `Sitemap:` con URL assoluto.
+- `llms.txt`: il percorso inglese è /en/index.html (non /en/). Nessuna nota di pre-lancio (noindex, Disallow: /) una volta che il dominio ufficiale è attivo.
+- Crawler di addestramento bloccati (`Disallow: /`): GPTBot, ClaudeBot, Google-Extended, Amazonbot.
+- Crawler di ricerca e citazione aperti (`Allow: /`): OAI-SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User, Claude-SearchBot, Claude-User, Applebot.
