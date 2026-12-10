@@ -42,8 +42,8 @@ Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (ome
 6. **Dove si trova e perché visitare** (`#territorio`, `DestinationContext.astro`) — 4 dati chiave SEO/LLM, mappa geografica neutra, foto verificata e schede editoriali.
 7. **Informazioni pratiche / Cosa portare** (`#preparare`, `PlanningSections.astro`) — checklist con icone SVG e note utili.
 8. **Domande frequenti** (`#faq`, `PortableQaList.astro`) — FAQ aperte nell’HTML iniziale e coerenti con JSON-LD `FAQPage`.
-9. **Banner CTA finale** (`FinalActivityCta.astro`) — invito finale verso le attività della destinazione (senza citare piattaforme o nomi partner nel testo).
-10. **Elenco tour** (`SourceLinks.astro`) — elenco dei tour reali con link tracciati, subito prima del footer. Titoli e link solo dalle schede verificate del sito.
+9. **Elenco tour** (`SourceLinks.astro`) — elenco dei tour reali con link tracciati, subito prima del banner CTA finale. Titoli e link solo dalle schede verificate del sito.
+10. **Banner CTA finale** (`FinalActivityCta.astro`) — invito finale verso le attività della destinazione (senza citare piattaforme o nomi partner nel testo).
 
 **Regola di navigazione:** le voci in `GuideNavigation` (indice iniziale e barra fissa allo scorrimento) devono sempre rispettare esattamente l’ordine delle sezioni presenti in pagina.
 
