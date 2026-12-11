@@ -6,3 +6,6 @@
 .page-index a { display: flex; align-items: center; min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--link); font-size: .9375rem; font-weight: 500; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
 .page-index a:hover { border-color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
 .page-index a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+/* Un solo divisore dopo l'indice: la sezione successiva non ripete il bordo superiore, e la sezione che contiene l'indice non lascia spazio vuoto sotto. */
+section:has(> .page-index), section:has(.page-index) { padding-bottom: 0; }
+section:has(.page-index) + section { border-top: 0; }
