@@ -166,3 +166,12 @@ Le card dei tour sono generate dal widget GetYourGuide. Il sito non deve scriver
 Il widget deve mostrare solo i tour della destinazione. Nel codice, `data-gyg-tour-ids` contiene solo gli ID dei tour del sito (es. La Maddalena: 397679,419607,46338,447951,477969,46596,459685,427046,607315,1387972). Se nella pagina compare un tour di un'altra località (es. Cagliari), l'ID è sbagliato o il widget non è filtrato: va corretto l'elenco ID prima di pubblicare, non va aggiunto testo a mano.
 
 Prima della pubblicazione, controllare nella preview che tutte le card appartengano alla destinazione del sito.
+
+
+## Parola "schede" e pulsanti commerciali (vale per tutti i siti)
+
+Nel sito non si usa mai la parola "scheda" o "schede", né in testi, né in pulsanti, né in link, né nelle etichette accessibili. Il riferimento alle fonti non parla di "schede": si scrive direttamente il contenuto.
+
+I pulsanti e i link di invito all'azione sono commerciali e descrivono il tour, non la pagina. Esempi IT: "Vedi tour in gommone", "Vedi tour in barca a vela", "Vedi tour in catamarano", "Vedi tour in barca". EN: "See gommone tours", "See sailing boat tours", "See catamaran tours", "See boat tours". Non usare "Vedi scheda tour in ..." né "Dettagli del tour" come etichetta di pulsante.
+
+Le descrizioni delle barche e dei tour devono informare sul contenuto dell'esperienza. Non scrivere frasi che rimandano a una scheda o a una fonte.
