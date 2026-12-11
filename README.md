@@ -199,3 +199,16 @@ Ogni sito ha un favicon proprio, non quello di default del browser. Il layout co
 Il favicon è un'icona semplice e riconoscibile della destinazione, con colori del sito, leggibile a 16px. Non usare foto, testo lungo o loghi di terzi.
 
 Prima della pubblicazione, controllare nella preview che la scheda del browser mostri il favicon del sito e che il file risponda 200 su /favicon.svg.
+
+
+## Anteprime social, Open Graph (vale per tutti i siti)
+
+Ogni pagina ha i meta tag Open Graph e Twitter Card, così che le anteprime su WhatsApp, Facebook, LinkedIn e X mostrino titolo, descrizione e immagine corretti.
+
+Tag obbligatori nel layout: og:type, og:site_name, og:title, og:description, og:url, og:locale, og:image (con og:image:width, og:image:height e og:image:alt), twitter:card con valore summary_large_image, twitter:title, twitter:description e twitter:image.
+
+L'immagine social è una foto del sito con licenza compatibile, 1200x630 px, con alt descrittivo. Non usare il logo come immagine social. Il link og:image deve essere assoluto (dominio ufficiale).
+
+Og:title e twitter:title coincidono con il title della pagina. Og:description e twitter:description coincidono con la meta description.
+
+Prima della pubblicazione, controllare nella preview che og:image risponda 200 e che i tag siano presenti in IT e EN.
