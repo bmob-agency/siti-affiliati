@@ -190,3 +190,12 @@ Catamarano: icona di catamarano a due scafi.
 Barca a vela: icona di barca a vela.
 
 Le icone sono SVG inline con aria-hidden="true", non decorative per lo screen reader: il nome della tipologia è già nel titolo. Non usare immagini raster per le icone e non cambiare la tipologia nel titolo in base all'icona.
+
+
+## Favicon (vale per tutti i siti)
+
+Ogni sito ha un favicon proprio, non quello di default del browser. Il layout collega il file con `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />`, e il file `public/favicon.svg` è nel progetto del sito.
+
+Il favicon è un'icona semplice e riconoscibile della destinazione, con colori del sito, leggibile a 16px. Non usare foto, testo lungo o loghi di terzi.
+
+Prima della pubblicazione, controllare nella preview che la scheda del browser mostri il favicon del sito e che il file risponda 200 su /favicon.svg.
