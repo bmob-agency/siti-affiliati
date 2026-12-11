@@ -38,7 +38,7 @@ h1, h2, h3 { font-family: var(--font-body); font-weight: 600; letter-spacing: -0
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
 
 /* Bottoni */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 48px; padding: 0.75em 1.5em; border-radius: 8px; font: 600 1rem var(--font-body); text-decoration: none; border: 1px solid var(--granite-deep); background: var(--granite-deep); color: #fff; cursor: pointer; transition: background-color 0.2s var(--ease), transform 0.1s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 48px; padding: 0.75em 1.5em; border-radius: 999px; font: 600 1rem var(--font-body); text-decoration: none; border: 1px solid var(--granite-deep); background: var(--granite-deep); color: #fff; cursor: pointer; transition: background-color 0.2s var(--ease), transform 0.1s; }
 .btn:hover { background: #3f3f3f; border-color: #3f3f3f; }
 .btn:active { transform: scale(0.97); }
 .btn.ghost { background: var(--card); color: var(--ink); border-color: var(--ink); }
