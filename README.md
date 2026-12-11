@@ -300,3 +300,11 @@ Questi valori sono quelli del progetto Cagliari, che funziona. Usare sempre ques
 La risposta diretta sotto l'H1 è circa 40 parole, massimo 45. Tenere domanda di apertura, località, tipo di tour e due o tre mete riconoscibili. Partenze dettagliate e meteo vanno nella sezione Partenze o nelle FAQ, non nella hero.
 
 Esempio approvato (IT): "Cerchi un'escursione in barca a Olbia? Scopri il Golfo di Olbia in gommone o in barca: Tavolara, Molara e Capo Figari si vedono davvero dal mare. Si parte da Olbia, Pittulongu e Golfo Aranci, e ogni giornata dipende dal mare."
+
+
+## Barra CTA mobile (StickyTourCta, versione 1.0.6)
+
+- Mostra sotto 720px, in basso, senza pulsante di chiusura.
+- - Contenuto: titolo del tour con più recensioni, numero di recensioni, a partire da con il prezzo letto dalla scheda GetYourGuide, pulsante verso la scheda.
+  - - Eccezione alla regola sul prezzo: il prezzo nella barra è un dato verificato sulla scheda, non copy. Va aggiornato quando cambia.
+    - 
