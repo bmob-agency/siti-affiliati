@@ -71,6 +71,9 @@ main img, .lp-hero img, figure img, .pc-media img { border-radius: var(--r); }
 .lp-chips a { flex: none; text-decoration: none; font-weight: 500; font-size: 0.875rem; padding: 0.5rem 1rem; min-height: 40px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--card); color: var(--ink); border: 1px solid var(--line); transition: border-color 0.2s, background-color 0.2s; }
 .lp-chips a:hover { border-color: var(--ink); background: var(--paper-2); }
 .lp-hero-note { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--ink-soft); }
+/* Pulsante CTA della hero: stesso blu del pulsante nell’header (HeaderTourLink) */
+.lp-hero .btn { background: var(--link); border-color: var(--link); color: #fff; border-radius: 4px; }
+.lp-hero .btn:hover { background: var(--link-hover); border-color: var(--link-hover); color: #fff; }
 
 /* Intestazioni sezione */
 .ps { display: grid; gap: 0.35rem; margin-bottom: 1.25rem; }
