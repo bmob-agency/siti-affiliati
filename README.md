@@ -152,3 +152,8 @@ Nel footer non c'è nessuna nota di affiliazione.
 Footer, correzione: i crediti foto non sono un blocco visibile in fondo alla pagina. Il link "Crediti foto" nel footer apre una modale (elemento dialog) con l'elenco completo: autore, titolo, licenza e link alla fonte per ogni foto. La modale si chiude con il pulsante di chiusura e con Esc.
 
 Nel footer, accanto al link lingua, deve essere sempre visibile il link "Torna in alto ↑" / "Back to top ↑" verso l'ancora della hero. Non va mai nascosto né spostato nella modale.
+
+
+Footer, correzione: i crediti foto non sono un blocco visibile in fondo alla pagina. Il link "Crediti foto" nel footer apre una modale (elemento dialog) con l'elenco completo: autore, titolo, licenza e link alla fonte per ogni foto. La modale si chiude con il pulsante di chiusura e con Esc.
+
+Nel footer, accanto al link lingua, deve essere sempre visibile il link "Torna in alto ↑" / "Back to top ↑" verso l'ancora della hero. Non va mai nascosto né spostato nella modale.
