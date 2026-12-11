@@ -238,3 +238,16 @@ Ogni sito va costruito in Astro con `@workspace/landing-ui` (questo repo). Non c
 ## Stile del copy (vale per tutti i siti)
 
 La risposta diretta sotto l'H1 è calda e diretta, non fredda o burocratica. Apre con una domanda in seconda persona ("Cerchi un'escursione in barca a <località>?", EN "Looking for a boat trip in <place>?"). Usa frasi concrete ("si parte da…", "si vedono dal mare") e non formule impersonali come "le partenze per l'area comprendono" o "sono indicate da". Non nominare tipologie di barca o tour che non sono nell'elenco scelto per il sito.
+
+
+## Shell del sito (vale per tutti i siti)
+
+Componenti condivisi per header, footer, crediti foto e carosello barche. Importarli da `@workspace/landing-ui` e caricare `@workspace/landing-ui/styles/site-shell.css` dopo gli altri stili.
+
+- `SiteHeader.astro`: marchio, switch IT/EN e pulsante verso GetYourGuide.
+- - `SiteFooter.astro`: colonne di link, link "Torna in alto" e dialog dei crediti foto.
+  - - `BoatTypes.astro`: sezione "Quale barca" con carosello di tipologie di barca, usa `destination-carousel` di `DestinationSights`.
+    - - `BoatTypeIcon.astro`: icone rib, sailboat, catamaran.
+     
+      - Non ricreare header, footer o carosello in un progetto: usare questi componenti.
+      - 
