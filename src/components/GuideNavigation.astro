@@ -8,8 +8,10 @@ const { label, items, headerSelector } = Astro.props;
 ---
 <guide-navigation data-header-selector={headerSelector}>
   <nav class="page-index" aria-label={label} data-guide-original>
-    <p>{label}</p>
-    <ul>{items.map(item => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+    <div class="wrap">
+      <p>{label}</p>
+      <ul>{items.map(item => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+    </div>
   </nav>
   <nav class="guide-fixed" aria-label={`${label}, navigazione rapida`} data-guide-fixed hidden>
     <div class="wrap guide-fixed-inner">
@@ -149,3 +151,4 @@ const { label, items, headerSelector } = Astro.props;
     .guide-links a:focus-visible span { outline: 2px solid var(--link); outline-offset: -2px; }
   }
 </style>
+
