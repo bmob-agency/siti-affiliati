@@ -1,6 +1,6 @@
 {
   "name": "@workspace/landing-ui",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "type": "module",
   "exports": {
     "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
@@ -27,7 +27,9 @@
     "./styles/guide-index.css": "./src/styles/guide-index.css",
     "./styles/portable.css": "./src/styles/portable.css",
     "./styles/site-shell.css": "./src/styles/site-shell.css",
-    "./TourFilterBar.astro": "./src/components/TourFilterBar.astro"
+    "./TourFilterBar.astro": "./src/components/TourFilterBar.astro",
+    "./GygTourWidget.astro": "./src/components/GygTourWidget.astro",
+    "./GygWidgetScript.astro": "./src/components/GygWidgetScript.astro"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"
