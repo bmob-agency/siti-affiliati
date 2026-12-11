@@ -228,3 +228,8 @@ Il dominio nei dati strutturati è quello ufficiale. Finché il sito è noindex,
 ## Navigazione in alto (vale per tutti i siti)
 
 La barra di navigazione (GuideNavigation, prop `items`) ha 9 voci nell'ordine della pagina: Esperienze, Fornitori, Partenze, Quale barca, Territorio, Cosa vedere, Informazioni pratiche, Cosa portare, FAQ. La voce "Partenze" (EN "Departures") punta sempre a `#partenza`. Le etichette in `nav` (IT e EN) hanno la stessa lunghezza di `navItems`.
+
+
+## Stack obbligatorio (vale per tutti i siti)
+
+Ogni sito va costruito in Astro con `@workspace/landing-ui` (questo repo). Non creare mai un sito come app React, Vite o altro stack generico su Replit. I nuovi progetti partono da un progetto Astro esistente (es. il sito Cagliari, via `sourceReplId`). Prima di dichiarare un progetto avviato, verificare che `package.json` contenga `astro` e `@workspace/landing-ui` e che le pagine siano in `src/pages/*.astro`.
