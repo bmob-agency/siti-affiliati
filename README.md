@@ -212,3 +212,14 @@ L'immagine social è una foto del sito con licenza compatibile, 1200x630 px, con
 Og:title e twitter:title coincidono con il title della pagina. Og:description e twitter:description coincidono con la meta description.
 
 Prima della pubblicazione, controllare nella preview che og:image risponda 200 e che i tag siano presenti in IT e EN.
+
+
+## Dati strutturati di pagina e destinazione (vale per tutti i siti)
+
+Il JSON-LD della pagina è un solo `@graph` nel layout. Oltre a Organization, WebSite, Service, BreadcrumbList, ImageObject e FAQPage, include anche WebPage e TouristDestination, senza tipi duplicati.
+
+WebPage: nome uguale al title della pagina, description uguale alla meta description, inLanguage "it" o "en", isPartOf collegato al WebSite, about collegato a TouristDestination.
+
+TouristDestination: name con la località, geo o containedInPlace con la località e il paese, description con la stessa descrizione della pagina. Nessun prezzo, valutazione, disponibilità o recensione.
+
+Il dominio nei dati strutturati è quello ufficiale. Finché il sito è noindex, questi dati restano nel codice ma non vengono indicizzati.
