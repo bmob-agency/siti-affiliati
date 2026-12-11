@@ -60,10 +60,10 @@ const items: LocationOption[] = locations.map((loc) => (typeof loc === "string" 
 </section>
 <style>
   .departure-section { padding-block: clamp(2.75rem, 6vw, 5rem) clamp(1.5rem, 3vw, 2.25rem); scroll-margin-top: 90px; border-top: 1px solid var(--line); }
-  .departure-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(2rem, 5vw, 5rem); }
+  .departure-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: clamp(2rem, 5vw, 5rem); }
   .departure-copy h2 { width: 100%; max-width: none; text-wrap: wrap; margin: 0 0 1rem; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.15; letter-spacing: -.035em; font-weight: 600; }
   .departure-copy p { margin: 0; max-width: 52ch; color: var(--ink-soft); line-height: 1.75; }
-  .departure-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
+  .departure-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
   .departure-list li { min-width: 0; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--link); border-radius: 6px; transition: border-color .15s ease, background-color .15s ease; }
   .departure-list li.is-interactive:hover,
   .departure-list li.is-interactive:focus-within { border-color: var(--link); background: rgba(0, 113, 235, 0.04); }
