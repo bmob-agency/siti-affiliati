@@ -282,3 +282,14 @@ Nella sezione "Quale barca" ogni tipologia (gommone/RIB, barca a vela, catamaran
           - - Una correzione si dichiara fatta solo dopo averla riletta nel file di origine, non dopo l'invio della richiesta.
             - - Build, astro check e preview si dichiarano verificati solo con comando ed esito. Altrimenti si scrive "non verificato".
               - 
+
+
+## Widget GetYourGuide: valori fissi (vale per tutti i siti)
+
+Questi valori sono quelli del progetto Cagliari, che funziona. Usare sempre questi, non altri:
+
+- Script, caricato una sola volta nel layout, con `data-gyg-partner-id="PA03FZI"`: `https://widget.getyourguide.com/dist/pa.umd.production.min.js`. Non usare `widget.getyourguide.com/v2/widget.js`: la sezione Tour resta vuota.
+- - Per ogni tour: `data-gyg-href="https://widget.getyourguide.com/default/availability.frame"`, `data-gyg-widget="availability"`, `data-gyg-variant="vertical"`, `data-gyg-currency="EUR"`, `data-gyg-locale-code` (it-IT o en-US), `data-gyg-partner-id="PA03FZI"`, `data-gyg-cmp` (slug del sito), `data-gyg-tour-id`.
+  - - Un elemento per tour id, dentro il contenitore `AvailabilityGrid`.
+    - - Se la sezione Tour è vuota in preview, controllare prima script e variante, poi gli attributi.
+      - 
