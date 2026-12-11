@@ -1,0 +1,42 @@
+---
+/**
+ * Barra CTA fissa in basso, solo mobile (sotto 720px). Non è chiudibile.
+ * Mostra il tour con più recensioni: titolo, numero di recensioni, prezzo "a partire da" (facoltativo, da verificare sulla scheda) e pulsante.
+ * Il prezzo non viene mai calcolato: va passato dal sito come testo già verificato sulla scheda GetYourGuide.
+ */
+interface Props {
+  title: string;
+  reviewsCount: number;
+  href: string;
+  label: string;
+  priceFrom?: string;
+  rel?: string;
+}
+const { title, reviewsCount, href, label, priceFrom, rel = "sponsored noopener noreferrer" } = Astro.props;
+---
+<aside class="sticky-tour-cta" aria-label={title}>
+  <div class="sticky-tour-cta-text">
+    <p class="sticky-tour-cta-title">{title}</p>
+    <p class="sticky-tour-cta-meta">
+      {priceFrom && <span>{priceFrom}</span>}
+      <span>{reviewsCount.toLocaleString("it-IT")} recensioni</span>
+    </p>
+  </div>
+  <a class="btn sticky-tour-cta-btn" href={href} target="_blank" rel={rel}>{label}</a>
+</aside>
+<style>
+  .sticky-tour-cta { display: none; }
+  @media (max-width: 719px) {
+    .sticky-tour-cta {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      display: flex; align-items: center; gap: .75rem;
+      padding: .6rem .9rem calc(.6rem + env(safe-area-inset-bottom));
+      background: var(--card); border-top: 1px solid var(--line);
+      box-shadow: 0 -4px 12px rgb(0 0 0 / .08);
+    }
+    .sticky-tour-cta-text { min-width: 0; flex: 1; }
+    .sticky-tour-cta-title { margin: 0; font-size: .9375rem; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sticky-tour-cta-meta { margin: .1rem 0 0; display: flex; gap: .5rem; font-size: .8125rem; color: var(--ink-soft); }
+    .sticky-tour-cta-btn { flex: 0 0 auto; min-height: 44px; background: var(--link); border-color: var(--link); color: #fff; border-radius: 4px; }
+  }
+</style>
