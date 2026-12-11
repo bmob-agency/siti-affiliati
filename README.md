@@ -175,3 +175,18 @@ Nel sito non si usa mai la parola "scheda" o "schede", né in testi, né in puls
 I pulsanti e i link di invito all'azione sono commerciali e descrivono il tour, non la pagina. Esempi IT: "Vedi tour in gommone", "Vedi tour in barca a vela", "Vedi tour in catamarano", "Vedi tour in barca". EN: "See gommone tours", "See sailing boat tours", "See catamaran tours", "See boat tours". Non usare "Vedi scheda tour in ..." né "Dettagli del tour" come etichetta di pulsante.
 
 Le descrizioni delle barche e dei tour devono informare sul contenuto dell'esperienza. Non scrivere frasi che rimandano a una scheda o a una fonte.
+
+
+## Icone per tipologia di barca (vale per tutti i siti)
+
+Nella sezione che presenta le tipologie di barca (es. "Quale barca scegliere") ogni tipologia ha un'icona riconoscibile accanto al titolo:
+
+Barca: icona di barca a motore o da pesca.
+
+Gommone: icona di gommone (RIB).
+
+Catamarano: icona di catamarano a due scafi.
+
+Barca a vela: icona di barca a vela.
+
+Le icone sono SVG inline con aria-hidden="true", non decorative per lo screen reader: il nome della tipologia è già nel titolo. Non usare immagini raster per le icone e non cambiare la tipologia nel titolo in base all'icona.
