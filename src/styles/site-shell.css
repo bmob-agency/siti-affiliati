@@ -533,7 +533,19 @@
 
 @media (max-width: 520px) {
   .site-header-inner {
-    gap: 0.45rem;
+    min-height: 60px;
+    gap: 0.5rem;
+  }
+  .brand {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .header-actions .btn {
+    min-height: 36px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+    line-height: 1.1;
+    white-space: nowrap;
   }
   .logo-mark {
     font-size: 0.94rem;
@@ -561,6 +573,9 @@
 }
 
 @media (max-width: 420px) {
+  .logo-mark .word-tail {
+    display: none;
+  }
   .foot-grid {
     grid-template-columns: 1fr;
   }
