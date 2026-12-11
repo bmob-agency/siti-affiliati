@@ -46,8 +46,16 @@ h1, h2, h3 { font-family: var(--font-body); font-weight: 600; letter-spacing: -0
 
 /* Hero compatto */
 .lp-hero { padding-block: 1.25rem 0.5rem; }
-.lp-hero-in { display: flex; flex-direction: column; align-items: flex-start; }
+.lp-hero-in { display: flex; flex-direction: column; align-items: flex-start; width: 100%; }
 .lp-hero-in > * { min-width: 0; max-width: 100%; }
+.lp-hero-text { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-width: 0; }
+.lp-hero-media { min-width: 0; }
+.lp-hero-media figure, .lp-hero-media img { margin: 0; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--r); }
+/* Desktop: due colonne di pari larghezza, dentro la stessa larghezza del contenitore della pagina */
+@media (min-width: 861px) {
+  .lp-hero-in.has-media { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(1.75rem, 4.5vw, 4rem); }
+  .lp-hero-in.has-media .lp-hero-text { max-width: none; }
+}
 /* H1 SEO: un solo H1 per pagina, query "attività + località", dimensione e interlinea fisse nel template */
 .lp-hero h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0.35rem 0 0.75rem; font-weight: 600; max-width: 28ch; text-wrap: balance; overflow-wrap: break-word; }
 /* Value proposition: un solo paragrafo con la focus keyword, tono amichevole; più grande del testo corrente (1rem) */
