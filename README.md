@@ -223,3 +223,8 @@ WebPage: nome uguale al title della pagina, description uguale alla meta descrip
 TouristDestination: name con la località, geo o containedInPlace con la località e il paese, description con la stessa descrizione della pagina. Nessun prezzo, valutazione, disponibilità o recensione.
 
 Il dominio nei dati strutturati è quello ufficiale. Finché il sito è noindex, questi dati restano nel codice ma non vengono indicizzati.
+
+
+## Navigazione in alto (vale per tutti i siti)
+
+La barra di navigazione (GuideNavigation, prop `items`) ha 9 voci nell'ordine della pagina: Esperienze, Fornitori, Partenze, Quale barca, Territorio, Cosa vedere, Informazioni pratiche, Cosa portare, FAQ. La voce "Partenze" (EN "Departures") punta sempre a `#partenza`. Le etichette in `nav` (IT e EN) hanno la stessa lunghezza di `navItems`.
