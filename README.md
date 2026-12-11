@@ -157,3 +157,12 @@ Nel footer, accanto al link lingua, deve essere sempre visibile il link "Torna i
 Footer, correzione: i crediti foto non sono un blocco visibile in fondo alla pagina. Il link "Crediti foto" nel footer apre una modale (elemento dialog) con l'elenco completo: autore, titolo, licenza e link alla fonte per ogni foto. La modale si chiude con il pulsante di chiusura e con Esc.
 
 Nel footer, accanto al link lingua, deve essere sempre visibile il link "Torna in alto ↑" / "Back to top ↑" verso l'ancora della hero. Non va mai nascosto né spostato nella modale.
+
+
+## Widget GetYourGuide: nessun testo inventato (vale per tutti i siti)
+
+Le card dei tour sono generate dal widget GetYourGuide. Il sito non deve scrivere, riassumere o inventare titoli, descrizioni, durate, prezzi o recensioni per quelle card: il testo viene solo dal widget.
+
+Il widget deve mostrare solo i tour della destinazione. Nel codice, `data-gyg-tour-ids` contiene solo gli ID dei tour del sito (es. La Maddalena: 397679,419607,46338,447951,477969,46596,459685,427046,607315,1387972). Se nella pagina compare un tour di un'altra località (es. Cagliari), l'ID è sbagliato o il widget non è filtrato: va corretto l'elenco ID prima di pubblicare, non va aggiunto testo a mano.
+
+Prima della pubblicazione, controllare nella preview che tutte le card appartengano alla destinazione del sito.
