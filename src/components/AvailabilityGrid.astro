@@ -1,7 +1,9 @@
 ---
-/** Solo layout: gli snippet ufficiali autorizzati vanno nello slot, senza titoli aggiunti. */
+/** Solo layout: gli snippet ufficiali autorizzati vanno nello slot, senza titoli aggiunti. Il contenitore è allineato alla larghezza di pagina (.wrap). */
 ---
-<div class="availability-grid"><slot /></div>
+<div class="wrap">
+  <div class="availability-grid"><slot /></div>
+</div>
 <style>
   .availability-grid { display: grid; grid-auto-flow: column; grid-auto-columns: 80vw; align-items: start; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .availability-grid::-webkit-scrollbar { display: none; }
