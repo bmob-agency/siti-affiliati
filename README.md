@@ -308,3 +308,11 @@ Esempio approvato (IT): "Cerchi un'escursione in barca a Olbia? Scopri il Golfo 
 - - Contenuto: titolo del tour con più recensioni, numero di recensioni, a partire da con il prezzo letto dalla scheda GetYourGuide, pulsante verso la scheda.
   - - Eccezione alla regola sul prezzo: il prezzo nella barra è un dato verificato sulla scheda, non copy. Va aggiornato quando cambia.
     - 
+
+
+## Header e barra CTA mobile (versione 1.0.7, obbligatorio)
+
+- Header sotto 720px: marchio compatto (solo la parola principale). Il pulsante "Vedi tour" del header è nascosto su mobile: al suo posto c'è la barra in basso.
+- - Barra `StickyTourCta` su mobile: titolo, prezzo "a partire da" in grassetto, recensioni, pulsante pieno. Angoli superiori arrotondati, non chiudibile.
+  - - Il sito usa `SiteHeader` e `StickyTourCta` dal template, senza CSS locale per header o barra.
+    - 
