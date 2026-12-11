@@ -16,6 +16,7 @@ if (!Astro.slots.has("media")) {
 }
 ---
 <header class="lp-hero">
+  <div class="wrap">
   <div class="lp-hero-in has-media">
     <div class="lp-hero-text">
       {kicker && <p class="kicker">{kicker}</p>}
@@ -25,5 +26,6 @@ if (!Astro.slots.has("media")) {
       {note && <p class="lp-hero-note">{note}</p>}
     </div>
     <div class="lp-hero-media"><slot name="media" /></div>
+  </div>
   </div>
 </header>
