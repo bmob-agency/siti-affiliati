@@ -565,3 +565,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Mobile (sotto 720px): header compatto. Il marchio mostra solo la parola principale; il CTA del header è sostituito dalla barra in basso. */
+@media (max-width: 719px) {
+  .site-header-inner { min-height: 60px; }
+  .logo-mark .word-tail { display: none; }
+  .header-cta { display: none; }
+}
