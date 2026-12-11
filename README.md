@@ -256,3 +256,13 @@ Componenti condivisi per header, footer, crediti foto e carosello barche. Import
 ## Foto obbligatoria nella hero (vale per tutti i siti)
 
 Ogni pagina ha una foto nella hero. `PortableHero.astro` richiede lo slot `media` e il build fallisce se manca. Passare la foto con `<figure slot="media">` usando una foto già presente nel progetto, con licenza e attribuzione in Crediti. La hero su desktop (da 861px) ha due colonne di pari larghezza: testo a sinistra, foto a destra.
+
+
+## Foto per tipologia di barca (essenziale, vale per tutti i siti)
+
+Nella sezione "Quale barca" ogni tipologia (gommone/RIB, barca a vela, catamarano, barca a motore) deve avere una foto che mostri proprio quel tipo di imbarcazione, in mare, con licenza libera e attribuzione nei Crediti.
+
+- Non usare una foto di spiaggia, di costa o di un'altra tipologia per rappresentare una barca.
+- - Non riusare la stessa foto per due tipologie, né quella della hero.
+  - - Se non esiste una foto adatta e attribuibile per una tipologia, la tipologia non va mostrata finché la foto non c'è: non sostituirla con una foto generica.
+    - 
