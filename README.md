@@ -251,3 +251,8 @@ Componenti condivisi per header, footer, crediti foto e carosello barche. Import
      
       - Non ricreare header, footer o carosello in un progetto: usare questi componenti.
       - 
+
+
+## Foto obbligatoria nella hero (vale per tutti i siti)
+
+Ogni pagina ha una foto nella hero. `PortableHero.astro` richiede lo slot `media` e il build fallisce se manca. Passare la foto con `<figure slot="media">` usando una foto già presente nel progetto, con licenza e attribuzione in Crediti. La hero su desktop (da 861px) ha due colonne di pari larghezza: testo a sinistra, foto a destra.
