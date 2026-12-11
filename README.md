@@ -293,3 +293,10 @@ Questi valori sono quelli del progetto Cagliari, che funziona. Usare sempre ques
   - - Un elemento per tour id, dentro il contenitore `AvailabilityGrid`.
     - - Se la sezione Tour è vuota in preview, controllare prima script e variante, poi gli attributi.
       - 
+
+
+## Lunghezza della risposta diretta (vale per tutti i siti)
+
+La risposta diretta sotto l'H1 è circa 40 parole, massimo 45. Tenere domanda di apertura, località, tipo di tour e due o tre mete riconoscibili. Partenze dettagliate e meteo vanno nella sezione Partenze o nelle FAQ, non nella hero.
+
+Esempio approvato (IT): "Cerchi un'escursione in barca a Olbia? Scopri il Golfo di Olbia in gommone o in barca: Tavolara, Molara e Capo Figari si vedono davvero dal mare. Si parte da Olbia, Pittulongu e Golfo Aranci, e ogni giornata dipende dal mare."
