@@ -1,7 +1,8 @@
 ---
 // Hero condiviso: un solo H1 per pagina, con query principale "attività + località".
 // Props: h1 (obbligatorio), answer (prima frase risponde alla query con località), kicker (facoltativo), note (facoltativo).
-// Lo slot default accoglie la CTA principale. Lo slot "media" accoglie una foto: su desktop la hero diventa due colonne di pari larghezza.
+// Lo slot default accoglie la CTA principale.
+// Lo slot "media" è OBBLIGATORIO: ogni hero deve avere una foto. Su desktop (da 861px) la hero è a due colonne di pari larghezza.
 // Non inserire prezzi, valutazioni o nomi di partner in questi campi.
 interface Props {
   h1: string;
@@ -10,10 +11,12 @@ interface Props {
   note?: string;
 }
 const { h1, answer, kicker, note } = Astro.props;
-const hasMedia = Astro.slots.has("media");
+if (!Astro.slots.has("media")) {
+  throw new Error("PortableHero: lo slot \"media\" è obbligatorio. Ogni hero deve avere una foto.");
+}
 ---
 <header class="lp-hero">
-  <div class={hasMedia ? "lp-hero-in has-media" : "lp-hero-in"}>
+  <div class="lp-hero-in has-media">
     <div class="lp-hero-text">
       {kicker && <p class="kicker">{kicker}</p>}
       <h1>{h1}</h1>
@@ -21,6 +24,6 @@ const hasMedia = Astro.slots.has("media");
       <slot />
       {note && <p class="lp-hero-note">{note}</p>}
     </div>
-    {hasMedia && <div class="lp-hero-media"><slot name="media" /></div>}
+    <div class="lp-hero-media"><slot name="media" /></div>
   </div>
 </header>
