@@ -1,0 +1,5 @@
+---
+/** Carica lo script GetYourGuide una sola volta per pagina. Mettere nel <head> del layout. */
+const { partnerId } = Astro.props as { partnerId: string };
+---
+<script is:inline async defer src="https://widget.getyourguide.com/dist/pa.umd.production.min.js" data-gyg-partner-id={partnerId}></script>

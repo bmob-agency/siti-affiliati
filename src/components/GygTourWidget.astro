@@ -1,0 +1,26 @@
+---
+/**
+ * Un tour GetYourGuide (disponibilità, variante verticale). Dentro AvailabilityGrid, un elemento per tour id.
+ * Valori fissi da Cagliari (funzionanti): href, widget "availability", variant "vertical", currency EUR.
+ */
+interface Props {
+  tourId: string;
+  partnerId: string;
+  cmp: string;
+  locale: "it-IT" | "en-US";
+  tourLabel: string;
+}
+const { tourId, partnerId, cmp, locale, tourLabel } = Astro.props;
+---
+<div class="gyg" role="region" aria-label={tourLabel} data-gyg-slot="availability" data-tour-id={tourId}>
+  <div
+    data-gyg-href="https://widget.getyourguide.com/default/availability.frame"
+    data-gyg-tour-id={tourId}
+    data-gyg-locale-code={locale}
+    data-gyg-currency="EUR"
+    data-gyg-widget="availability"
+    data-gyg-variant="vertical"
+    data-gyg-partner-id={partnerId}
+    data-gyg-cmp={cmp}
+  ></div>
+</div>
