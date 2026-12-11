@@ -81,7 +81,7 @@ main img, .lp-hero img, figure img, .pc-media img { border-radius: var(--r); }
 
 /* Intestazioni sezione */
 .ps { display: grid; gap: 0.35rem; margin-bottom: 1.25rem; }
-.ps h2 { font-size: clamp(1.3rem, 2.2vw, 1.6rem); line-height: 1.25; margin: 0; max-width: 40ch; font-weight: 600; }
+.ps h2 { font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.25; margin: 0; max-width: 40ch; font-weight: 600; }
 .ps-intro { color: var(--ink-soft); max-width: 70ch; margin: 0; font-size: 0.95rem; }
 .ps-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 0.5rem 3rem; }
 
