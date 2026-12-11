@@ -130,3 +130,20 @@ Riferimento: https://asinara-escursioni.com/ (misure a 1920px).
 
     Scrivi il dato direttamente: "Partenze da Palau, Cannigione e La Maddalena." (EN: "Departures from Palau, Cannigione and La Maddalena.").
     
+
+
+## Footer (vale per tutti i siti)
+
+Il footer segue il riferimento https://carloforte-tours.com/ e non va inventato a parte.
+
+Sotto il logo c'è una riga di intro. IT: "Una guida per scoprire <località> dal mare. Rotte e soste possono variare in base alle condizioni del giorno." EN: "A guide to discovering <place> from the sea. Routes and stops may vary with the day's conditions."
+
+Colonna "In questa guida" / "In this guide": Tour in barca / Boat tours, Fornitori / Providers, Partenze / Departures, Cosa vedere / What to see.
+
+Colonna "Pianifica" / "Plan": Cosa portare / What to bring, Domande frequenti / FAQ, Crediti foto / Photo credits.
+
+Link "Torna in alto ↑" / "Back to top ↑" verso l'ancora della hero.
+
+Crediti foto con titolo "Crediti foto" (IT) / "Photo credits" (EN), autore, titolo e licenza per ogni foto.
+
+Nel footer non c'è nessuna nota di affiliazione.
