@@ -266,3 +266,19 @@ Nella sezione "Quale barca" ogni tipologia (gommone/RIB, barca a vela, catamaran
 - - Non riusare la stessa foto per due tipologie, né quella della hero.
   - - Se non esiste una foto adatta e attribuibile per una tipologia, la tipologia non va mostrata finché la foto non c'è: non sostituirla con una foto generica.
     - 
+
+
+## Sezione "Quale barca" (vale per tutti i siti)
+
+- Una card per tipologia presente tra i tour scelti del sito. Se una tipologia non ha un tour verificato, la card non compare.
+- - Foto della card: deve mostrare quel tipo di imbarcazione in mare, con licenza libera e attribuzione. Mai foto di spiaggia o di costa al posto di una barca, mai la stessa foto per due tipologie o per la hero.
+  - - Testo della card: solo da una scheda tour reale del sito. Niente descrizioni generiche di tipologie di barca.
+    - - Intro della sezione: nessuna frase di riempimento. Se non c'è un testo dalle schede, si mostra solo il titolo.
+      - - Pulsante: "Vedi tour in <tipologia>" per ogni card, mai lo stesso testo su tutte.
+        - - Eyebrow ed etichette: nella lingua della pagina, presi dal copy tradotto.
+         
+          - ## Verifica prima di dichiarare (vale per tutti i siti e il template)
+         
+          - - Una correzione si dichiara fatta solo dopo averla riletta nel file di origine, non dopo l'invio della richiesta.
+            - - Build, astro check e preview si dichiarano verificati solo con comando ed esito. Altrimenti si scrive "non verificato".
+              - 
