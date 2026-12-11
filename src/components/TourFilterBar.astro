@@ -163,4 +163,9 @@ const {
   .tour-filter-pill.is-active { border-color: var(--link); background: rgba(0, 113, 235, 0.08); color: var(--link); font-weight: 600; }
   .tour-filter-count { font-size: .8rem; color: var(--ink-soft); }
   .tour-filter-pill.is-active .tour-filter-count { color: var(--link); }
+  @media (max-width: 760px) {
+    .tour-filters { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin: 1rem 0 1.25rem; padding-bottom: .2rem; }
+    .tour-filters::-webkit-scrollbar { display: none; }
+    .tour-filter-pill { flex: 0 0 auto; white-space: nowrap; }
+  }
 </style>
