@@ -1,9 +1,11 @@
 {
   "name": "@workspace/landing-ui",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "type": "module",
   "exports": {
     "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
+    "./BoatTypeIcon.astro": "./src/components/BoatTypeIcon.astro",
+    "./BoatTypes.astro": "./src/components/BoatTypes.astro",
     "./CoastalRouteMap.astro": "./src/components/CoastalRouteMap.astro",
     "./DepartureLocations.astro": "./src/components/DepartureLocations.astro",
     "./DestinationContext.astro": "./src/components/DestinationContext.astro",
@@ -18,10 +20,13 @@
     "./PortableHero.astro": "./src/components/PortableHero.astro",
     "./PortableQaList.astro": "./src/components/PortableQaList.astro",
     "./PortableSection.astro": "./src/components/PortableSection.astro",
+    "./SiteFooter.astro": "./src/components/SiteFooter.astro",
+    "./SiteHeader.astro": "./src/components/SiteHeader.astro",
     "./SourceLinks.astro": "./src/components/SourceLinks.astro",
     "./styles/fonts.css": "./src/styles/fonts.css",
     "./styles/guide-index.css": "./src/styles/guide-index.css",
     "./styles/portable.css": "./src/styles/portable.css",
+    "./styles/site-shell.css": "./src/styles/site-shell.css",
     "./TourFilterBar.astro": "./src/components/TourFilterBar.astro"
   },
   "peerDependencies": {
