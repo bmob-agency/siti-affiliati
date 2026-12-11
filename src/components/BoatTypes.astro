@@ -1,0 +1,81 @@
+---
+import BoatTypeIcon, { type BoatTypeIconName } from "./BoatTypeIcon.astro";
+
+interface Photo {
+  src: string;
+  srcSet: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
+interface BoatCard {
+  eyebrow: string;
+  title: string;
+  paragraphs: readonly string[];
+  icon: BoatTypeIconName;
+  photo: Photo;
+  objectPosition: string;
+  link: { label: string; href: string; tourId: string };
+}
+
+interface Props {
+  id?: string;
+  heading: string;
+  intro: string;
+  cards: readonly BoatCard[];
+  lang: "it" | "en";
+  ariaLabel: string;
+  trackLabel: string;
+  prevLabel: string;
+  nextLabel: string;
+}
+
+const { id = "quale-barca", heading, intro, cards, lang, ariaLabel, trackLabel, prevLabel, nextLabel } = Astro.props;
+const headingId = `${id}-h`;
+---
+<section class="boat-types-section" id={id} aria-labelledby={headingId} aria-roledescription={lang === "it" ? "carosello" : "carousel"}>
+  <div class="wrap">
+    <div class="boat-types-heading">
+      <h2 id={headingId}>{heading}</h2>
+      <p>{intro}</p>
+    </div>
+    <destination-carousel class="boat-types-carousel">
+      <div class="boat-types-controls" data-carousel-controls hidden>
+        <button type="button" data-prev aria-label={prevLabel} disabled>←</button>
+        <span data-carousel-status role="status" aria-live="polite" aria-atomic="true">1 / {cards.length}</span>
+        <button type="button" data-next aria-label={nextLabel} disabled={cards.length < 2}>→</button>
+      </div>
+      <ol class="boat-types-grid" tabindex="0" aria-label={ariaLabel} data-carousel-track>
+        {cards.map((boat) => (
+          <li class="boat-type-slide">
+            <article class="boat-type-card">
+              <figure class="boat-type-fig">
+                <a class="boat-type-media" href={boat.link.href} target="_blank" rel="sponsored noopener noreferrer"
+                  aria-label={`${boat.link.label}: ${boat.title}`} data-affiliate data-tour={boat.link.tourId} data-placement="quale-barca-image">
+                  <img src={boat.photo.src} srcset={boat.photo.srcSet}
+                    sizes="(max-width: 639px) 82vw, (max-width: 1023px) 43vw, 31vw"
+                    alt={boat.photo.alt} width={boat.photo.width} height={boat.photo.height}
+                    style={`object-position: ${boat.objectPosition};`} loading="lazy" decoding="async" />
+                </a>
+              </figure>
+              <div class="boat-type-body">
+                <span class="boat-type-eyebrow">{boat.eyebrow}</span>
+                <h3 class="boat-type-title">
+                  <span class="boat-type-icon" aria-hidden="true"><BoatTypeIcon name={boat.icon} /></span>
+                  <span>{boat.title}</span>
+                </h3>
+                {boat.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+                <a class="boat-type-more" href={boat.link.href} target="_blank" rel="sponsored noopener noreferrer"
+                  aria-label={`${boat.link.label}: ${boat.title}`} data-affiliate data-tour={boat.link.tourId} data-placement="quale-barca-more">
+                  <span>{boat.link.label}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ol>
+    </destination-carousel>
+  </div>
+</section>

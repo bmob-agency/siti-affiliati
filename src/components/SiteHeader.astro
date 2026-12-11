@@ -1,0 +1,37 @@
+---
+import HeaderTourLink from "./HeaderTourLink.astro";
+
+interface Props {
+  lang: "it" | "en";
+  brandLabel: string;
+  brandLead: string;
+  brandTail: string;
+  iconSrc: string;
+  homeHref: string;
+  itHref: string;
+  enHref: string;
+  langLabel: string;
+  ctaLabel: string;
+  ctaHref: string;
+}
+
+const { lang, brandLabel, brandLead, brandTail, iconSrc, homeHref, itHref, enHref, langLabel, ctaLabel, ctaHref } = Astro.props;
+---
+<header class="site-header" id="site-header">
+  <div class="wrap site-header-inner">
+    <a class="brand" href={homeHref} aria-label={brandLabel}>
+      <span class="logo-mark">
+        <img class="logo-icon" src={iconSrc} width="28" height="28" alt="" aria-hidden="true" />
+        <span class="word"><span class="word-lead">{brandLead}</span><span class="word-tail">{brandTail}</span></span>
+      </span>
+    </a>
+    <div class="header-actions">
+      <nav class="lang-switch" aria-label={langLabel}>
+        <a href={itHref} lang="it" hreflang="it-IT" aria-current={lang === "it" ? "page" : undefined}>IT</a>
+        <span aria-hidden="true">/</span>
+        <a href={enHref} lang="en" hreflang="en" aria-current={lang === "en" ? "page" : undefined}>EN</a>
+      </nav>
+      <HeaderTourLink label={ctaLabel} href={ctaHref} />
+    </div>
+  </div>
+</header>

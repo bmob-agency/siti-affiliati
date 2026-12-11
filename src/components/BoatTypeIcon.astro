@@ -1,0 +1,37 @@
+---
+export type BoatTypeIconName = "rib" | "sailboat" | "catamaran";
+
+interface Props {
+  name: BoatTypeIconName;
+}
+
+const { name } = Astro.props;
+---
+{name === "rib" && (
+  <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M5 13v5.5M5 13h2.2l.8 2" />
+    <path d="M13 14.5v-4h2.5l2 4" />
+    <rect x="6.5" y="14.5" width="17.5" height="4.5" rx="2.25" />
+    <path d="M3.5 22c2-1.2 4-1.2 6 0s4 1.2 6 0 4-1.2 6 0 2.2.7 3 0" />
+  </svg>
+)}
+{name === "sailboat" && (
+  <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M14 4.5v13" />
+    <path d="M14 5.5 7 16.5h7" />
+    <path d="M14 7.5 21 16.5h-7" />
+    <path d="M5 18.5h18l-2 3H7l-2-3Z" />
+    <path d="M3.5 24c2-1.1 4-1.1 6 0s4 1.1 6 0 4-1.1 6 0 2.2.6 3 0" />
+  </svg>
+)}
+{name === "catamaran" && (
+  <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M14 4.5v10.5" />
+    <path d="M14 5.5 21 13.5h-7" />
+    <path d="M14 7.5 8.5 13.5H14" />
+    <path d="M7.5 16h13" />
+    <path d="M5 16h5.5l-1 4.5h-3.5L5 16Z" />
+    <path d="M17.5 16H23l-1 4.5h-3.5l-1-4.5Z" />
+    <path d="M3.5 23.5c2-1.1 4-1.1 6 0s4 1.1 6 0 4-1.1 6 0 2.2.6 3 0" />
+  </svg>
+)}

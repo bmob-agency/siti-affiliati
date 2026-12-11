@@ -1,0 +1,118 @@
+---
+interface Link {
+  label: string;
+  href: string;
+}
+
+interface Photo {
+  sectionLabel: string;
+  author: string;
+  sourceUrl: string;
+  sourceName: string;
+  license: string;
+  licenseUrl: string;
+}
+
+interface Props {
+  lang: "it" | "en";
+  brandLabel: string;
+  brandLead: string;
+  brandTail: string;
+  iconSrc: string;
+  homeHref: string;
+  note: string;
+  col1Title: string;
+  col1Links: Link[];
+  col2Title: string;
+  col2Links: Link[];
+  creditsLinkLabel: string;
+  switchHref: string;
+  switchLabel: string;
+  switchLang: string;
+  switchHreflang: string;
+  backToTopLabel: string;
+  creditsTitle: string;
+  creditsIntro: string;
+  creditsPhotoBy: string;
+  creditsLicense: string;
+  creditsClose: string;
+  photos: Photo[];
+}
+
+const p = Astro.props;
+---
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <p class="foot-logo">
+        <a href={p.homeHref} aria-label={p.brandLabel}>
+          <span class="logo-mark">
+            <img class="logo-icon" src={p.iconSrc} width="28" height="28" alt="" aria-hidden="true" />
+            <span class="word"><span class="word-lead">{p.brandLead}</span><span class="word-tail">{p.brandTail}</span></span>
+          </span>
+        </a>
+      </p>
+      <p class="foot-note">{p.note}</p>
+    </div>
+    <nav class="foot-col" aria-label={p.col1Title}>
+      <p class="foot-heading">{p.col1Title}</p>
+      <ul>
+        {p.col1Links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      </ul>
+    </nav>
+    <nav class="foot-col" aria-label={p.col2Title}>
+      <p class="foot-heading">{p.col2Title}</p>
+      <ul>
+        {p.col2Links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+        <li><a href="#crediti-foto" data-credits-open aria-haspopup="dialog" aria-controls="crediti-foto">{p.creditsLinkLabel}</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap foot-bottom">
+    <div class="foot-meta">
+      <a href={p.switchHref} lang={p.switchLang} hreflang={p.switchHreflang}>{p.switchLabel}</a>
+      <span aria-hidden="true">·</span>
+      <a href="#main">{p.backToTopLabel}</a>
+    </div>
+  </div>
+  <dialog id="crediti-foto" class="credits-dialog" aria-labelledby="crediti-foto-h">
+    <div class="credits-card">
+      <div class="credits-dialog-head">
+        <h2 id="crediti-foto-h">{p.creditsTitle}</h2>
+        <button type="button" class="credits-close" data-credits-close aria-label={p.creditsClose}>✕</button>
+      </div>
+      <p class="credits-dialog-intro">{p.creditsIntro}</p>
+      <ul class="credits-dialog-list">
+        {p.photos.map((photo) => (
+          <li>
+            <strong>{photo.sectionLabel}</strong>
+            <span>
+              {p.creditsPhotoBy} {photo.author} ·{" "}
+              <a href={photo.sourceUrl} target="_blank" rel="noopener noreferrer">{photo.sourceName}</a> ·{" "}
+              {p.creditsLicense}{" "}
+              <a href={photo.licenseUrl} target="_blank" rel="license noopener noreferrer">{photo.license}</a>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </dialog>
+</footer>
+<script is:inline>
+  (() => {
+    const dialog = document.getElementById("crediti-foto");
+    if (!dialog || typeof dialog.showModal !== "function") return;
+    document.querySelectorAll("[data-credits-open]").forEach((trigger) => {
+      trigger.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (!dialog.open) dialog.showModal();
+      });
+    });
+    dialog.querySelectorAll("[data-credits-close]").forEach((btn) => {
+      btn.addEventListener("click", () => dialog.close());
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+</script>
