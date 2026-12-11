@@ -233,3 +233,8 @@ La barra di navigazione (GuideNavigation, prop `items`) ha 9 voci nell'ordine de
 ## Stack obbligatorio (vale per tutti i siti)
 
 Ogni sito va costruito in Astro con `@workspace/landing-ui` (questo repo). Non creare mai un sito come app React, Vite o altro stack generico su Replit. I nuovi progetti partono da un progetto Astro esistente (es. il sito Cagliari, via `sourceReplId`). Prima di dichiarare un progetto avviato, verificare che `package.json` contenga `astro` e `@workspace/landing-ui` e che le pagine siano in `src/pages/*.astro`.
+
+
+## Stile del copy (vale per tutti i siti)
+
+La risposta diretta sotto l'H1 è calda e diretta, non fredda o burocratica. Apre con una domanda in seconda persona ("Cerchi un'escursione in barca a <località>?", EN "Looking for a boat trip in <place>?"). Usa frasi concrete ("si parte da…", "si vedono dal mare") e non formule impersonali come "le partenze per l'area comprendono" o "sono indicate da". Non nominare tipologie di barca o tour che non sono nell'elenco scelto per il sito.
