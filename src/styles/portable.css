@@ -76,7 +76,7 @@ main img, .lp-hero img, figure img, .pc-media img { border-radius: var(--r); }
 .lp-chips a:hover { border-color: var(--ink); background: var(--paper-2); }
 .lp-hero-note { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--ink-soft); }
 /* Pulsante CTA della hero: stesso blu del pulsante nell’header (HeaderTourLink) */
-.lp-hero .btn { background: var(--link); border-color: var(--link); color: #fff; border-radius: 4px; }
+.lp-hero .btn { background: var(--link); border-color: var(--link); color: #fff; border-radius: 999px; }
 .lp-hero .btn:hover { background: var(--link-hover); border-color: var(--link-hover); color: #fff; }
 
 /* Intestazioni sezione */
