@@ -254,8 +254,14 @@ const compactDistanceLabel = (label: string) =>
     }
 
     try {
-      const leaflet = await import("leaflet");
-      const L = (leaflet.default && typeof leaflet.default.map === "function" ? leaflet.default : leaflet) as typeof import("leaflet");
+      const leaflet = (await import("leaflet")) as unknown as { default?: typeof import("leaflet"); map?: unknown };
+        const L = (
+          typeof leaflet.default?.map === "function"
+            ? leaflet.default
+            : typeof leaflet.map === "function"
+              ? leaflet
+              : (window as unknown as { L?: typeof import("leaflet") }).L
+        ) as typeof import("leaflet");
       const map = L.map(canvas, {
         scrollWheelZoom: false,
         zoomControl: true,
