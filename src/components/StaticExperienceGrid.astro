@@ -1,0 +1,47 @@
+---
+import StaticExperienceCard from "./StaticExperienceCard.astro";
+
+interface Experience {
+  id?: string;
+  title: string;
+  photo: string;
+  photoAlt?: string;
+  href: string;
+  price: string;
+  rating: number | null;
+  reviewCount: number;
+  filterTags?: readonly string[];
+  lang?: "it" | "en";
+  noReviewsText?: string;
+  oneReviewText?: string;
+  sourceLabel?: string;
+}
+
+interface Props {
+  items: readonly Experience[];
+}
+
+const { items } = Astro.props;
+const sortedItems = items
+  .map((item, index) => ({ item, index }))
+  .sort((first, second) => second.item.reviewCount - first.item.reviewCount || first.index - second.index)
+  .map(({ item }) => item);
+---
+
+<div class="static-experience-grid">
+  {sortedItems.map((item) => <StaticExperienceCard {...item} />)}
+</div>
+
+<style>
+  .static-experience-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem 1.25rem;
+  }
+  @media (max-width: 960px) {
+    .static-experience-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .static-experience-grid { grid-template-columns: 1fr; }
+  }
+</style>
