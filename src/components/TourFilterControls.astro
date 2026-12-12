@@ -159,7 +159,7 @@ const singleGroup = hasDepartureOptions !== hasCategoryOptions;
       };
 
       const apply = () => {
-        if (active.category !== "all" && !cards.some(matches)) {
+        if (active.category !== "all" && !cards.some((card) => matches(card))) {
           active.category = "all";
         }
 

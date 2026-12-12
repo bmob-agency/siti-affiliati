@@ -35,7 +35,7 @@ export interface TourMeetingPointMapProps {
   ariaLabel: string;
   loadingLabel: string;
   errorLabel: string;
-  addressesLabel: string;
+  addressesLabel?: string;
   addressLabel: string;
   areaNote: string;
   variableLabel: string;

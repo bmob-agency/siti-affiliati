@@ -111,6 +111,10 @@ const reviews = reviewCount === 1
     text-decoration: none;
     transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.15s var(--ease);
   }
+  .static-experience-card[hidden],
+  .static-experience-card.is-collapsed {
+    display: none;
+  }
   .static-experience-card:hover,
   .static-experience-card:focus-visible {
     border-color: var(--line);

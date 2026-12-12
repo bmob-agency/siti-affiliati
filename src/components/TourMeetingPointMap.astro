@@ -39,8 +39,15 @@ const mappablePlaces = places.filter(
     typeof place.latitude === "number" &&
     typeof place.longitude === "number",
 );
-const mapsUrl = (latitude: number, longitude: number) =>
-  `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+const compactDistanceText = (text: string) =>
+  text.replace(/^(?:circa|about)\s+/i, "").replace(/\s+(?:in auto|by car)$/i, "");
+const compactDistanceLabel = (label: string) =>
+  label
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/\s+di\s+\S+$/i, "")
+    .replace(/^\S+\s+(Airport|Port|Railway Station|Station)$/i, "$1")
+    .replace(/^Railway Station$/i, "Station")
+    .trim();
 ---
 
 <div
@@ -91,54 +98,150 @@ const mapsUrl = (latitude: number, longitude: number) =>
     </div>
   )}
 
-  <details class="meeting-map-addresses" open={addressesOpen}>
-    <summary>{addressesLabel}</summary>
-    {groups.map((group) => (
-      <div class="meeting-map-group">
-        {showGroupHeadings && group.name && <GroupHeading>{group.name}</GroupHeading>}
-        <ul>
-          {group.places.map((place) => (
-            <li data-meeting-point-id={place.id} data-meeting-point-precision={place.precision}>
-              <strong class="meeting-map-place-name">{place.name}</strong>
-              {place.address ? (
-                <span class="meeting-map-place-address"><span class="visually-hidden">{addressLabel}: </span>{place.address}</span>
-              ) : (
-                <span class="meeting-map-place-address">{variableLabel}</span>
-              )}
-              {place.precision === "area" && <small>{areaNote}</small>}
-              {place.distances && place.distances.length > 0 && (
-                <dl class="meeting-map-distances" aria-label={distancesLabel}>
-                  {place.distances.map((distance) => (
-                    <div>
-                      <dt>{distance.label}</dt>
-                      <dd>{distance.text}</dd>
+  {addressesLabel ? (
+    <details class="meeting-map-addresses" open={addressesOpen}>
+      <summary>{addressesLabel}</summary>
+      {groups.map((group) => (
+        <div class="meeting-map-group">
+          {showGroupHeadings && group.name && <GroupHeading>{group.name}</GroupHeading>}
+          <ul>
+            {group.places.map((place) => (
+              <li data-meeting-point-id={place.id} data-meeting-point-precision={place.precision}>
+                <details class="meeting-map-place-card">
+                  <summary class="meeting-map-place-summary">
+                    <span class="meeting-map-place-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
+                        <circle cx="12" cy="11" r="2.25" />
+                      </svg>
+                    </span>
+                    <span class="meeting-map-place-address">
+                      {place.address ? (
+                        <>
+                          <span class="visually-hidden">{addressLabel}: </span>
+                          {place.address}
+                        </>
+                      ) : (
+                        place.name
+                      )}
+                    </span>
+                    <span class="meeting-map-place-chevron" aria-hidden="true">
+                      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 7.5 10 12.5 15 7.5" />
+                      </svg>
+                    </span>
+                  </summary>
+                  <div class="meeting-map-place-body">
+                    {place.address ? (
+                      <strong class="meeting-map-place-name">{place.name}</strong>
+                    ) : (
+                      <p class="meeting-map-place-note">{variableLabel}</p>
+                    )}
+                    {place.precision === "area" && <small>{areaNote}</small>}
+                    {place.distances && place.distances.length > 0 && (
+                      <dl class="meeting-map-distances" aria-label={distancesLabel}>
+                        {place.distances.map((distance) => (
+                          <div title={`${distance.label}: ${distance.text}`}>
+                            <dt>{compactDistanceLabel(distance.label)}</dt>
+                            <dd>{compactDistanceText(distance.text)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    <div class="meeting-map-place-tours">
+                      <span class="meeting-map-place-tours-label">{toursLabel} ({place.tours.length})</span>
+                      <ul>
+                        {place.tours.map((tour) => (
+                          <li>
+                            <a href={tour.activityUrl} target="_blank" rel="sponsored noopener noreferrer">
+                              <span>{tour.title}</span>
+                              <span class="meeting-map-tour-arrow" aria-hidden="true">↗</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                  ))}
-                </dl>
-              )}
-              <div class="meeting-map-place-tours">
-                <span class="meeting-map-place-tours-label">{toursLabel} ({place.tours.length})</span>
-                <ul>
-                  {place.tours.map((tour) => (
-                    <li>
-                      <a href={tour.activityUrl} target="_blank" rel="sponsored noopener noreferrer">{tour.title}</a>
-                      {tour.spot && <span>{tour.spot}</span>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              {place.latitude !== undefined && place.longitude !== undefined && (
-                <a class="meeting-map-place-maps" href={mapsUrl(place.latitude, place.longitude)} target="_blank" rel="noopener noreferrer">
-                  {openMapLabel}
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
-    ))}
-    {distanceNote && <p class="meeting-map-note">{distanceNote}</p>}
-  </details>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {distanceNote && <p class="meeting-map-note">{distanceNote}</p>}
+    </details>
+  ) : (
+    <div class="meeting-map-addresses meeting-map-addresses--flat">
+      {groups.map((group) => (
+        <div class="meeting-map-group">
+          {showGroupHeadings && group.name && <GroupHeading>{group.name}</GroupHeading>}
+          <ul>
+            {group.places.map((place) => (
+              <li data-meeting-point-id={place.id} data-meeting-point-precision={place.precision}>
+                <details class="meeting-map-place-card">
+                  <summary class="meeting-map-place-summary">
+                    <span class="meeting-map-place-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
+                        <circle cx="12" cy="11" r="2.25" />
+                      </svg>
+                    </span>
+                    <span class="meeting-map-place-address">
+                      {place.address ? (
+                        <>
+                          <span class="visually-hidden">{addressLabel}: </span>
+                          {place.address}
+                        </>
+                      ) : (
+                        place.name
+                      )}
+                    </span>
+                    <span class="meeting-map-place-chevron" aria-hidden="true">
+                      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 7.5 10 12.5 15 7.5" />
+                      </svg>
+                    </span>
+                  </summary>
+                  <div class="meeting-map-place-body">
+                    {place.address ? (
+                      <strong class="meeting-map-place-name">{place.name}</strong>
+                    ) : (
+                      <p class="meeting-map-place-note">{variableLabel}</p>
+                    )}
+                    {place.precision === "area" && <small>{areaNote}</small>}
+                    {place.distances && place.distances.length > 0 && (
+                      <dl class="meeting-map-distances" aria-label={distancesLabel}>
+                        {place.distances.map((distance) => (
+                          <div title={`${distance.label}: ${distance.text}`}>
+                            <dt>{compactDistanceLabel(distance.label)}</dt>
+                            <dd>{compactDistanceText(distance.text)}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
+                    <div class="meeting-map-place-tours">
+                      <span class="meeting-map-place-tours-label">{toursLabel} ({place.tours.length})</span>
+                      <ul>
+                        {place.tours.map((tour) => (
+                          <li>
+                            <a href={tour.activityUrl} target="_blank" rel="sponsored noopener noreferrer">
+                              <span>{tour.title}</span>
+                              <span class="meeting-map-tour-arrow" aria-hidden="true">↗</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {distanceNote && <p class="meeting-map-note">{distanceNote}</p>}
+    </div>
+  )}
 </div>
 
 <script>
@@ -316,7 +419,9 @@ const mapsUrl = (latitude: number, longitude: number) =>
   .meeting-map-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin-top: .45rem; color: var(--ink-soft); font-size: .75rem; }
   .meeting-map-footer a { color: inherit; }
   .meeting-map-addresses { margin-top: 1rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .meeting-map-addresses summary { padding: .9rem 0; color: var(--link); font-weight: 650; cursor: pointer; }
+  .meeting-map-addresses--flat { margin-top: 1rem; border: 0; }
+  .meeting-map-addresses--flat > .meeting-map-group > ul { padding-bottom: 0; }
+  .meeting-map-addresses > summary { padding: .9rem 0; color: var(--link); font-weight: 650; cursor: pointer; }
   .meeting-map-summary { margin-top: 1.5rem; overflow-x: auto; }
   .meeting-map-summary table { width: 100%; border-collapse: collapse; font-size: .9rem; }
   .meeting-map-summary caption { margin-bottom: .75rem; text-align: left; color: var(--ink); font-size: clamp(1.05rem, 1.6vw, 1.2rem); font-weight: 600; }
@@ -329,21 +434,35 @@ const mapsUrl = (latitude: number, longitude: number) =>
   .meeting-map-group + .meeting-map-group { margin-top: .5rem; }
   .meeting-map-group :is(h3, h4) { margin: .25rem 0 .6rem; color: var(--ink); font-size: 1rem; }
   .meeting-map-addresses > .meeting-map-group > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; padding: 0 0 1rem; list-style: none; }
-  .meeting-map-addresses > .meeting-map-group > ul > li { display: grid; align-content: start; gap: .45rem; padding: .95rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
-  .meeting-map-place-name { color: var(--ink); font-size: .98rem; line-height: 1.35; }
-  .meeting-map-place-address,
-  .meeting-map-addresses small { color: var(--ink-soft); font-size: .84rem; line-height: 1.5; }
-  .meeting-map-distances { display: grid; gap: .3rem; margin: .15rem 0 0; padding: .55rem 0 0; border-top: 1px solid var(--line); font-size: .82rem; }
-  .meeting-map-distances div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: baseline; }
-  .meeting-map-distances dt { color: var(--ink-soft); }
-  .meeting-map-distances dd { margin: 0; color: var(--ink); font-weight: 600; text-align: right; white-space: nowrap; }
-  .meeting-map-place-tours { padding-top: .55rem; border-top: 1px solid var(--line); }
-  .meeting-map-place-tours-label { display: block; margin-bottom: .3rem; color: var(--ink-soft); font-size: .74rem; font-weight: 650; letter-spacing: .03em; text-transform: uppercase; }
-  .meeting-map-place-tours ul { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
-  .meeting-map-place-tours li { display: grid; gap: .05rem; font-size: .86rem; line-height: 1.4; }
-  .meeting-map-place-tours a { color: var(--link); font-weight: 600; }
-  .meeting-map-place-tours li > span { color: var(--ink-soft); font-size: .76rem; }
-  .meeting-map-place-maps { width: fit-content; color: var(--link); font-size: .84rem; font-weight: 600; }
+  .meeting-map-addresses > .meeting-map-group > ul > li { min-width: 0; }
+  .meeting-map-place-card { border: 1px solid var(--line); background: var(--card); transition: border-color .15s ease; }
+  .meeting-map-place-card:hover,
+  .meeting-map-place-card[open] { border-color: var(--link); }
+  .meeting-map-place-summary { display: flex; align-items: center; gap: .6rem; min-height: 58px; padding: .85rem 1rem; color: var(--ink); font-weight: 600; line-height: 1.35; list-style: none; cursor: pointer; }
+  .meeting-map-place-summary::-webkit-details-marker { display: none; }
+  .meeting-map-place-summary:hover,
+  .meeting-map-place-summary:focus-visible,
+  .meeting-map-place-card[open] > .meeting-map-place-summary { color: var(--link); }
+  .meeting-map-place-icon { display: grid; flex: 0 0 40px; place-items: center; width: 40px; height: 40px; color: inherit; }
+  .meeting-map-place-address { min-width: 0; }
+  .meeting-map-place-chevron { display: inline-flex; flex: none; margin-left: auto; color: inherit; transition: transform .15s ease; }
+  .meeting-map-place-card[open] .meeting-map-place-chevron { transform: rotate(180deg); }
+  .meeting-map-place-body { display: grid; gap: .65rem; padding: .8rem 1rem .95rem; border-top: 1px solid var(--line); }
+  .meeting-map-place-name { color: var(--ink); font-size: .9rem; font-weight: 600; line-height: 1.35; }
+  .meeting-map-place-note,
+  .meeting-map-addresses small { margin: 0; color: var(--ink-soft); font-size: .82rem; line-height: 1.45; }
+  .meeting-map-distances { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; font-size: .78rem; }
+  .meeting-map-distances div { display: inline-flex; align-items: baseline; gap: .3rem; padding: .24rem .5rem; border: 1px solid var(--line); background: var(--paper-2); line-height: 1.3; }
+  .meeting-map-distances dt { color: var(--ink-soft); font-weight: 500; }
+  .meeting-map-distances dd { margin: 0; color: var(--ink); font-weight: 600; white-space: nowrap; }
+  .meeting-map-place-tours { display: grid; gap: .3rem; }
+  .meeting-map-place-tours-label { color: var(--ink-soft); font-size: .74rem; font-weight: 650; letter-spacing: .03em; text-transform: uppercase; }
+  .meeting-map-place-tours ul { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+  .meeting-map-place-tours li { font-size: .88rem; line-height: 1.4; }
+  .meeting-map-place-tours a { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem 0; color: var(--link); font-weight: 600; text-decoration: none; }
+  .meeting-map-place-tours a:hover,
+  .meeting-map-place-tours a:focus-visible { color: var(--link-hover); text-decoration: underline; }
+  .meeting-map-tour-arrow { flex: none; font-size: .95rem; }
   .meeting-map-summary th a { color: var(--link); }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   :global(.meeting-map-pin) { display: grid; place-items: center; border: 0; background: transparent; }
