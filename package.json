@@ -1,6 +1,6 @@
 {
   "name": "@workspace/landing-ui",
-  "version": "1.1.20",
+  "version": "1.1.21",
   "type": "module",
   "exports": {
     "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
@@ -12,6 +12,7 @@
     "./GuideNavigation.astro": "./src/components/GuideNavigation.astro",
     "./HeaderTourLink.astro": "./src/components/HeaderTourLink.astro",
     "./OperatorLinks.astro": "./src/components/OperatorLinks.astro",
+    "./OverviewFactsSection.astro": "./src/components/OverviewFactsSection.astro",
     "./PlanningIcon.astro": "./src/components/PlanningIcon.astro",
     "./PlanningSections.astro": "./src/components/PlanningSections.astro",
     "./PortableCard.astro": "./src/components/PortableCard.astro",
