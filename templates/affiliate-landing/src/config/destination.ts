@@ -263,6 +263,7 @@ export interface Destination {
     title: string;
     description: string;
     image: ImageRef;
+    /** Etichetta CTA hero: includere sempre attività e nome della destinazione (es. "Scopri i tour a <Destinazione>"). */
     ctaLabel: string;
     ctaUrl: string;
   };
@@ -307,6 +308,7 @@ export interface Destination {
     image: { src: string; srcSet?: string; alt: string; width: number; height: number };
   } | null;
   affiliate: {
+    /** Etichetta della CTA fissa in basso: includere sempre attività e nome della destinazione (es. "Vedi le escursioni a <Destinazione>"). */
     header: { label: string; href: string; partnerRef?: string } | null;
     topBar: { label: string; href: string } | null;
     title: string;
@@ -404,7 +406,7 @@ export const destination: Destination = {
       alt: "Segnaposto grafico per la futura immagine della destinazione",
       source: "Segnaposto SVG originale del template; non è una fotografia. Liberamente riutilizzabile e modificabile nel progetto.",
     },
-    ctaLabel: "Confronta le esperienze",
+    ctaLabel: "Scopri le escursioni a [Destinazione]",
     ctaUrl: "",
   },
   experiencesTitle: "Categorie da esplorare",
@@ -543,7 +545,7 @@ export const destinationEn: Destination = {
       alt: "Graphic placeholder for the future destination image",
       source: "Original SVG placeholder from the template; not a photograph. Freely reusable and editable in the project.",
     },
-    ctaLabel: "Compare experiences",
+    ctaLabel: "Explore boat trips in [Destination]",
     ctaUrl: "",
   },
   experiencesTitle: "Categories to explore",
