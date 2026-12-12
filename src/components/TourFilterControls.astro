@@ -14,6 +14,9 @@ interface Props {
   categoryHeading?: string;
   categoryAriaLabel?: string;
   categoryOptions?: readonly FilterOption[];
+  durationHeading?: string;
+  durationAriaLabel?: string;
+  durationOptions?: readonly FilterOption[];
   initialVisible?: number;
   showMoreLabel?: string;
   showLessLabel?: string;
@@ -34,6 +37,9 @@ const {
   categoryHeading = "",
   categoryAriaLabel = categoryHeading,
   categoryOptions = [],
+  durationHeading = "",
+  durationAriaLabel = durationHeading,
+  durationOptions = [],
   initialVisible = 19,
   showMoreLabel = "",
   showLessLabel = "",
@@ -47,9 +53,11 @@ const {
 } = Astro.props;
 const hasDepartureOptions = departureOptions.length > 1;
 const hasCategoryOptions = categoryOptions.length > 1;
-const singleGroup = hasDepartureOptions !== hasCategoryOptions;
+const hasDurationOptions = durationOptions.length > 1;
+const groupCount = Number(hasDepartureOptions) + Number(hasCategoryOptions) + Number(hasDurationOptions);
+const singleGroup = groupCount === 1;
 ---
-{(hasDepartureOptions || hasCategoryOptions) && (
+{groupCount > 0 && (
   <tour-filter-controls
     class:list={["tour-filter-controls", mobileSheet && "has-mobile-sheet"]}
     data-target={target}
@@ -59,9 +67,10 @@ const singleGroup = hasDepartureOptions !== hasCategoryOptions;
     data-mobile-all-summary={mobileAllSummary}
     data-mobile-apply-label={mobileApplyLabel}
   >
-    <div class:list={["tour-filter-groups", singleGroup && "is-single-group"]} data-filter-variant="inline">
+    <div class:list={["tour-filter-groups", singleGroup && "is-single-group", groupCount === 3 && "is-three-groups"]} data-filter-variant="inline">
       {hasDepartureOptions && <TourFilterGroup group="departure" variant="inline" heading={departureHeading} ariaLabel={departureAriaLabel} options={departureOptions} />}
       {hasCategoryOptions && <TourFilterGroup group="category" variant="inline" heading={categoryHeading} ariaLabel={categoryAriaLabel} options={categoryOptions} />}
+      {hasDurationOptions && <TourFilterGroup group="duration" variant="inline" heading={durationHeading} ariaLabel={durationAriaLabel} options={durationOptions} />}
     </div>
     {mobileSheet && (
       <>
@@ -84,6 +93,7 @@ const singleGroup = hasDepartureOptions !== hasCategoryOptions;
           <div class="tour-filter-groups mobile-filter-groups" data-filter-variant="sheet">
             {hasDepartureOptions && <TourFilterGroup group="departure" variant="sheet" heading={departureHeading} ariaLabel={departureAriaLabel} options={departureOptions} />}
             {hasCategoryOptions && <TourFilterGroup group="category" variant="sheet" heading={categoryHeading} ariaLabel={categoryAriaLabel} options={categoryOptions} />}
+            {hasDurationOptions && <TourFilterGroup group="duration" variant="sheet" heading={durationHeading} ariaLabel={durationAriaLabel} options={durationOptions} />}
           </div>
           <footer class="mobile-filter-actions">
             <button type="button" class="mobile-filter-reset" data-filter-reset>{mobileResetLabel}</button>
@@ -120,16 +130,17 @@ const singleGroup = hasDepartureOptions !== hasCategoryOptions;
       const controller = new AbortController();
       const options = { signal: controller.signal };
       const initialVisible = Number(this.dataset.initialVisible || "19");
-      const active = { departure: "all", category: "all" };
+      const active = { departure: "all", category: "all", duration: "all" };
       let draft = { ...active };
       let expanded = false;
 
-      const isAll = () => active.departure === "all" && active.category === "all";
+      const isAll = () => active.departure === "all" && active.category === "all" && active.duration === "all";
       const matches = (card: HTMLElement, selection = active) => {
         const tags = (card.dataset.filterTags || "").split(/\s+/).filter(Boolean);
         const departureMatches = selection.departure === "all" || tags.includes(`departure-${selection.departure}`);
         const categoryMatches = selection.category === "all" || tags.includes(`category-${selection.category}`);
-        return departureMatches && categoryMatches;
+        const durationMatches = selection.duration === "all" || tags.includes(`duration-${selection.duration}`);
+        return departureMatches && categoryMatches && durationMatches;
       };
 
       const syncButtons = (selection: typeof active, variant?: "inline" | "sheet") => {
@@ -142,13 +153,14 @@ const singleGroup = hasDepartureOptions !== hasCategoryOptions;
         });
       };
 
-      const getOptionLabel = (group: "departure" | "category", key: string) =>
+      const getOptionLabel = (group: "departure" | "category" | "duration", key: string) =>
         buttons.find((button) => button.dataset.filterVariant === "inline" && button.dataset.filterGroup === group && button.dataset.filterKey === key)?.textContent?.trim() ?? "";
 
       const syncMobileSummary = () => {
         const selected = [
           active.departure !== "all" ? getOptionLabel("departure", active.departure) : "",
           active.category !== "all" ? getOptionLabel("category", active.category) : "",
+          active.duration !== "all" ? getOptionLabel("duration", active.duration) : "",
         ].filter(Boolean);
         const activeCount = selected.length;
         if (summary) summary.textContent = selected.join(" · ") || this.dataset.mobileAllSummary || "";
@@ -159,6 +171,9 @@ const singleGroup = hasDepartureOptions !== hasCategoryOptions;
       };
 
       const apply = () => {
+        if (active.duration !== "all" && !cards.some((card) => matches(card))) {
+          active.duration = "all";
+        }
         if (active.category !== "all" && !cards.some((card) => matches(card))) {
           active.category = "all";
         }
@@ -223,13 +238,14 @@ const singleGroup = hasDepartureOptions !== hasCategoryOptions;
       }, options);
 
       resetButton?.addEventListener("click", () => {
-        draft = { departure: "all", category: "all" };
+        draft = { departure: "all", category: "all", duration: "all" };
         syncButtons(draft, "sheet");
       }, options);
 
       applyButton?.addEventListener("click", () => {
         active.departure = draft.departure;
         active.category = draft.category;
+        active.duration = draft.duration;
         expanded = false;
         apply();
         dialog?.close();
@@ -276,6 +292,8 @@ const singleGroup = hasDepartureOptions !== hasCategoryOptions;
   tour-filter-controls { display: block; margin: 1.15rem 0 1.5rem; }
   .tour-filter-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; }
   .tour-filter-groups.is-single-group { grid-template-columns: 1fr; }
+  .tour-filter-groups.is-three-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tour-filter-groups.is-three-groups > :last-child { grid-column: 1 / -1; }
   .mobile-filter-bar, .mobile-filter-dialog { display: none; }
   @media (max-width: 719px) {
     .tour-filter-groups { grid-template-columns: 1fr; gap: 0.8rem; }
