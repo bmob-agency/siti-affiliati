@@ -10,7 +10,7 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 
 ## Aggiornamento all’ultima versione
 
-```bashh
+```bash
 pnpm update @workspace/landing-ui
 ```
 
@@ -27,12 +27,17 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 - `SourceLinks.astro` (elenco "Tutti i tour" con link GYG, prima del footer)
 - `PortableHero.astro` (H1 SEO, risposta diretta, slot CTA)
 - `DestinationContext.astro` (mappa geografica neutra SVG, fascia 4 dati chiave SEO/LLM, fotografia e card con icone)
-- `DestinationSights.astro`, `CoastalRouteMap.astro`, `DepartureLocations.astro`, `AvailabilityGrid.astro`, `TourFilterBar.astro`, `TourFilterControls.astro`, `TourTypeCards.astro`, `StaticExperienceCard.astro`, `StaticExperienceGrid.astro`, `TourComparisonTable.astro`, `FinalActivityCta.astro`, `GuideNavigation.astro`, `HeaderTourLink.astro`, `OperatorLinks.astro`, `PlanningSections.astro`, `PlanningIcon.astro`, `PortableCard.astro`, `PortableQaList.astro`, `PortableSection.astro`
+- `DestinationSights.astro`, `CoastalRouteMap.astro`, `DepartureLocations.astro`, `TourMeetingPointMap.astro`, `AvailabilityGrid.astro`, `TourFilterBar.astro`, `TourFilterControls.astro`, `TourFilterGroup.astro`, `TourTypeCards.astro`, `StaticExperienceCard.astro`, `StaticExperienceGrid.astro`, `TourComparisonTable.astro`, `FinalActivityCta.astro`, `GuideNavigation.astro`, `HeaderTourLink.astro`, `OperatorLinks.astro`, `PlanningSections.astro`, `PlanningIcon.astro`, `PortableCard.astro`, `PortableQaList.astro`, `PortableSection.astro`
 - Stili condivisi: `styles/fonts.css`, `styles/portable.css`, `styles/guide-index.css`
+- Tipi condivisi: `types/meeting-points.ts`
 
 `OperatorLinks.astro` accetta i campi opzionali `logo` e `reviewCount` per ogni fornitore. Se tutti gli elementi hanno un conteggio, ordina i fornitori dal maggiore al minore; i pareggi mantengono l’ordine iniziale. Il logo, se presente, appare a 40 px con `object-fit: contain`, alt uguale al nome e caricamento lazy; immagine e nome restano nello stesso link tracciato.
 
-`StaticExperienceGrid.astro` ordina le card statiche per `reviewCount` decrescente, mantenendo l’ordine iniziale a parità di conteggio. La griglia passa ogni attività a `StaticExperienceCard.astro` e si adatta a desktop, tablet e mobile.
+`TourMeetingPointMap.astro` mostra la mappa interattiva dei punti d’imbarco (Leaflet + markercluster) con pin numerati per numero di tour e, sotto la mappa, righe compatte per indirizzo nello stesso stile di `OperatorLinks.astro`: icona pin a sinistra, indirizzo nel colore del testo normale a riposo e nel colore dei link quando aperto/attivo, chevron a destra che espande il nome del molo e i tour relativi (con distanze e intestazione `addressesLabel` opzionali).
+
+`TourFilterControls.astro` supporta `target` personalizzato (predefinito `#esperienze`) e si adatta automaticamente al layout a singolo gruppo quando è presente un solo filtro (ad esempio per tipo di barca nelle pagine dedicate alle località di partenza).
+
+`StaticExperienceGrid.astro` ordina le card statiche per `reviewCount` decrescente, mantenendo l’ordine iniziale a parità di conteggio. La griglia passa ogni attività a `StaticExperienceCard.astro` (che rispetta `[hidden]` e `.is-collapsed`) e si adatta a desktop, tablet e mobile.
 
 ## Ordine canonico delle sezioni di pagina
 
@@ -58,7 +63,11 @@ Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (ome
 
 ## Titolo della sezione fornitori
 
-Il titolo della sezione operatori (`OperatorLinks.astro`, prop `title`) va impostato nel config di ogni sito con il formato "I migliori fornitori di escursioni a <località>". Non usare il titolo generico "I migliori fornitori": la località è una parola chiave per la SEO.
+Il titolo della sezione operatori (`OperatorLinks.astro`, prop `title`) va impostato nel config di ogni sito con il formato:
+- **Home**: `"I migliori fornitori di escursioni a <destinazione>"` (EN: `"Top providers for boat trips in <destination>"`).
+- **Pagine per località di partenza**: `"I migliori fornitori di escursioni a <destinazione> da <località>"` (EN: `"Top providers for <destination> boat trips from <town>"`).
+
+Non usare il titolo generico `"I migliori fornitori"` e non omettere la destinazione nelle pagine per località: destinazione e porto di partenza sono entrambi parole chiave SEO.
 
 
 ## Regole SEO e contenuti per tutti i siti
@@ -70,7 +79,8 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
 - Value proposition e pulsante CTA della hero non indicano mai il numero di tour o esperienze (niente "10 tour", "sei esperienze", "sette proposte"): il conteggio resta nelle sezioni sotto. Il paragrafo non inizia con saluti ("Ciao!").
 - Tipografia hero fissa nel template (`portable.css`, `.lp-hero h1`): H1 `clamp(1.75rem, 4vw, 2.5rem)`, interlinea 1.15, lettering -0.02em, larghezza massima 28ch. Il testo risposta è 1.0625rem con interlinea 1.55 e max 62ch. Non cambiare questi valori nei singoli siti.
 - Ordine sezioni: Hero, Esperienze, Fornitori, Partenze, Cosa vedere, Territorio, Prepararsi, FAQ, CTA finale. GuideNavigation segue lo stesso ordine.
-- Titolo fornitori: "I migliori fornitori di escursioni a <destinazione>".
+- Titolo fornitori: `"I migliori fornitori di escursioni a <destinazione>"` sulla home e `"I migliori fornitori di escursioni a <destinazione> da <località>"` sulle pagine dedicate alle località di partenza.
+- Pagine dedicate alle località di partenza: titolo H1, filtri, listing dei tour e fornitori della località in alto; mappa e indirizzi, come arrivare, tabella di confronto, FAQ e blocco informativo/micro card riepilogative in fondo. Usare sempre percorsi espliciti `.../index.html` per compatibilità con l’hosting statico.
 - H1 e H2 di Esperienze contengono la query primaria "[attività] + [destinazione]".
 - Prezzi, valutazioni e recensioni possono comparire solo nelle card tour statiche, usando dati verificati e aggiornati dalla relativa scheda sorgente; non inserirli in copy editoriale, metadati o JSON-LD. Caricare i widget solo quando il progetto richiede esplicitamente disponibilità live.
 - `StaticExperienceCard.astro` presenta foto, titolo, valutazione, recensioni e prezzo verificati; passa un URL affiliato tracciato e i tag di partenza per `TourFilterBar`. La card intera è cliccabile e non include un calendario o una CTA separata.
