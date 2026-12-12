@@ -33,7 +33,7 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 
 `OperatorLinks.astro` accetta i campi opzionali `logo` e `reviewCount` per ogni fornitore. Se tutti gli elementi hanno un conteggio, ordina i fornitori dal maggiore al minore; i pareggi mantengono l’ordine iniziale. Il logo, se presente, appare a 40 px con `object-fit: contain`, alt uguale al nome e caricamento lazy; immagine e nome restano nello stesso link tracciato.
 
-`TourMeetingPointMap.astro` mostra la mappa interattiva dei punti d’imbarco (Leaflet + markercluster) con pin numerati per numero di tour e, sotto la mappa, righe compatte per indirizzo nello stesso stile di `OperatorLinks.astro`: icona pin a sinistra, indirizzo nel colore del testo normale a riposo e nel colore dei link quando aperto/attivo, chevron a destra che espande il nome del molo e i tour relativi (con distanze e intestazione `addressesLabel` opzionali).
+`TourMeetingPointMap.astro` mostra la mappa interattiva dei punti d’imbarco (Leaflet + markercluster) con pin numerati per numero di tour e, sotto la mappa, righe compatte per punto d’imbarco nello stesso stile di `OperatorLinks.astro`: icona pin a sinistra, nome del punto d’imbarco (POI) nel colore del testo normale a riposo e nel colore dei link quando aperto/attivo, chevron a destra che espande l’indirizzo stradale e i tour relativi (con distanze e intestazione `addressesLabel` opzionali).
 
 `TourFilterControls.astro` supporta `target` personalizzato (predefinito `#esperienze`) e si adatta automaticamente al layout a singolo gruppo quando è presente un solo filtro (ad esempio per tipo di barca nelle pagine dedicate alle località di partenza).
 

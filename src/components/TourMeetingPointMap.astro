@@ -115,16 +115,7 @@ const compactDistanceLabel = (label: string) =>
                         <circle cx="12" cy="11" r="2.25" />
                       </svg>
                     </span>
-                    <span class="meeting-map-place-address">
-                      {place.address ? (
-                        <>
-                          <span class="visually-hidden">{addressLabel}: </span>
-                          {place.address}
-                        </>
-                      ) : (
-                        place.name
-                      )}
-                    </span>
+                    <span class="meeting-map-place-address">{place.name}</span>
                     <span class="meeting-map-place-chevron" aria-hidden="true">
                       <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M5 7.5 10 12.5 15 7.5" />
@@ -133,7 +124,10 @@ const compactDistanceLabel = (label: string) =>
                   </summary>
                   <div class="meeting-map-place-body">
                     {place.address ? (
-                      <strong class="meeting-map-place-name">{place.name}</strong>
+                      <p class="meeting-map-place-name">
+                        <span class="visually-hidden">{addressLabel}: </span>
+                        {place.address}
+                      </p>
                     ) : (
                       <p class="meeting-map-place-note">{variableLabel}</p>
                     )}
@@ -186,16 +180,7 @@ const compactDistanceLabel = (label: string) =>
                         <circle cx="12" cy="11" r="2.25" />
                       </svg>
                     </span>
-                    <span class="meeting-map-place-address">
-                      {place.address ? (
-                        <>
-                          <span class="visually-hidden">{addressLabel}: </span>
-                          {place.address}
-                        </>
-                      ) : (
-                        place.name
-                      )}
-                    </span>
+                    <span class="meeting-map-place-address">{place.name}</span>
                     <span class="meeting-map-place-chevron" aria-hidden="true">
                       <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M5 7.5 10 12.5 15 7.5" />
@@ -204,7 +189,10 @@ const compactDistanceLabel = (label: string) =>
                   </summary>
                   <div class="meeting-map-place-body">
                     {place.address ? (
-                      <strong class="meeting-map-place-name">{place.name}</strong>
+                      <p class="meeting-map-place-name">
+                        <span class="visually-hidden">{addressLabel}: </span>
+                        {place.address}
+                      </p>
                     ) : (
                       <p class="meeting-map-place-note">{variableLabel}</p>
                     )}
@@ -448,7 +436,7 @@ const compactDistanceLabel = (label: string) =>
   .meeting-map-place-chevron { display: inline-flex; flex: none; margin-left: auto; color: inherit; transition: transform .15s ease; }
   .meeting-map-place-card[open] .meeting-map-place-chevron { transform: rotate(180deg); }
   .meeting-map-place-body { display: grid; gap: .65rem; padding: .8rem 1rem .95rem; border-top: 1px solid var(--line); }
-  .meeting-map-place-name { color: var(--ink); font-size: .9rem; font-weight: 600; line-height: 1.35; }
+  .meeting-map-place-name { margin: 0; color: var(--ink-soft); font-size: .88rem; font-weight: 500; line-height: 1.4; }
   .meeting-map-place-note,
   .meeting-map-addresses small { margin: 0; color: var(--ink-soft); font-size: .82rem; line-height: 1.45; }
   .meeting-map-distances { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; font-size: .78rem; }
