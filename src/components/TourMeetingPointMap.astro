@@ -338,6 +338,8 @@ const compactDistanceLabel = (label: string) =>
   .meeting-map-layout.has-split { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 1.5rem; }
   .meeting-map-visual { min-width: 0; }
   .meeting-map-layout.has-split .meeting-map-visual { position: sticky; top: 96px; }
+  .meeting-map-layout.has-split .meeting-map-frame { min-height: 520px; }
+  .meeting-map-layout.has-split .meeting-map-canvas { height: 520px; }
   .meeting-map-frame { position: relative; min-height: 420px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-2); }
   .meeting-map-canvas { width: 100%; height: 420px; z-index: 0; }
   .meeting-map-status { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 1rem; background: var(--paper-2); color: var(--ink-soft); text-align: center; }
@@ -407,6 +409,8 @@ const compactDistanceLabel = (label: string) =>
   @media (max-width: 860px) {
     .meeting-map-layout.has-split { grid-template-columns: 1fr; gap: 1.15rem; }
     .meeting-map-layout.has-split .meeting-map-visual { position: static; order: -1; }
+    .meeting-map-layout.has-split .meeting-map-frame { min-height: 440px; }
+    .meeting-map-layout.has-split .meeting-map-canvas { height: 440px; }
   }
   @media (max-width: 760px) {
     .meeting-map { margin-top: 1.5rem; }
