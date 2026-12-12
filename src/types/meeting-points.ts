@@ -47,6 +47,8 @@ export interface TourMeetingPointMapProps {
   summary?: MeetingPointSummaryTable;
   /** Mostra l'elenco aperto invece che compresso (utile nelle pagine di località). */
   addressesOpen?: boolean;
+  /** Mostra l'elenco dei punti d'imbarco sotto la mappa (predefinito true). */
+  showList?: boolean;
   /** Livello del titolo della sezione mappa. */
   headingLevel?: 2 | 3;
   places: readonly MeetingPlace[];

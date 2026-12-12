@@ -18,6 +18,7 @@ const {
   distanceNote,
   summary,
   addressesOpen = false,
+  showList = true,
   headingLevel = 3,
   places,
 } = Astro.props as TourMeetingPointMapProps;
@@ -98,7 +99,7 @@ const compactDistanceLabel = (label: string) =>
     </div>
   )}
 
-  {addressesLabel ? (
+  {showList && (addressesLabel ? (
     <details class="meeting-map-addresses" open={addressesOpen}>
       <summary>{addressesLabel}</summary>
       {groups.map((group) => (
@@ -229,7 +230,7 @@ const compactDistanceLabel = (label: string) =>
       ))}
       {distanceNote && <p class="meeting-map-note">{distanceNote}</p>}
     </div>
-  )}
+  ))}
 </div>
 
 <script>
