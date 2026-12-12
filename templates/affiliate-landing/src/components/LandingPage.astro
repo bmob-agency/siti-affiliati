@@ -20,8 +20,9 @@ import GuideNavigation from "@workspace/landing-ui/GuideNavigation.astro";
 import FinalActivityCta from "@workspace/landing-ui/FinalActivityCta.astro";
 import PlanningSections from "@workspace/landing-ui/PlanningSections.astro";
 import StaticExperienceGrid from "@workspace/landing-ui/StaticExperienceGrid.astro";
+import TourFilterControls from "@workspace/landing-ui/TourFilterControls.astro";
 import TourComparisonTable from "@workspace/landing-ui/TourComparisonTable.astro";
-import TourFilterBar from "@workspace/landing-ui/TourFilterBar.astro";
+import TourTypeCards from "@workspace/landing-ui/TourTypeCards.astro";
 
 interface Props {
   lang?: LocaleCode;
@@ -53,6 +54,30 @@ const filterOptions = hasStaticTours
         label: configuredFilterLabels.get(key) ?? tourTags.get(key)!.label,
         count: tourTags.get(key)!.count,
       })),
+    ]
+  : [];
+const tourTypeCards = d.tourTypes
+  ? d.tourTypes.categories.flatMap((category) => {
+      const count = staticTours.filter((tour) => tour.categoryKey === category.key).length;
+      if (!count) return [];
+      return [{
+        key: category.key,
+        title: category.title,
+        description: category.description,
+        countLabel: `${count} ${count === 1 ? d.tourTypes!.singularTourLabel : d.tourTypes!.pluralTourLabel}`,
+        photo: /^https?:\/\//i.test(category.photo) ? category.photo : localUrl(category.photo),
+        photoAlt: category.photoAlt,
+        buttonLabel: category.buttonLabel,
+        href: withAffiliateLocale(category.href, lang),
+      }];
+    })
+  : [];
+const categoryFilterOptions = d.tourTypes
+  ? [
+      { key: "all", label: d.tourTypes.allFilterLabel },
+      ...d.tourTypes.categories
+        .filter((category) => staticTours.some((tour) => tour.categoryKey === category.key))
+        .map((category) => ({ key: category.key, label: category.filterLabel })),
     ]
   : [];
 
@@ -131,31 +156,47 @@ const heroHeight = d.hero.image.attribution?.height ?? 640;
     </div>
   </section>
 
+  {d.tourTypes && tourTypeCards.length > 0 && (
+    <TourTypeCards title={d.tourTypes.title} categories={tourTypeCards} />
+  )}
+
   <section id="esperienze" class="wrap lp-offers" aria-labelledby="esperienze-titolo">
     <PortableSection kicker={u.experiencesKicker} title={d.experiencesTitle} titleId="esperienze-titolo" intro={u.experiencesIntro} align="split" />
     {hasStaticTours ? (
       <>
-        <TourFilterBar
-          ariaLabel={d.tourFilters?.label ?? u.tourFilterLabel}
-          options={filterOptions}
-          targetSelector="#esperienze"
+        <TourFilterControls
+          departureHeading={d.tourFilters?.label ?? u.tourFilterLabel}
+          departureAriaLabel={d.tourFilters?.label ?? u.tourFilterLabel}
+          departureOptions={filterOptions}
+          categoryHeading={d.tourTypes?.filterHeading}
+          categoryAriaLabel={d.tourTypes?.filterHeading}
+          categoryOptions={categoryFilterOptions}
           initialVisible={d.tourFilters?.initialVisible ?? 6}
           showMoreLabel={d.tourFilters?.showMore ?? u.showMoreToursLabel}
           showLessLabel={d.tourFilters?.showLess ?? u.showLessToursLabel}
         />
         <StaticExperienceGrid
-          items={staticTours.map((tour) => ({
-            id: tour.id,
-            title: tour.title,
-            photo: /^https:\/\//i.test(tour.photo) ? tour.photo : localUrl(tour.photo),
-            photoAlt: tour.photoAlt,
-            href: withAffiliateLocale(tour.trackedUrl, lang),
-            price: tour.price,
-            rating: tour.rating,
-            reviewCount: tour.reviewCount,
-            filterTags: [...new Set(tour.departureTags.map((tag) => tag.key))],
-            lang,
-          }))}
+          items={staticTours.map((tour) => {
+            const category = tour.categoryKey
+              ? d.tourTypes?.categories.find((item) => item.key === tour.categoryKey)
+              : undefined;
+            return {
+              id: tour.id,
+              title: tour.title,
+              photo: /^https:\/\//i.test(tour.photo) ? tour.photo : localUrl(tour.photo),
+              photoAlt: tour.photoAlt,
+              href: withAffiliateLocale(tour.trackedUrl, lang),
+              price: tour.price,
+              rating: tour.rating,
+              reviewCount: tour.reviewCount,
+              categoryLabel: category?.filterLabel,
+              filterTags: [
+                ...new Set(tour.departureTags.map((tag) => `departure-${tag.key}`)),
+                ...(category ? [`category-${category.key}`] : []),
+              ],
+              lang,
+            };
+          })}
         />
         <div class="tour-expand-wrap" data-tours-more-wrap hidden>
           <button

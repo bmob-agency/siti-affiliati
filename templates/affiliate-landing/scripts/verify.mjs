@@ -82,8 +82,12 @@ assert.equal(htmlFiles.length, locales.length, `Servono esattamente ${locales.le
 assert.match(landingSource, /d\.finalCta && <FinalActivityCta/);
 assert.match(landingSource, /hasStaticTours\s*\?\s*\(/, "I tour statici devono essere un percorso distinto dalle categorie di ripiego");
 assert.match(landingSource, /<StaticExperienceGrid/, "Le card dei tour statici devono usare la griglia ordinata per recensioni");
+assert.match(landingSource, /<TourTypeCards/, "Le tipologie devono usare il componente condiviso");
+assert.match(landingSource, /d\.tourTypes && tourTypeCards\.length > 0/, "La sezione tipologie deve essere facoltativa e basata sui tour");
+assert.match(landingSource, /categoryFilterOptions/, "Il template deve fornire i filtri per tipologia");
 assert.match(landingSource, /maxTourReviewsByOperator/, "I fornitori devono usare il massimo delle recensioni dei tour associati");
-assert.match(landingSource, /<TourFilterBar/);
+assert.match(landingSource, /<TourFilterControls/, "I filtri partenza e tipologia devono usare il componente condiviso");
+assert.match(landingSource, /categoryLabel: category\?\.filterLabel/, "La categoria deve comparire sull’etichetta della scheda tour");
 assert.match(landingSource, /<FinalActivityCta[\s\S]*?\/>\}\s*<\/Base>/, "Il banner deve essere l’ultimo elemento nel layout prima del footer");
 assert.match(landingSource, /d\.departures && <DepartureLocations/, "Le località di partenza devono essere configurabili e facoltative");
 assert.match(landingSource, /d\.planningSections && d\.planningSections\.length > 0 && <PlanningSections/, "La guida pratica deve essere configurabile e facoltativa");
@@ -185,6 +189,7 @@ for (const locale of locales) {
   const htmlPath = resolve(root, relHtmlPath);
   assert.ok(existsSync(htmlPath), `Pagina HTML mancante per ${locale.code}: ${relHtmlPath}`);
   const html = readFileSync(htmlPath, "utf8");
+  assert.doesNotMatch(html, /id="tipologie"/, `La sezione tipologie resta assente senza configurazione (${locale.code})`);
   const activeSiteName = siteNameFor(entry);
   const escapedName = escapeHtml(activeSiteName);
   const expectedCanonical = absoluteUrl(locale.path);
@@ -388,7 +393,7 @@ for (const locale of locales) {
   );
   assert.ok((html.match(/<img\b/g) || []).length >= experiences, `Ogni card deve avere un'area immagine accessibile (${locale.code})`);
   if (staticTours.length) {
-    assert.match(html, /<tour-filter-bar\b/, `I tour devono avere la barra dei filtri (${locale.code})`);
+    assert.match(html, /<tour-filter-controls\b/, `I tour devono avere i filtri combinabili (${locale.code})`);
     for (const tour of staticTours) {
       const trackedUrl = new URL(tour.trackedUrl);
       trackedUrl.searchParams.set("locale", locale.affiliateLocale);
@@ -397,8 +402,8 @@ for (const locale of locales) {
       assert.ok(html.includes(`href="${escapeHtml(trackedUrl.toString())}"`), `URL tracciato o locale mancante (${locale.code}): ${tour.id}`);
       assert.ok(html.includes(`data-tour-card="${tour.id}"`), `Card tour non renderizzata (${locale.code}): ${tour.id}`);
       for (const tag of tour.departureTags) {
-        assert.ok(html.includes(`data-filter-tags="${tag.key}"`) || html.includes(`data-filter-tags="${tag.key} `) || html.includes(` ${tag.key}"`), `Tag di partenza mancante (${locale.code}): ${tag.key}`);
-        assert.ok(html.includes(`data-tour-filter="${tag.key}"`), `Filtro di partenza mancante (${locale.code}): ${tag.key}`);
+        assert.ok(html.includes(`departure-${tag.key}`), `Tag di partenza mancante (${locale.code}): ${tag.key}`);
+        assert.ok(html.includes(`data-filter-key="${tag.key}"`), `Filtro di partenza mancante (${locale.code}): ${tag.key}`);
       }
     }
     assert.doesNotMatch(html, /data-content-type="category"/, `Con tour statici non mostrare le categorie di ripiego (${locale.code})`);

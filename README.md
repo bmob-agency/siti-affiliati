@@ -27,7 +27,7 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 - `SourceLinks.astro` (elenco "Tutti i tour" con link GYG, prima del footer)
 - `PortableHero.astro` (H1 SEO, risposta diretta, slot CTA)
 - `DestinationContext.astro` (mappa geografica neutra SVG, fascia 4 dati chiave SEO/LLM, fotografia e card con icone)
-- `DestinationSights.astro`, `CoastalRouteMap.astro`, `DepartureLocations.astro`, `AvailabilityGrid.astro`, `TourFilterBar.astro`, `StaticExperienceCard.astro`, `StaticExperienceGrid.astro`, `TourComparisonTable.astro`, `FinalActivityCta.astro`, `GuideNavigation.astro`, `HeaderTourLink.astro`, `OperatorLinks.astro`, `PlanningSections.astro`, `PlanningIcon.astro`, `PortableCard.astro`, `PortableQaList.astro`, `PortableSection.astro`
+- `DestinationSights.astro`, `CoastalRouteMap.astro`, `DepartureLocations.astro`, `AvailabilityGrid.astro`, `TourFilterBar.astro`, `TourFilterControls.astro`, `TourTypeCards.astro`, `StaticExperienceCard.astro`, `StaticExperienceGrid.astro`, `TourComparisonTable.astro`, `FinalActivityCta.astro`, `GuideNavigation.astro`, `HeaderTourLink.astro`, `OperatorLinks.astro`, `PlanningSections.astro`, `PlanningIcon.astro`, `PortableCard.astro`, `PortableQaList.astro`, `PortableSection.astro`
 - Stili condivisi: `styles/fonts.css`, `styles/portable.css`, `styles/guide-index.css`
 
 `OperatorLinks.astro` accetta i campi opzionali `logo` e `reviewCount` per ogni fornitore. Se tutti gli elementi hanno un conteggio, ordina i fornitori dal maggiore al minore; i pareggi mantengono l’ordine iniziale. Il logo, se presente, appare a 40 px con `object-fit: contain`, alt uguale al nome e caricamento lazy; immagine e nome restano nello stesso link tracciato.
@@ -39,16 +39,17 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (omettendo solo i blocchi opzionali non configurati per la destinazione):
 
 1. **Hero + indice iniziale** (`GuideNavigation.astro`) — titolo H1, risposta diretta, CTA principale, foto prioritaria e indice di pagina.
-2. **Tour / esperienze** (`#esperienze`, `StaticExperienceGrid.astro` + `TourFilterBar.astro`) — card statiche con dati verificati, ordinate per numero di recensioni decrescente; `AvailabilityGrid.astro` resta disponibile solo per progetti che richiedono disponibilità live.
-3. **I migliori fornitori** (`#operatori`, `OperatorLinks.astro`) — subito sotto i tour, con link tracciati agli operatori reali verificati. Con `reviewCount` su tutti gli elementi, il componente ordina i fornitori dal conteggio maggiore al minore.
-4. **Partenze e mappa costiera** (`#partenza`, `DepartureLocations.astro` + `CoastalRouteMap.astro`) — porti di imbarco e rotta lungo la costa.
-5. **Cosa vedere** (`#itinerari`, `DestinationSights.astro`) — punti di interesse con foto accreditate e fonti.
-6. **Dove si trova e perché visitare** (`#territorio`, `DestinationContext.astro`) — 4 dati chiave SEO/LLM, mappa geografica neutra, foto verificata e schede editoriali.
-7. **Informazioni pratiche / Cosa portare** (`#preparare`, `PlanningSections.astro`) — checklist con icone SVG e note utili.
-8. **Confronto tour** (`#confronta-tour`, `TourComparisonTable.astro`) — tabella orizzontale accessibile con partenza, imbarcazione, durata e aree nominate; nessuna colonna per attività, prezzi o valutazioni.
-9. **Domande frequenti** (`#faq`, `PortableQaList.astro`) — FAQ aperte nell’HTML iniziale e coerenti con JSON-LD `FAQPage`.
-10. **Elenco tour** (`SourceLinks.astro`) — elenco dei tour reali con link tracciati, subito prima del banner CTA finale. Titoli e link solo dalle schede verificate del sito.
-11. **Banner CTA finale** (`FinalActivityCta.astro`) — invito finale verso le attività della destinazione (senza citare piattaforme o nomi partner nel testo).
+2. **Tipologie di tour** (`#tipologie`, `TourTypeCards.astro`, facoltativa) — card con foto, titolo, conteggio e link HTTPS specifico, alimentate da categorie e tour verificati.
+3. **Tour / esperienze** (`#esperienze`, `StaticExperienceGrid.astro` + `TourFilterControls.astro`) — card statiche con dati verificati, ordinate per numero di recensioni decrescente; i filtri per partenza e tipologia si combinano. `AvailabilityGrid.astro` resta disponibile solo per progetti che richiedono disponibilità live.
+4. **I migliori fornitori** (`#operatori`, `OperatorLinks.astro`) — subito sotto i tour, con link tracciati agli operatori reali verificati. Con `reviewCount` su tutti gli elementi, il componente ordina i fornitori dal conteggio maggiore al minore.
+5. **Partenze e mappa costiera** (`#partenza`, `DepartureLocations.astro` + `CoastalRouteMap.astro`) — porti di imbarco e rotta lungo la costa.
+6. **Cosa vedere** (`#itinerari`, `DestinationSights.astro`) — punti di interesse con foto accreditate e fonti.
+7. **Dove si trova e perché visitare** (`#territorio`, `DestinationContext.astro`) — 4 dati chiave SEO/LLM, mappa geografica neutra, foto verificata e schede editoriali.
+8. **Informazioni pratiche / Cosa portare** (`#preparare`, `PlanningSections.astro`) — checklist con icone SVG e note utili.
+9. **Confronto tour** (`#confronta-tour`, `TourComparisonTable.astro`) — tabella orizzontale accessibile con partenza, imbarcazione, durata e aree nominate; nessuna colonna per attività, prezzi o valutazioni.
+10. **Domande frequenti** (`#faq`, `PortableQaList.astro`) — FAQ aperte nell’HTML iniziale e coerenti con JSON-LD `FAQPage`.
+11. **Elenco tour** (`SourceLinks.astro`) — elenco dei tour reali con link tracciati, subito prima del banner CTA finale. Titoli e link solo dalle schede verificate del sito.
+12. **Banner CTA finale** (`FinalActivityCta.astro`) — invito finale verso le attività della destinazione (senza citare piattaforme o nomi partner nel testo).
 
 **Regola di navigazione:** le voci in `GuideNavigation` (indice iniziale e barra fissa allo scorrimento) devono sempre rispettare esattamente l’ordine delle sezioni presenti in pagina.
 

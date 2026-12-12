@@ -1,0 +1,211 @@
+---
+interface FilterOption {
+  key: string;
+  label: string;
+}
+
+interface Props {
+  departureHeading?: string;
+  departureAriaLabel?: string;
+  departureOptions?: readonly FilterOption[];
+  categoryHeading?: string;
+  categoryAriaLabel?: string;
+  categoryOptions?: readonly FilterOption[];
+  initialVisible?: number;
+  showMoreLabel?: string;
+  showLessLabel?: string;
+}
+
+const {
+  departureHeading = "",
+  departureAriaLabel = departureHeading,
+  departureOptions = [],
+  categoryHeading = "",
+  categoryAriaLabel = categoryHeading,
+  categoryOptions = [],
+  initialVisible = 19,
+  showMoreLabel = "",
+  showLessLabel = "",
+} = Astro.props;
+const hasDepartureOptions = departureOptions.length > 1;
+const hasCategoryOptions = categoryOptions.length > 1;
+---
+{(hasDepartureOptions || hasCategoryOptions) && (
+  <tour-filter-controls
+    data-target="#esperienze"
+    data-initial-visible={String(initialVisible)}
+    data-label-more={showMoreLabel}
+    data-label-less={showLessLabel}
+  >
+    <div class="tour-filter-groups">
+      {hasDepartureOptions && (
+        <div class="tour-filter-group" role="group" aria-label={departureAriaLabel}>
+          <p class="tour-filter-heading">{departureHeading}</p>
+          <div class="tour-filter-pills">
+            {departureOptions.map((option, index) => (
+              <button
+                type="button"
+                class:list={["tour-filter-pill", index === 0 && "is-active"]}
+                data-filter-group="departure"
+                data-filter-key={option.key}
+                aria-pressed={index === 0 ? "true" : "false"}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {hasCategoryOptions && (
+        <div class="tour-filter-group" role="group" aria-label={categoryAriaLabel}>
+          <p class="tour-filter-heading">{categoryHeading}</p>
+          <div class="tour-filter-pills">
+            {categoryOptions.map((option, index) => (
+              <button
+                type="button"
+                class:list={["tour-filter-pill", index === 0 && "is-active"]}
+                data-filter-group="category"
+                data-filter-key={option.key}
+                aria-pressed={index === 0 ? "true" : "false"}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </tour-filter-controls>
+)}
+
+<script>
+  class TourFilterControls extends HTMLElement {
+    private cleanup?: () => void;
+
+    connectedCallback() {
+      this.cleanup?.();
+      const section = document.querySelector<HTMLElement>(this.dataset.target || "#esperienze");
+      if (!section) return;
+
+      const cards = Array.from(section.querySelectorAll<HTMLElement>("[data-filter-tags]"));
+      const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>("[data-filter-group][data-filter-key]"));
+      const expandWrap = section.querySelector<HTMLElement>("[data-tours-more-wrap]");
+      const expandButton = section.querySelector<HTMLButtonElement>("[data-tours-expand]");
+      if (!cards.length || !buttons.length) return;
+
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
+      const initialVisible = Number(this.dataset.initialVisible || "19");
+      const active = { departure: "all", category: "all" };
+      let expanded = false;
+
+      const isAll = () => active.departure === "all" && active.category === "all";
+      const matches = (card: HTMLElement) => {
+        const tags = (card.dataset.filterTags || "").split(/\s+/).filter(Boolean);
+        const departureMatches = active.departure === "all" || tags.includes(`departure-${active.departure}`);
+        const categoryMatches = active.category === "all" || tags.includes(`category-${active.category}`);
+        return departureMatches && categoryMatches;
+      };
+
+      const apply = () => {
+        if (active.category !== "all" && !cards.some(matches)) {
+          active.category = "all";
+          const allCategories = buttons.find(
+            (button) => button.dataset.filterGroup === "category" && button.dataset.filterKey === "all",
+          );
+          const categoryPills = allCategories?.closest<HTMLElement>(".tour-filter-pills");
+          if (categoryPills) categoryPills.scrollLeft = 0;
+        }
+
+        let matchCount = 0;
+        cards.forEach((card) => {
+          if (!matches(card)) {
+            card.hidden = true;
+            card.classList.remove("is-collapsed");
+            return;
+          }
+          matchCount += 1;
+          card.hidden = false;
+          const collapsed = isAll() && !expanded && matchCount > initialVisible;
+          card.classList.toggle("is-collapsed", collapsed);
+        });
+
+        buttons.forEach((button) => {
+          const group = button.dataset.filterGroup as keyof typeof active;
+          const selected = active[group] === button.dataset.filterKey;
+          button.classList.toggle("is-active", selected);
+          button.setAttribute("aria-pressed", selected ? "true" : "false");
+        });
+
+        if (expandWrap && expandButton) {
+          const needsToggle = isAll() && matchCount > initialVisible;
+          expandWrap.hidden = !needsToggle;
+          expandButton.setAttribute("aria-expanded", expanded ? "true" : "false");
+          expandButton.textContent = expanded
+            ? (expandButton.dataset.labelLess || this.dataset.labelLess || "")
+            : (expandButton.dataset.labelMore || this.dataset.labelMore || "");
+        }
+      };
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+          const group = button.dataset.filterGroup as keyof typeof active;
+          active[group] = button.dataset.filterKey || "all";
+          expanded = false;
+          apply();
+        }, options);
+      });
+
+      expandButton?.addEventListener("click", () => {
+        expanded = !expanded;
+        apply();
+      }, options);
+
+      document.querySelectorAll<HTMLElement>("[data-type-filter-trigger], [data-tour-filter-trigger]").forEach((trigger) => {
+        trigger.addEventListener("click", (event) => {
+          const category = trigger.dataset.typeFilterTrigger;
+          const departure = trigger.dataset.tourFilterTrigger;
+          if (!category && !departure) return;
+          event.preventDefault();
+          if (category) active.category = category;
+          if (departure) active.departure = departure;
+          expanded = false;
+          apply();
+          if (location.hash !== "#esperienze") history.pushState(null, "", "#esperienze");
+          section.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            block: "start",
+          });
+        }, options);
+      });
+
+      apply();
+      this.cleanup = () => controller.abort();
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+
+  if (!customElements.get("tour-filter-controls")) {
+    customElements.define("tour-filter-controls", TourFilterControls);
+  }
+</script>
+
+<style>
+  tour-filter-controls { display: block; margin: 1.15rem 0 1.5rem; }
+  .tour-filter-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; }
+  .tour-filter-group { min-width: 0; }
+  .tour-filter-heading { margin: 0 0 0.45rem; color: var(--ink-soft); font-size: 0.78rem; font-weight: 650; }
+  .tour-filter-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; min-width: 0; }
+  .tour-filter-pill { display: inline-flex; flex: none; min-height: 44px; align-items: center; justify-content: center; padding: 0.5rem 0.9rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 500 0.875rem/1.2 var(--font-body); white-space: nowrap; cursor: pointer; }
+  .tour-filter-pill:hover { border-color: var(--link); color: var(--link); }
+  .tour-filter-pill.is-active { border-color: var(--link); background: color-mix(in srgb, var(--link) 8%, var(--paper)); color: var(--link); font-weight: 650; }
+  .tour-filter-pill:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  @media (max-width: 719px) {
+    .tour-filter-groups { grid-template-columns: 1fr; gap: 0.8rem; }
+    .tour-filter-pills { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding: 0.05rem 0.1rem 0.45rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .tour-filter-pills::-webkit-scrollbar { display: none; }
+  }
+</style>

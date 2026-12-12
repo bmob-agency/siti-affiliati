@@ -63,6 +63,29 @@ export interface StaticTour {
   /** URL HTTPS completo con i parametri di tracking già verificati. */
   trackedUrl: string;
   departureTags: StaticTourTag[];
+  /** Chiave della tipologia configurata in tourTypes, per i filtri combinati. */
+  categoryKey?: string;
+}
+
+export interface TourTypeCategoryConfig {
+  key: string;
+  title: string;
+  filterLabel: string;
+  description: string;
+  photo: string;
+  photoAlt: string;
+  buttonLabel: string;
+  /** URL HTTPS tracciato e verificato per la tipologia. */
+  href: string;
+}
+
+export interface TourTypesConfig {
+  title: string;
+  filterHeading: string;
+  allFilterLabel: string;
+  singularTourLabel: string;
+  pluralTourLabel: string;
+  categories: readonly TourTypeCategoryConfig[];
 }
 
 export interface SightImage {
@@ -273,6 +296,8 @@ export interface Destination {
   tourComparison?: TourComparisonConfig | null;
   /** Facoltativo: barra filtri e "Mostra altri" sopra la griglia dei tour. */
   tourFilters?: TourFilterConfig | null;
+  /** Facoltativo: card delle tipologie sopra le esperienze statiche e relativo filtro combinato. */
+  tourTypes?: TourTypesConfig | null;
   /** Facoltativo: configurare solo con testi, foto e collegamento approvati per il nuovo sito; nei testi del banner finale non inserire riferimenti a GetYourGuide o GYG. */
   finalCta: {
     title: string;
@@ -390,6 +415,7 @@ export const destination: Destination = {
   tourComparison: null,
   coastalMap: null,
   tourFilters: null,
+  tourTypes: null,
   finalCta: null,
   cardImage: {
     kind: "photo",
@@ -619,7 +645,7 @@ for (const entry of [destination, destinationEn]) {
   if (new Set(entry.experiences.map((item) => item.id)).size !== entry.experiences.length) {
     throw new Error(`Gli identificativi delle esperienze devono essere univoci (${entry.language}).`);
   }
-  const reservedSectionIds = new Set(["esperienze", "operatori", "itinerari", "faq", "partner"]);
+  const reservedSectionIds = new Set(["tipologie", "esperienze", "operatori", "itinerari", "faq", "partner"]);
   const configuredSectionIds = [
     ...(entry.departures ? [entry.departures.id ?? "partenza"] : []),
     ...(entry.destinationContext ? [entry.destinationContext.id ?? "territorio"] : []),
@@ -672,6 +698,41 @@ for (const entry of [destination, destinationEn]) {
     }
   }
   const tours = entry.staticTours ?? [];
+  if (entry.tourTypes) {
+    const categories = entry.tourTypes.categories;
+    if (!tours.length) {
+      throw new Error(`Le tipologie richiedono tour statici verificati (${entry.language}).`);
+    }
+    if (categories.length < 3 || categories.length > 6) {
+      throw new Error(`La sezione tipologie deve contenere da 3 a 6 categorie (${entry.language}).`);
+    }
+    if (![entry.tourTypes.title, entry.tourTypes.filterHeading, entry.tourTypes.allFilterLabel, entry.tourTypes.singularTourLabel, entry.tourTypes.pluralTourLabel].every((value) => value.trim())) {
+      throw new Error(`La sezione tipologie richiede titoli ed etichette complete (${entry.language}).`);
+    }
+    const categoryKeys = new Set<string>();
+    for (const category of categories) {
+      if (!category.key.trim() || /\s/.test(category.key) || categoryKeys.has(category.key)) {
+        throw new Error(`Chiave di tipologia non valida o duplicata: ${category.key} (${entry.language}).`);
+      }
+      categoryKeys.add(category.key);
+      if (![category.title, category.filterLabel, category.description, category.photo, category.photoAlt, category.buttonLabel].every((value) => value.trim())) {
+        throw new Error(`Dati mancanti per la tipologia ${category.key} (${entry.language}).`);
+      }
+      if (new URL(category.href).protocol !== "https:") {
+        throw new Error(`Il link della tipologia ${category.key} deve usare HTTPS (${entry.language}).`);
+      }
+      if (!tours.some((tour) => tour.categoryKey === category.key)) {
+        throw new Error(`La tipologia ${category.key} non ha tour verificati associati (${entry.language}).`);
+      }
+    }
+    for (const tour of tours) {
+      if (!tour.categoryKey || !categoryKeys.has(tour.categoryKey)) {
+        throw new Error(`Il tour ${tour.id} deve appartenere a una tipologia configurata (${entry.language}).`);
+      }
+    }
+  } else if (tours.some((tour) => tour.categoryKey)) {
+    throw new Error(`Configura tourTypes prima di assegnare una categoria ai tour (${entry.language}).`);
+  }
   if (new Set(tours.map((tour) => tour.id)).size !== tours.length) {
     throw new Error(`Gli identificativi dei tour devono essere univoci (${entry.language}).`);
   }

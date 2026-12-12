@@ -55,15 +55,16 @@ La direzione visiva segue la landing aggiornata: **sfondi bianchi, testo scuro, 
 
 1. Avviso di base da personalizzare, nome del sito e navigazione interna.
 2. **Hero compatta**: titolo grande e descrizione breve con indice iniziale; l'immagine di destinazione segue le esperienze per non allontanare i prodotti su mobile. Nel pilota l’immagine è invece nella hero: è una differenza esplicita, non un motivo per spostare automaticamente i prodotti.
-3. **Categorie e operatori**: da tre a sei categorie generiche con area immagine, senza tour fittizi o pagine aggiuntive; ogni card ha la propria CTA disattivata, senza `href` o tracking. L’eventuale sezione operatori va immediatamente sotto queste esperienze.
-4. **Località di partenza** (facoltativa): località aggregate, con nota che invita a verificare il punto d’incontro esatto.
-5. **Cosa si vede** (obbligatorio): carosello accessibile con swipe, tastiera e rispetto della preferenza per movimento ridotto. Titolo e introduzione a tutta larghezza, titolo e descrizione delle card sotto la foto; frecce e contatore solo oltre 760 px. Metadati fotografici conservati anche quando i crediti non sono visibili nell’anteprima.
-6. **Territorio** (facoltativo): contesto geografico, dati chiave, eventuale mappa, fotografia verificata e schede editoriali.
-7. **Informazioni pratiche** (facoltative): checklist e blocchi editoriali per logistica, accesso e preparazione.
-8. **Confronto tour** (facoltativo): tabella scorrevole e accessibile con dati verificati; non promette soste nei luoghi citati.
-9. **FAQ**: tutte le domande e risposte visibili già nell’HTML iniziale; gli eventuali `details` hanno `open`, senza JavaScript necessario per leggerle.
-10. **CTA affiliata disattivata**: non genera una prenotazione o un collegamento; la barra superiore appare solo dopo aver configurato un URL affiliato HTTPS verificato.
-11. **Disclosure affiliate**: spiegazione trasparente dello stato attuale e della futura relazione commerciale.
+3. **Tipologie di tour** (facoltativa): `tourTypes` mostra card con titolo, descrizione, conteggio e foto solo quando sono configurati tour statici verificati. I titoli condividono la tipografia del titolo di sezione; ogni CTA richiede un URL HTTPS verificato.
+4. **Categorie e operatori**: da tre a sei categorie generiche con area immagine, senza tour fittizi o pagine aggiuntive; ogni card ha la propria CTA disattivata, senza `href` o tracking. L’eventuale sezione operatori va immediatamente sotto queste esperienze.
+5. **Località di partenza** (facoltativa): località aggregate, con nota che invita a verificare il punto d’incontro esatto.
+6. **Cosa si vede** (obbligatorio): carosello accessibile con swipe, tastiera e rispetto della preferenza per movimento ridotto. Titolo e introduzione a tutta larghezza, titolo e descrizione delle card sotto la foto; frecce e contatore solo oltre 760 px. Metadati fotografici conservati anche quando i crediti non sono visibili nell’anteprima.
+7. **Territorio** (facoltativo): contesto geografico, dati chiave, eventuale mappa, fotografia verificata e schede editoriali.
+8. **Informazioni pratiche** (facoltative): checklist e blocchi editoriali per logistica, accesso e preparazione.
+9. **Confronto tour** (facoltativo): tabella scorrevole e accessibile con dati verificati; non promette soste nei luoghi citati.
+10. **FAQ**: tutte le domande e risposte visibili già nell’HTML iniziale; gli eventuali `details` hanno `open`, senza JavaScript necessario per leggerle.
+11. **CTA affiliata disattivata**: non genera una prenotazione o un collegamento; la barra superiore appare solo dopo aver configurato un URL affiliato HTTPS verificato.
+12. **Disclosure affiliate**: spiegazione trasparente dello stato attuale e della futura relazione commerciale.
 
 Tutto il contenuto è generato nell'HTML. Non serve JavaScript nel browser per leggere, usare i link dell’indice iniziale o vedere le risposte delle FAQ, aperte di default. La comparsa della barra fissa, l’evidenziazione della pill attiva e l’allineamento dinamico delle ancore richiedono JavaScript: sono un miglioramento, non l’unico accesso ai contenuti. Il confronto si adatta agli schermi piccoli senza allargare la pagina.
 
@@ -116,6 +117,9 @@ Personalizzare **`src/config/destination.ts`**:
 | `summary` | Titolo e sintesi autonoma del blocco «In breve» in cima alla pagina (SEO/GEO) |
 | `cardImage`, `experiences[].image` | Segnaposto predefinito e immagine facoltativa per singola esperienza; `kind`, `path`, `alt`, `source` |
 | `experiences` | Da 3 a 6 alternative, con ID univoci |
+| `staticTours` | Schede tour verificate; `categoryKey` collega ogni tour alla tipologia configurata |
+| `tourTypes` | Titolo sezione, etichette dei filtri e da 3 a 6 card tipologia con foto, descrizione e URL HTTPS |
+| `tourFilters` | Filtro per località di partenza e impostazioni «Mostra altri» |
 | `operators` | Titolo, testo, etichetta del conteggio e lista vuota finché i fornitori non sono verificati |
 | `departures` | Località aggregate, titolo, introduzione e nota sul punto d’incontro |
 | `sights` | Sezione obbligatoria: titolo con `{destinazione}`, introduzione e punti di interesse con descrizione, fonte e foto accreditata |
@@ -129,6 +133,8 @@ Personalizzare **`src/config/destination.ts`**:
 `SITE_URL` deve contenere soltanto l’origine HTTPS del sito, senza percorso, query o frammento. Se non è impostata, viene usato l’URL preview configurato in `seo.siteUrl`. Il percorso della landing viene aggiunto da `basePath`, così canonical, Open Graph, sitemap e configurazione Astro condividono la stessa origine e lo stesso percorso. Prima di pubblicare, impostare `SITE_URL` sul dominio definitivo.
 
 La sezione `operators` è facoltativa; `sights` (“Cosa vedere”) è obbligatoria e un elenco vuoto blocca la compilazione. Il carosello mostra card fotografiche con titolo e descrizione sotto l’immagine, introduzione a tutta larghezza, swipe, frecce e tastiera. Ogni punto di interesse conserva nome, descrizione, fonte e metadati della foto: autore, fonte, licenza, dimensioni e alt. Le immagini remote Wikimedia non vengono scaricate. La configurazione fotografica attuale illustra l’Asinara: per un’altra destinazione sostituire le foto e le attribuzioni, senza presentarle come immagini dei tour. Nell’anteprima corrente, su richiesta dell’utente, i crediti non sono mostrati sotto le foto; tutti i dati restano salvati. Prima di pubblicare, definire una presentazione delle attribuzioni conforme alle licenze. I luoghi non sono tappe garantite dei tour e non richiedono pagine dedicate.
+
+Quando `tourTypes` è configurato, ogni `staticTours[].categoryKey` deve corrispondere a una categoria e ogni categoria deve avere almeno un tour verificato. Il template calcola i conteggi dalle schede, filtra i tour combinando partenza e tipologia e deseleziona la tipologia se non ci sono risultati per la partenza scelta. Le card delle tipologie restano fuori dalla pagina predefinita finché non sono configurate; nessun link o tour del pilota viene ereditato.
 
 I controlli bloccano la compilazione se il numero di esperienze non è tra 3 e 6, se gli ID sono duplicati o se si tenta di abilitare l'indicizzazione con il dominio `.invalid`. Questo non sostituisce una revisione editoriale dei placeholder.
 
@@ -320,6 +326,7 @@ I componenti riutilizzabili, gli stili base (`portable.css`, `fonts.css`, `guide
 - **`PortableCard.astro`**, **`PortableQaList.astro`**, **`PortableSection.astro`** e fogli di stile **`styles/portable.css`**, **`styles/fonts.css`**, **`styles/guide-index.css`**: primitive di layout, tipografia Outfit locale, token di colore e stile dell'indice condivisi tra tutti i siti.
 - **`DestinationContext.astro`** (`destinationContext` in `destination.ts`): blocco «Dove si trova e perché visitare» con frase introduttiva SEO/LLM, fascia `<dl>` con 4 dati chiave con icone, piccola mappa geografica in stile neutro (`map`), foto locale verificata (`photo`, senza didascalie) e schede descrittive con icone (`items`).
 - **`CoastalRouteMap.astro`** (`coastalMap`): schema visivo orizzontale della costa (desktop) e timeline verticale interattiva (mobile).
-- **`TourFilterBar.astro`** (`tourFilters`) e **`AvailabilityGrid.astro`**: filtri per singola località di partenza (senza aggregazioni generiche), pulsante «Mostra altri» e griglia anti-CLS.
+- **`TourFilterControls.astro`** (`tourFilters` + `tourTypes`) e **`TourTypeCards.astro`**: filtri combinati per partenza e tipologia; card con conteggi verificati, foto, link HTTPS e titoli allineati alla tipografia del titolo di sezione.
+- **`TourFilterBar.astro`** e **`AvailabilityGrid.astro`**: componenti disponibili per progetti che richiedono un singolo filtro o disponibilità live.
 - **`DepartureLocations.astro`** e **`DestinationSights.astro`**: card partenze (statiche o cliccabili verso i filtri) e carosello «Cosa vedere» con `srcSet` responsive.
 - **`FinalActivityCta.astro`** (`finalCta`): banner finale con immagine `srcSet` e blocco automatico in compilazione contro riferimenti testuali a GetYourGuide o GYG.
