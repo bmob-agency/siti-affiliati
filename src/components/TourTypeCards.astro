@@ -48,7 +48,7 @@ const { title, categories } = Astro.props;
 
 <style>
   .tour-types { padding-block: clamp(1.5rem, 3vw, 2.5rem); }
-  .tour-types h2 { margin: 0 0 1.15rem; color: var(--ink); font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.15; }
+  .tour-types h2 { display: block; width: 100%; max-width: none; margin: 0 0 1.15rem; color: var(--ink); font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.12; }
   .tour-type-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
   .tour-type-card { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
   .tour-type-photo-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--paper-2); }

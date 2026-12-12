@@ -83,6 +83,7 @@ assert.match(landingSource, /d\.finalCta && <FinalActivityCta/);
 assert.match(landingSource, /hasStaticTours\s*\?\s*\(/, "I tour statici devono essere un percorso distinto dalle categorie di ripiego");
 assert.match(landingSource, /<StaticExperienceGrid/, "Le card dei tour statici devono usare la griglia ordinata per recensioni");
 assert.match(landingSource, /<TourTypeCards/, "Le tipologie devono usare il componente condiviso");
+assert.match(landingSource, /<PortableSection[^>]*titleSize="large"/, "Il titolo delle esperienze deve essere grande e a tutta larghezza");
 assert.match(landingSource, /d\.tourTypes && tourTypeCards\.length > 0/, "La sezione tipologie deve essere facoltativa e basata sui tour");
 assert.match(landingSource, /categoryFilterOptions/, "Il template deve fornire i filtri per tipologia");
 assert.match(landingSource, /maxTourReviewsByOperator/, "I fornitori devono usare il massimo delle recensioni dei tour associati");
@@ -106,6 +107,8 @@ assert.match(baseSource, /rel="sponsored noopener noreferrer"/, "Il link superio
 assert.match(baseSource, /d\.seo\.ogImage/, "Base.astro deve supportare ogImage dedicato nella configurazione SEO");
 assert.match(baseSource, /property="og:image:type"/, "Base.astro deve supportare og:image:type per ogImage dedicato");
 assert.match(baseSource, /<dialog id="crediti-foto"/, "Base.astro deve includere il modale nativo dei crediti fotografici");
+assert.match(portableCss, /\.ps-large-title\s*\{\s*grid-template-columns:\s*1fr;/, "La variante grande deve usare una riga intera");
+assert.match(portableCss, /\.ps-large-title h2\s*\{[^}]*width:\s*100%[^}]*max-width:\s*none[^}]*font-size:\s*clamp\(1\.8rem,\s*3\.4vw,\s*2\.5rem\)/, "Il titolo grande deve occupare tutta la larghezza disponibile");
 
 const liveRobots = buildRobotsTxt(true, absoluteUrl("sitemap.xml"));
 assert.match(liveRobots, /User-agent: \*\nAllow: \//, "Con indicizzazione attiva User-agent: * deve consentire /");

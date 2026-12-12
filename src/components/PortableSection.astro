@@ -1,9 +1,9 @@
 ---
 /** Primitiva portabile: intestazione di sezione con occhiello, titolo e introduzione. */
-interface Props { kicker?: string; title: string; titleId: string; intro?: string; align?: "start" | "split" }
-const { kicker, title, titleId, intro, align = "start" } = Astro.props;
+interface Props { kicker?: string; title: string; titleId: string; intro?: string; align?: "start" | "split"; titleSize?: "default" | "large" }
+const { kicker, title, titleId, intro, align = "start", titleSize = "default" } = Astro.props;
 ---
-<header class:list={["ps", align === "split" && "ps-split"]}>
+<header class:list={["ps", align === "split" && "ps-split", titleSize === "large" && "ps-large-title"]}>
   <div>
     {kicker && <p class="kicker">{kicker}</p>}
     <h2 id={titleId}>{title}</h2>
