@@ -36,7 +36,7 @@ Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (ome
 
 1. **Hero + indice iniziale** (`GuideNavigation.astro`) — titolo H1, risposta diretta, CTA principale, foto prioritaria e indice di pagina.
 2. **Tour / esperienze** (`#esperienze`, `StaticExperienceCard.astro` + `TourFilterBar.astro`) — card statiche alimentate da dati verificati; `AvailabilityGrid.astro` e i widget restano disponibili solo quando serve mostrare disponibilità live.
-3. **I migliori fornitori** (`#operatori`, `OperatorLinks.astro`) — subito sotto i tour, con link tracciati agli operatori reali verificati.
+3. **I migliori fornitori** (`#operatori`, `OperatorLinks.astro`) — subito sotto i tour, con link tracciati agli operatori reali verificati. Quando un fornitore ha il campo opzionale `logo`, il componente mostra il logo a 40 px con alt uguale al nome e caricamento lazy; logo e nome condividono lo stesso link tracciato.
 4. **Partenze e mappa costiera** (`#partenza`, `DepartureLocations.astro` + `CoastalRouteMap.astro`) — porti di imbarco e rotta lungo la costa.
 5. **Cosa vedere** (`#itinerari`, `DestinationSights.astro`) — punti di interesse con foto accreditate e fonti.
 6. **Dove si trova e perché visitare** (`#territorio`, `DestinationContext.astro`) — 4 dati chiave SEO/LLM, mappa geografica neutra, foto verificata e schede editoriali.
