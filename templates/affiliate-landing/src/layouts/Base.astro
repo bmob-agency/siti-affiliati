@@ -11,16 +11,22 @@ import {
   type LocaleCode,
 } from "../config/destination";
 import Logo from "../components/Logo.astro";
-import HeaderTourLink from "@workspace/landing-ui/HeaderTourLink.astro";
 import "@workspace/landing-ui/styles/portable.css";
 import "../styles/landing.css";
 import "@workspace/landing-ui/styles/guide-index.css";
 
-interface Props {
-  lang?: LocaleCode;
+interface MenuPageLink {
+  href: string;
+  label: string;
+  current?: boolean;
 }
 
-const { lang = "it" } = Astro.props;
+interface Props {
+  lang?: LocaleCode;
+  menuPages?: readonly MenuPageLink[];
+}
+
+const { lang = "it", menuPages = [] } = Astro.props;
 const d = getDestination(lang);
 const locale = getLocaleConfig(lang);
 const defaultLocale = locales.find((item) => item.default) ?? locales[0];
@@ -180,6 +186,26 @@ const footerInfoLinks = [
   { href: "#faq", label: d.navigation.faq },
   { href: "#partner", label: d.navigation.partner },
 ];
+const siteMenuCopy = lang === "en"
+  ? {
+      openLabel: "Open menu",
+      closeLabel: "Close menu",
+      navLabel: "Site navigation",
+      homeLabel: "Home",
+      pagesHeading: "Pages",
+      sectionsHeading: "Guide sections",
+      languageHeading: "Language",
+    }
+  : {
+      openLabel: "Apri il menù",
+      closeLabel: "Chiudi il menù",
+      navLabel: "Navigazione del sito",
+      homeLabel: "Home",
+      pagesHeading: "Pagine",
+      sectionsHeading: "Sezioni della guida",
+      languageHeading: "Lingua",
+    };
+const isHomePage = !menuPages.some((item) => item.current);
 ---
 <!doctype html>
 <html lang={d.language}>
@@ -238,12 +264,73 @@ const footerInfoLinks = [
               </>
             ))}
           </nav>
-          {affiliateHeader && (
-            <HeaderTourLink {...affiliateHeader} href={withAffiliateLocale(affiliateHeader.href, lang)} />
-          )}
+          <button
+            type="button"
+            class="site-menu-toggle"
+            data-open-site-menu
+            aria-haspopup="dialog"
+            aria-controls="site-menu-dialog"
+            aria-expanded="false"
+            aria-label={siteMenuCopy.openLabel}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
         </div>
       </div>
     </header>
+    <dialog id="site-menu-dialog" class="site-menu-dialog" aria-labelledby="site-menu-title">
+      <div class="site-menu-panel">
+        <div class="site-menu-head">
+          <span id="site-menu-title" class="site-menu-brand">{activeSiteName}</span>
+          <button type="button" class="site-menu-close" data-close-site-menu aria-label={siteMenuCopy.closeLabel}>✕</button>
+        </div>
+        <nav class="site-menu-nav" aria-label={siteMenuCopy.navLabel}>
+          <ul class="site-menu-list site-menu-primary">
+            <li>
+              <a href={homeLocalHref} aria-current={isHomePage ? "page" : undefined}>{siteMenuCopy.homeLabel}</a>
+            </li>
+          </ul>
+          {menuPages.length > 0 && (
+            <>
+              <p class="site-menu-heading">{siteMenuCopy.pagesHeading}</p>
+              <ul class="site-menu-list">
+                {menuPages.map((item) => (
+                  <li>
+                    <a href={item.href} aria-current={item.current ? "page" : undefined}>{item.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <p class="site-menu-heading">{siteMenuCopy.sectionsHeading}</p>
+          <ul class="site-menu-list site-menu-sections">
+            {footerGuideLinks.map((item) => (
+              <li><a href={item.href}>{item.label}</a></li>
+            ))}
+            <li><a href="#faq">{d.navigation.faq}</a></li>
+          </ul>
+        </nav>
+        {locales.length > 1 && (
+          <div class="site-menu-lang">
+            <p class="site-menu-heading">{siteMenuCopy.languageHeading}</p>
+            <div class="site-menu-lang-links">
+              {locales.map((item) => (
+                <a
+                  href={localUrl(item.path)}
+                  lang={item.code}
+                  hreflang={item.hreflang}
+                  aria-current={item.code === lang ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </dialog>
     <main id="contenuto"><slot /></main>
     <footer class="site-footer">
       <div class="wrap foot-grid">
@@ -302,6 +389,22 @@ const footerInfoLinks = [
         </dialog>
       )}
     </footer>
+    {affiliateHeader && (
+      <div class="sticky-bottom-cta" role="region" aria-label={affiliateHeader.label}>
+        <a
+          class="sticky-bottom-link"
+          href={withAffiliateLocale(affiliateHeader.href, lang)}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          data-affiliate
+          data-tour="destination-tours"
+          data-placement="sticky-bottom"
+        >
+          <span>{affiliateHeader.label}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    )}
     <script>
       const creditsOpen = document.querySelector("[data-credits-open]");
       const creditsDialog = document.getElementById("crediti-foto");
@@ -315,6 +418,28 @@ const footerInfoLinks = [
         });
         creditsDialog.addEventListener("click", (event) => {
           if (event.target === creditsDialog) creditsDialog.close();
+        });
+      }
+
+      const menuDialog = document.getElementById("site-menu-dialog");
+      const menuOpen = document.querySelector("[data-open-site-menu]");
+      const menuClose = menuDialog?.querySelector("[data-close-site-menu]");
+      if (menuDialog instanceof HTMLDialogElement && menuOpen) {
+        menuOpen.addEventListener("click", () => {
+          if (!menuDialog.open) {
+            menuDialog.showModal();
+            menuOpen.setAttribute("aria-expanded", "true");
+          }
+        });
+        menuClose?.addEventListener("click", () => menuDialog.close());
+        menuDialog.addEventListener("close", () => {
+          menuOpen.setAttribute("aria-expanded", "false");
+        });
+        menuDialog.addEventListener("click", (event) => {
+          if (event.target === menuDialog) menuDialog.close();
+        });
+        menuDialog.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", () => menuDialog.close());
         });
       }
     </script>
