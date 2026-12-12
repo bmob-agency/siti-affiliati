@@ -4,6 +4,7 @@ import type { TourMeetingPointMapProps } from "../types/meeting-points";
 
 interface LocationOption {
   label: string;
+  href?: string;
   filter?: string;
   hint?: string;
 }
@@ -28,9 +29,13 @@ const items: LocationOption[] = locations.map((loc) => (typeof loc === "string" 
     <div>
       <ul class="departure-list">
         {items.map((item) => (
-          <li class:list={[item.filter && "is-interactive"]}>
-            {item.filter ? (
-              <a href="#esperienze" class="departure-card-link" data-tour-filter-trigger={item.filter}>
+          <li class:list={[(item.href || item.filter) && "is-interactive"]}>
+            {item.href || item.filter ? (
+              <a
+                href={item.href ?? "#esperienze"}
+                class="departure-card-link"
+                data-tour-filter-trigger={item.href ? undefined : item.filter}
+              >
                 <span class="departure-card-top">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
                     <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
