@@ -48,6 +48,12 @@ const score = hasRating
 const reviews = reviewCount === 1
   ? oneReviewText
   : new Intl.NumberFormat(locale).format(reviewCount);
+const numericPrice = Number(
+  price
+    .replace(/[^\d,.]/g, "")
+    .replace(/\.(?=\d{3}(?:\D|$))/g, "")
+    .replace(",", "."),
+) || 0;
 ---
 
 <a
@@ -58,6 +64,9 @@ const reviews = reviewCount === 1
   rel="sponsored noopener noreferrer"
   data-tour-card={id}
   data-filter-tags={filterTags.join(" ")}
+  data-sort-price={String(numericPrice)}
+  data-sort-rating={String(rating ?? 0)}
+  data-sort-reviews={String(reviewCount ?? 0)}
   data-review-count={reviewCount}
   lang={lang}
 >

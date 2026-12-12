@@ -8,6 +8,7 @@ interface FilterOption {
 
 interface Props {
   target?: string;
+  lang?: "it" | "en";
   departureHeading?: string;
   departureAriaLabel?: string;
   departureOptions?: readonly FilterOption[];
@@ -27,10 +28,12 @@ interface Props {
   mobileResetLabel?: string;
   mobileApplyLabel?: string;
   mobileAllSummary?: string;
+  showSort?: boolean;
 }
 
 const {
   target = "#esperienze",
+  lang = "it",
   departureHeading = "",
   departureAriaLabel = departureHeading,
   departureOptions = [],
@@ -44,20 +47,57 @@ const {
   showMoreLabel = "",
   showLessLabel = "",
   mobileSheet = false,
-  mobileFilterLabel = "Filters",
-  mobileDialogTitle = "Filter tours",
-  mobileCloseLabel = "Close filters",
-  mobileResetLabel = "Clear",
-  mobileApplyLabel = "Show tours",
-  mobileAllSummary = "All departures · All boat types",
+  mobileFilterLabel = lang === "en" ? "Filters" : "Filtri",
+  mobileDialogTitle = lang === "en" ? "Filter tours" : "Filtra i tour",
+  mobileCloseLabel = lang === "en" ? "Close filters" : "Chiudi i filtri",
+  mobileResetLabel = lang === "en" ? "Clear" : "Azzera",
+  mobileApplyLabel = lang === "en" ? "Show tours" : "Mostra i tour",
+  mobileAllSummary = lang === "en" ? "All departures · All boat types" : "Tutte le partenze · Tutti i tipi",
+  showSort = true,
 } = Astro.props;
+
+const en = lang === "en";
 const hasDepartureOptions = departureOptions.length > 1;
 const hasCategoryOptions = categoryOptions.length > 1;
 const hasDurationOptions = durationOptions.length > 1;
 const groupCount = Number(hasDepartureOptions) + Number(hasCategoryOptions) + Number(hasDurationOptions);
 const singleGroup = groupCount === 1;
+
+const copy = en
+  ? {
+      resultOne: "result",
+      resultMany: "results",
+      sortBy: "Sort by:",
+      sortReviews: "Most reviewed",
+      sortPriceAsc: "Price: low to high",
+      sortPriceDesc: "Price: high to low",
+      sortRating: "Highest rated",
+      resetAll: "Reset",
+    }
+  : {
+      resultOne: "risultato",
+      resultMany: "risultati",
+      sortBy: "Ordina per:",
+      sortReviews: "Più recensiti",
+      sortPriceAsc: "Prezzo: dal più basso",
+      sortPriceDesc: "Prezzo: dal più alto",
+      sortRating: "Valutazione più alta",
+      resetAll: "Azzera",
+    };
+
+const dropdownGroups = [
+  ...(hasDepartureOptions
+    ? [{ group: "departure" as const, heading: departureHeading, ariaLabel: departureAriaLabel, options: departureOptions }]
+    : []),
+  ...(hasCategoryOptions
+    ? [{ group: "category" as const, heading: categoryHeading, ariaLabel: categoryAriaLabel, options: categoryOptions }]
+    : []),
+  ...(hasDurationOptions
+    ? [{ group: "duration" as const, heading: durationHeading, ariaLabel: durationAriaLabel, options: durationOptions }]
+    : []),
+];
 ---
-{groupCount > 0 && (
+{(groupCount > 0 || showSort) && (
   <tour-filter-controls
     class:list={["tour-filter-controls", mobileSheet && "has-mobile-sheet"]}
     data-target={target}
@@ -66,16 +106,52 @@ const singleGroup = groupCount === 1;
     data-label-less={showLessLabel}
     data-mobile-all-summary={mobileAllSummary}
     data-mobile-apply-label={mobileApplyLabel}
+    data-result-one={copy.resultOne}
+    data-result-many={copy.resultMany}
   >
-    <div class:list={["tour-filter-groups", singleGroup && "is-single-group", groupCount === 3 && "is-three-groups"]} data-filter-variant="inline">
-      {hasDepartureOptions && <TourFilterGroup group="departure" variant="inline" heading={departureHeading} ariaLabel={departureAriaLabel} options={departureOptions} />}
-      {hasCategoryOptions && <TourFilterGroup group="category" variant="inline" heading={categoryHeading} ariaLabel={categoryAriaLabel} options={categoryOptions} />}
-      {hasDurationOptions && <TourFilterGroup group="duration" variant="inline" heading={durationHeading} ariaLabel={durationAriaLabel} options={durationOptions} />}
-    </div>
-    {mobileSheet && (
+    {groupCount > 0 && (
+      <div class:list={["tour-filter-groups", "tour-filter-bar-row", singleGroup && "is-single-group"]} data-filter-variant="inline">
+        {dropdownGroups.map(({ group, heading, ariaLabel, options }) => (
+          <details class="filter-dropdown" data-dropdown-group={group} data-default-label={heading}>
+            <summary class="filter-pill-trigger" aria-label={ariaLabel}>
+              <span class="filter-pill-text" data-pill-label={group}>{heading}</span>
+              <svg class="filter-pill-chevron" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+                <path d="M5.5 7.5 10 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <div class="filter-dropdown-menu" role="group" aria-label={ariaLabel}>
+              {options.map((option, index) => (
+                <button
+                  type="button"
+                  class:list={["filter-menu-option", index === 0 && "is-active"]}
+                  data-filter-group={group}
+                  data-filter-key={option.key}
+                  data-filter-variant="inline"
+                  aria-pressed={index === 0 ? "true" : "false"}
+                >
+                  <span>{option.label}</span>
+                  <svg class="filter-menu-check" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                    <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              ))}
+            </div>
+          </details>
+        ))}
+        <button type="button" class="filter-reset-inline" data-filter-reset-inline hidden>
+          <span aria-hidden="true">×</span>
+          <span>{copy.resetAll}</span>
+        </button>
+      </div>
+    )}
+
+    {mobileSheet && groupCount > 0 && (
       <>
         <div class="mobile-filter-bar">
           <button type="button" class="mobile-filter-open" data-filter-open aria-haspopup="dialog" aria-controls="mobile-tour-filter-dialog" aria-expanded="false">
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+              <path d="M3 5h14M6 10h8M8 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
             <span>{mobileFilterLabel}</span>
             <span class="mobile-filter-count" data-filter-count hidden></span>
           </button>
@@ -102,6 +178,26 @@ const singleGroup = groupCount === 1;
         </dialog>
       </>
     )}
+
+    {showSort && (
+      <div class="tour-filter-meta">
+        <p class="tour-results-count" data-results-count aria-live="polite"></p>
+        <label class="tour-sort-control">
+          <span class="tour-sort-label">{copy.sortBy}</span>
+          <span class="tour-sort-select-wrap">
+            <select class="tour-sort-select" data-sort-select>
+              <option value="reviews">{copy.sortReviews}</option>
+              <option value="price-asc">{copy.sortPriceAsc}</option>
+              <option value="price-desc">{copy.sortPriceDesc}</option>
+              <option value="rating">{copy.sortRating}</option>
+            </select>
+            <svg class="tour-sort-chevron" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" focusable="false">
+              <path d="M5.5 7.5 10 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </label>
+      </div>
+    )}
   </tour-filter-controls>
 )}
 
@@ -115,7 +211,13 @@ const singleGroup = groupCount === 1;
       if (!section) return;
 
       const cards = Array.from(section.querySelectorAll<HTMLElement>("[data-filter-tags]"));
+      const cardContainer = cards[0]?.parentElement;
+      const initialOrder = new Map(cards.map((card, index) => [card, index]));
       const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>("[data-filter-group][data-filter-key]"));
+      const dropdowns = Array.from(this.querySelectorAll<HTMLDetailsElement>("[data-dropdown-group]"));
+      const resetInlineButton = this.querySelector<HTMLButtonElement>("[data-filter-reset-inline]");
+      const sortSelect = this.querySelector<HTMLSelectElement>("[data-sort-select]");
+      const resultsCount = this.querySelector<HTMLElement>("[data-results-count]");
       const dialog = this.querySelector<HTMLDialogElement>("[data-filter-dialog]");
       const openButton = this.querySelector<HTMLButtonElement>("[data-filter-open]");
       const closeButton = this.querySelector<HTMLButtonElement>("[data-filter-close]");
@@ -125,7 +227,7 @@ const singleGroup = groupCount === 1;
       const countBadge = this.querySelector<HTMLElement>("[data-filter-count]");
       const expandWrap = section.querySelector<HTMLElement>("[data-tours-more-wrap]");
       const expandButton = section.querySelector<HTMLButtonElement>("[data-tours-expand]");
-      if (!cards.length || !buttons.length) return;
+      if (!cards.length) return;
 
       const controller = new AbortController();
       const options = { signal: controller.signal };
@@ -133,6 +235,7 @@ const singleGroup = groupCount === 1;
       const active = { departure: "all", category: "all", duration: "all" };
       let draft = { ...active };
       let expanded = false;
+      let sortMode = sortSelect?.value || "reviews";
 
       const isAll = () => active.departure === "all" && active.category === "all" && active.duration === "all";
       const matches = (card: HTMLElement, selection = active) => {
@@ -142,6 +245,15 @@ const singleGroup = groupCount === 1;
         const durationMatches = selection.duration === "all" || tags.includes(`duration-${selection.duration}`);
         return departureMatches && categoryMatches && durationMatches;
       };
+
+      const closeOtherDropdowns = (keep?: HTMLDetailsElement) => {
+        dropdowns.forEach((dd) => {
+          if (dd !== keep) dd.open = false;
+        });
+      };
+
+      const getOptionLabel = (group: "departure" | "category" | "duration", key: string) =>
+        buttons.find((button) => button.dataset.filterVariant === "inline" && button.dataset.filterGroup === group && button.dataset.filterKey === key)?.textContent?.trim() ?? "";
 
       const syncButtons = (selection: typeof active, variant?: "inline" | "sheet") => {
         buttons.forEach((button) => {
@@ -153,8 +265,22 @@ const singleGroup = groupCount === 1;
         });
       };
 
-      const getOptionLabel = (group: "departure" | "category" | "duration", key: string) =>
-        buttons.find((button) => button.dataset.filterVariant === "inline" && button.dataset.filterGroup === group && button.dataset.filterKey === key)?.textContent?.trim() ?? "";
+      const syncDropdownLabels = () => {
+        dropdowns.forEach((dd) => {
+          const group = dd.dataset.dropdownGroup as keyof typeof active;
+          const labelEl = dd.querySelector<HTMLElement>("[data-pill-label]");
+          const isFiltered = active[group] !== "all";
+          dd.classList.toggle("is-filtered", isFiltered);
+          if (labelEl) {
+            labelEl.textContent = isFiltered
+              ? getOptionLabel(group, active[group])
+              : (dd.dataset.defaultLabel || "");
+          }
+        });
+        if (resetInlineButton) {
+          resetInlineButton.hidden = isAll();
+        }
+      };
 
       const syncMobileSummary = () => {
         const selected = [
@@ -170,6 +296,27 @@ const singleGroup = groupCount === 1;
         }
       };
 
+      const sortCards = () => {
+        if (!cardContainer) return;
+        const sorted = [...cards].sort((a, b) => {
+          if (sortMode === "price-asc") {
+            return (Number(a.dataset.sortPrice || 0) - Number(b.dataset.sortPrice || 0)) || ((initialOrder.get(a) ?? 0) - (initialOrder.get(b) ?? 0));
+          }
+          if (sortMode === "price-desc") {
+            return (Number(b.dataset.sortPrice || 0) - Number(a.dataset.sortPrice || 0)) || ((initialOrder.get(a) ?? 0) - (initialOrder.get(b) ?? 0));
+          }
+          if (sortMode === "rating") {
+            const diff = Number(b.dataset.sortRating || 0) - Number(a.dataset.sortRating || 0);
+            if (diff !== 0) return diff;
+            return Number(b.dataset.sortReviews || 0) - Number(a.dataset.sortReviews || 0);
+          }
+          return (initialOrder.get(a) ?? 0) - (initialOrder.get(b) ?? 0);
+        });
+        sorted.forEach((card) => cardContainer.appendChild(card));
+        cards.length = 0;
+        cards.push(...sorted);
+      };
+
       const apply = () => {
         if (active.duration !== "all" && !cards.some((card) => matches(card))) {
           active.duration = "all";
@@ -177,6 +324,8 @@ const singleGroup = groupCount === 1;
         if (active.category !== "all" && !cards.some((card) => matches(card))) {
           active.category = "all";
         }
+
+        sortCards();
 
         let matchCount = 0;
         cards.forEach((card) => {
@@ -187,15 +336,21 @@ const singleGroup = groupCount === 1;
           }
           matchCount += 1;
           card.hidden = false;
-          const collapsed = isAll() && !expanded && matchCount > initialVisible;
+          const collapsed = isAll() && sortMode === "reviews" && !expanded && matchCount > initialVisible;
           card.classList.toggle("is-collapsed", collapsed);
         });
 
         syncButtons(active);
+        syncDropdownLabels();
         syncMobileSummary();
 
+        if (resultsCount) {
+          const unit = matchCount === 1 ? (this.dataset.resultOne || "risultato") : (this.dataset.resultMany || "risultati");
+          resultsCount.textContent = `${matchCount} ${unit}`;
+        }
+
         if (expandWrap && expandButton) {
-          const needsToggle = isAll() && matchCount > initialVisible;
+          const needsToggle = isAll() && sortMode === "reviews" && matchCount > initialVisible;
           expandWrap.hidden = !needsToggle;
           expandButton.setAttribute("aria-expanded", expanded ? "true" : "false");
           expandButton.textContent = expanded
@@ -203,6 +358,21 @@ const singleGroup = groupCount === 1;
             : (expandButton.dataset.labelMore || this.dataset.labelMore || "");
         }
       };
+
+      dropdowns.forEach((dd) => {
+        dd.addEventListener("toggle", () => {
+          if (dd.open) closeOtherDropdowns(dd);
+        }, options);
+      });
+
+      document.addEventListener("click", (event) => {
+        const targetEl = event.target as Node | null;
+        if (targetEl && !this.contains(targetEl)) closeOtherDropdowns();
+      }, options);
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeOtherDropdowns();
+      }, options);
 
       buttons.forEach((button) => {
         button.addEventListener("click", () => {
@@ -215,9 +385,24 @@ const singleGroup = groupCount === 1;
           }
           active[group] = key;
           expanded = false;
+          closeOtherDropdowns();
           apply();
         }, options);
       });
+
+      resetInlineButton?.addEventListener("click", () => {
+        active.departure = "all";
+        active.category = "all";
+        active.duration = "all";
+        expanded = false;
+        closeOtherDropdowns();
+        apply();
+      }, options);
+
+      sortSelect?.addEventListener("change", () => {
+        sortMode = sortSelect.value || "reviews";
+        apply();
+      }, options);
 
       openButton?.addEventListener("click", () => {
         if (!dialog) return;
@@ -289,18 +474,40 @@ const singleGroup = groupCount === 1;
 </script>
 
 <style>
-  tour-filter-controls { display: block; margin: 1.15rem 0 1.5rem; }
-  .tour-filter-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; }
-  .tour-filter-groups.is-single-group { grid-template-columns: 1fr; }
-  .tour-filter-groups.is-three-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tour-filter-groups.is-three-groups > :last-child { grid-column: 1 / -1; }
+  tour-filter-controls { display: block; margin: 1.15rem 0 1.35rem; }
+  .tour-filter-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+  .filter-dropdown { position: relative; }
+  .filter-pill-trigger { display: inline-flex; align-items: center; gap: .4rem; min-height: 42px; padding: .5rem .95rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 500 .9rem/1.2 var(--font-body); cursor: pointer; list-style: none; user-select: none; white-space: nowrap; }
+  .filter-pill-trigger::-webkit-details-marker { display: none; }
+  .filter-pill-trigger:hover, .filter-pill-trigger:focus-visible { border-color: var(--ink); }
+  .filter-pill-trigger:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .filter-dropdown[open] .filter-pill-trigger { border-color: var(--ink); }
+  .filter-dropdown.is-filtered .filter-pill-trigger { border-color: var(--ink); border-width: 1.5px; background: var(--paper-2); color: var(--ink); font-weight: 650; }
+  .filter-pill-chevron { flex: none; color: var(--ink-soft); transition: transform .15s ease; }
+  .filter-dropdown[open] .filter-pill-chevron { transform: rotate(180deg); color: var(--ink); }
+  .filter-dropdown-menu { position: absolute; top: calc(100% + .4rem); left: 0; z-index: 30; display: grid; gap: .15rem; min-width: 220px; max-width: min(300px, calc(100vw - 2rem)); max-height: 300px; padding: .4rem; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: 0 12px 32px rgb(0 0 0 / 12%); }
+  .filter-menu-option { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; min-height: 40px; padding: .5rem .75rem; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 500 .88rem/1.25 var(--font-body); text-align: left; cursor: pointer; }
+  .filter-menu-option:hover, .filter-menu-option:focus-visible { background: rgb(0 0 0 / 5%); }
+  .filter-menu-option.is-active { background: rgb(0 113 235 / 8%); color: var(--link); font-weight: 650; }
+  .filter-menu-check { flex: none; opacity: 0; }
+  .filter-menu-option.is-active .filter-menu-check { opacity: 1; color: var(--link); }
+  .filter-reset-inline { display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; padding: .4rem .75rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); font: 600 .86rem/1.2 var(--font-body); cursor: pointer; }
+  .filter-reset-inline:hover, .filter-reset-inline:focus-visible { color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
+  .tour-filter-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-top: .95rem; padding-top: .75rem; border-top: 1px solid var(--line-soft); }
+  .tour-results-count { margin: 0; color: var(--ink); font: 600 .9rem/1.3 var(--font-body); }
+  .tour-sort-control { display: inline-flex; align-items: center; gap: .45rem; color: var(--ink-soft); font-size: .88rem; }
+  .tour-sort-label { white-space: nowrap; }
+  .tour-sort-select-wrap { position: relative; display: inline-flex; align-items: center; }
+  .tour-sort-select { appearance: none; min-height: 36px; padding: .35rem 1.75rem .35rem .5rem; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); font: 600 .88rem/1.2 var(--font-body); cursor: pointer; }
+  .tour-sort-select:hover, .tour-sort-select:focus-visible { border-color: var(--line); background: var(--card); }
+  .tour-sort-select:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+  .tour-sort-chevron { position: absolute; right: .4rem; pointer-events: none; color: var(--ink-soft); }
   .mobile-filter-bar, .mobile-filter-dialog { display: none; }
   @media (max-width: 719px) {
-    .tour-filter-groups { grid-template-columns: 1fr; gap: 0.8rem; }
     .has-mobile-sheet .tour-filter-groups[data-filter-variant="inline"] { display: none; }
     .has-mobile-sheet .mobile-filter-bar { display: flex; align-items: center; gap: .75rem; min-width: 0; }
-    .has-mobile-sheet .mobile-filter-open { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .55rem; min-height: 48px; padding: .6rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: 600 .95rem/1.2 var(--font-body); cursor: pointer; }
-    .has-mobile-sheet .mobile-filter-open:hover, .has-mobile-sheet .mobile-filter-open:focus-visible { border-color: var(--link); color: var(--link); }
+    .has-mobile-sheet .mobile-filter-open { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .55rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 .9rem/1.2 var(--font-body); cursor: pointer; }
+    .has-mobile-sheet .mobile-filter-open:hover, .has-mobile-sheet .mobile-filter-open:focus-visible { border-color: var(--ink); }
     .has-mobile-sheet .mobile-filter-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding-inline: .25rem; border-radius: 999px; background: var(--link); color: #fff; font: 700 .75rem/1 var(--font-body); }
     .has-mobile-sheet .mobile-filter-summary { min-width: 0; margin: 0; overflow: hidden; color: var(--ink-soft); font-size: .82rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
     .has-mobile-sheet .mobile-filter-dialog[open] { display: block; position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: min(86dvh, 52rem); margin: 0; padding: .75rem 1rem calc(1rem + env(safe-area-inset-bottom)); overflow-y: auto; border: 0; border-radius: 18px 18px 0 0; background: var(--paper); color: var(--ink); box-shadow: 0 -16px 48px rgb(0 0 0 / 18%); }
@@ -310,7 +517,7 @@ const singleGroup = groupCount === 1;
     .has-mobile-sheet .mobile-filter-dialog-kicker { margin: 0 0 .2rem; color: var(--ink-soft); font-size: .82rem; }
     .has-mobile-sheet .mobile-filter-dialog-head h2 { margin: 0; font: 600 1.35rem/1.2 var(--font-body); letter-spacing: -.02em; }
     .has-mobile-sheet .mobile-filter-close { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink); font: 400 1.5rem/1 var(--font-body); cursor: pointer; }
-    .has-mobile-sheet .mobile-filter-groups { grid-template-columns: 1fr; gap: 1.35rem; }
+    .has-mobile-sheet .mobile-filter-groups { display: grid; grid-template-columns: 1fr; gap: 1.35rem; }
     .has-mobile-sheet .mobile-filter-actions { position: sticky; bottom: -1rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem; margin: 1.4rem -1rem -1rem; padding: .9rem 1rem calc(.9rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); background: var(--paper); }
     .has-mobile-sheet .mobile-filter-reset, .has-mobile-sheet .mobile-filter-apply { min-height: 48px; padding: .65rem 1rem; border-radius: 10px; font: 600 .95rem/1.2 var(--font-body); cursor: pointer; }
     .has-mobile-sheet .mobile-filter-reset { border: 1px solid var(--line); background: var(--card); color: var(--ink); }

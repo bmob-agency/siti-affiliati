@@ -35,7 +35,7 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 
 `TourMeetingPointMap.astro` mostra la mappa interattiva dei punti d’imbarco (Leaflet + markercluster) con pin numerati per numero di tour e, sotto la mappa, righe compatte per punto d’imbarco nello stesso stile di `OperatorLinks.astro`: icona pin a sinistra, nome del punto d’imbarco (POI) nel colore del testo normale a riposo e nel colore dei link quando aperto/attivo, chevron a destra che espande l’indirizzo stradale e i tour relativi (con distanze e intestazione `addressesLabel` opzionali).
 
-`TourFilterControls.astro` supporta `target` personalizzato (predefinito `#esperienze`), i filtri combinabili per partenza (`departure`), tipo di barca (`category`) e durata opzionale (`duration`, es. mezza giornata / giornata intera), e si adatta automaticamente al layout a 1, 2 o 3 gruppi.
+`TourFilterControls.astro` usa una barra compatta a pill-dropdown in stile Viator (`Partenza ⌄`, `Tipo di barca ⌄`, `Durata ⌄`) seguita da conteggio live dei risultati e selettore di ordinamento (`Più recensiti`, `Prezzo: dal più basso`, `Prezzo: dal più alto`, `Valutazione più alta`). Supporta `target` personalizzato (predefinito `#esperienze`), `lang` (`it` | `en`) e il pannello filtri mobile opzionale (`mobileSheet`).
 
 `StaticExperienceGrid.astro` ordina le card statiche per `reviewCount` decrescente, mantenendo l’ordine iniziale a parità di conteggio. La griglia passa ogni attività a `StaticExperienceCard.astro` (che rispetta `[hidden]` e `.is-collapsed`) e si adatta a desktop, tablet e mobile.
 
