@@ -1,0 +1,51 @@
+---
+interface FilterOption {
+  key: string;
+  label: string;
+}
+
+interface Props {
+  heading: string;
+  ariaLabel: string;
+  options: readonly FilterOption[];
+  group: "departure" | "category";
+  variant: "inline" | "sheet";
+}
+
+const { heading, ariaLabel, options, group, variant } = Astro.props;
+---
+
+<div class:list={["tour-filter-group", variant === "inline" ? "is-inline-group" : "is-sheet-group"]} role="group" aria-label={ariaLabel}>
+  <p class="tour-filter-heading">{heading}</p>
+  <div class="tour-filter-pills">
+    {options.map((option, index) => (
+      <button
+        type="button"
+        class:list={["tour-filter-pill", index === 0 && "is-active"]}
+        data-filter-group={group}
+        data-filter-key={option.key}
+        data-filter-variant={variant}
+        aria-pressed={index === 0 ? "true" : "false"}
+      >
+        {option.label}
+      </button>
+    ))}
+  </div>
+</div>
+
+<style>
+  .tour-filter-group { min-width: 0; }
+  .tour-filter-heading { margin: 0 0 .45rem; color: var(--ink-soft); font-size: .78rem; font-weight: 650; }
+  .tour-filter-pills { display: flex; flex-wrap: wrap; gap: .45rem; min-width: 0; }
+  .tour-filter-pill { display: inline-flex; flex: none; min-height: 44px; align-items: center; justify-content: center; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 500 .875rem/1.2 var(--font-body); white-space: nowrap; cursor: pointer; }
+  .tour-filter-pill:hover { border-color: var(--link); color: var(--link); }
+  .tour-filter-pill.is-active { border-color: var(--link); background: color-mix(in srgb, var(--link) 8%, var(--paper)); color: var(--link); font-weight: 650; }
+  .tour-filter-pill:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  @media (max-width: 719px) {
+    .is-inline-group .tour-filter-pills { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding: .05rem .1rem .45rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .is-inline-group .tour-filter-pills::-webkit-scrollbar { display: none; }
+    .is-sheet-group .tour-filter-heading { margin-bottom: .55rem; color: var(--ink); font-size: .95rem; }
+    .is-sheet-group .tour-filter-pills { flex-wrap: wrap; gap: .5rem; overflow: visible; padding: 0; }
+    .is-sheet-group .tour-filter-pill { min-height: 44px; padding: .55rem .9rem; font-size: .9rem; }
+  }
+</style>

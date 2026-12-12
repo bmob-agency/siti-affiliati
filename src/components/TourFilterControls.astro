@@ -1,10 +1,13 @@
 ---
+import TourFilterGroup from "./TourFilterGroup.astro";
+
 interface FilterOption {
   key: string;
   label: string;
 }
 
 interface Props {
+  target?: string;
   departureHeading?: string;
   departureAriaLabel?: string;
   departureOptions?: readonly FilterOption[];
@@ -14,9 +17,17 @@ interface Props {
   initialVisible?: number;
   showMoreLabel?: string;
   showLessLabel?: string;
+  mobileSheet?: boolean;
+  mobileFilterLabel?: string;
+  mobileDialogTitle?: string;
+  mobileCloseLabel?: string;
+  mobileResetLabel?: string;
+  mobileApplyLabel?: string;
+  mobileAllSummary?: string;
 }
 
 const {
+  target = "#esperienze",
   departureHeading = "",
   departureAriaLabel = departureHeading,
   departureOptions = [],
@@ -26,55 +37,61 @@ const {
   initialVisible = 19,
   showMoreLabel = "",
   showLessLabel = "",
+  mobileSheet = false,
+  mobileFilterLabel = "Filters",
+  mobileDialogTitle = "Filter tours",
+  mobileCloseLabel = "Close filters",
+  mobileResetLabel = "Clear",
+  mobileApplyLabel = "Show tours",
+  mobileAllSummary = "All departures · All boat types",
 } = Astro.props;
 const hasDepartureOptions = departureOptions.length > 1;
 const hasCategoryOptions = categoryOptions.length > 1;
+const singleGroup = hasDepartureOptions !== hasCategoryOptions;
 ---
 {(hasDepartureOptions || hasCategoryOptions) && (
   <tour-filter-controls
-    data-target="#esperienze"
+    class:list={["tour-filter-controls", mobileSheet && "has-mobile-sheet"]}
+    data-target={target}
     data-initial-visible={String(initialVisible)}
     data-label-more={showMoreLabel}
     data-label-less={showLessLabel}
+    data-mobile-all-summary={mobileAllSummary}
+    data-mobile-apply-label={mobileApplyLabel}
   >
-    <div class="tour-filter-groups">
-      {hasDepartureOptions && (
-        <div class="tour-filter-group" role="group" aria-label={departureAriaLabel}>
-          <p class="tour-filter-heading">{departureHeading}</p>
-          <div class="tour-filter-pills">
-            {departureOptions.map((option, index) => (
-              <button
-                type="button"
-                class:list={["tour-filter-pill", index === 0 && "is-active"]}
-                data-filter-group="departure"
-                data-filter-key={option.key}
-                aria-pressed={index === 0 ? "true" : "false"}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      {hasCategoryOptions && (
-        <div class="tour-filter-group" role="group" aria-label={categoryAriaLabel}>
-          <p class="tour-filter-heading">{categoryHeading}</p>
-          <div class="tour-filter-pills">
-            {categoryOptions.map((option, index) => (
-              <button
-                type="button"
-                class:list={["tour-filter-pill", index === 0 && "is-active"]}
-                data-filter-group="category"
-                data-filter-key={option.key}
-                aria-pressed={index === 0 ? "true" : "false"}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+    <div class:list={["tour-filter-groups", singleGroup && "is-single-group"]} data-filter-variant="inline">
+      {hasDepartureOptions && <TourFilterGroup group="departure" variant="inline" heading={departureHeading} ariaLabel={departureAriaLabel} options={departureOptions} />}
+      {hasCategoryOptions && <TourFilterGroup group="category" variant="inline" heading={categoryHeading} ariaLabel={categoryAriaLabel} options={categoryOptions} />}
     </div>
+    {mobileSheet && (
+      <>
+        <div class="mobile-filter-bar">
+          <button type="button" class="mobile-filter-open" data-filter-open aria-haspopup="dialog" aria-controls="mobile-tour-filter-dialog" aria-expanded="false">
+            <span>{mobileFilterLabel}</span>
+            <span class="mobile-filter-count" data-filter-count hidden></span>
+          </button>
+          <p class="mobile-filter-summary" data-filter-summary aria-live="polite">{mobileAllSummary}</p>
+        </div>
+        <dialog class="mobile-filter-dialog" id="mobile-tour-filter-dialog" data-filter-dialog aria-labelledby="mobile-tour-filter-title">
+          <div class="mobile-filter-grip" aria-hidden="true"></div>
+          <header class="mobile-filter-dialog-head">
+            <div>
+              <p class="mobile-filter-dialog-kicker">{mobileFilterLabel}</p>
+              <h2 id="mobile-tour-filter-title">{mobileDialogTitle}</h2>
+            </div>
+            <button type="button" class="mobile-filter-close" data-filter-close aria-label={mobileCloseLabel}>×</button>
+          </header>
+          <div class="tour-filter-groups mobile-filter-groups" data-filter-variant="sheet">
+            {hasDepartureOptions && <TourFilterGroup group="departure" variant="sheet" heading={departureHeading} ariaLabel={departureAriaLabel} options={departureOptions} />}
+            {hasCategoryOptions && <TourFilterGroup group="category" variant="sheet" heading={categoryHeading} ariaLabel={categoryAriaLabel} options={categoryOptions} />}
+          </div>
+          <footer class="mobile-filter-actions">
+            <button type="button" class="mobile-filter-reset" data-filter-reset>{mobileResetLabel}</button>
+            <button type="button" class="mobile-filter-apply" data-filter-apply>{mobileApplyLabel}</button>
+          </footer>
+        </dialog>
+      </>
+    )}
   </tour-filter-controls>
 )}
 
@@ -89,6 +106,13 @@ const hasCategoryOptions = categoryOptions.length > 1;
 
       const cards = Array.from(section.querySelectorAll<HTMLElement>("[data-filter-tags]"));
       const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>("[data-filter-group][data-filter-key]"));
+      const dialog = this.querySelector<HTMLDialogElement>("[data-filter-dialog]");
+      const openButton = this.querySelector<HTMLButtonElement>("[data-filter-open]");
+      const closeButton = this.querySelector<HTMLButtonElement>("[data-filter-close]");
+      const resetButton = this.querySelector<HTMLButtonElement>("[data-filter-reset]");
+      const applyButton = this.querySelector<HTMLButtonElement>("[data-filter-apply]");
+      const summary = this.querySelector<HTMLElement>("[data-filter-summary]");
+      const countBadge = this.querySelector<HTMLElement>("[data-filter-count]");
       const expandWrap = section.querySelector<HTMLElement>("[data-tours-more-wrap]");
       const expandButton = section.querySelector<HTMLButtonElement>("[data-tours-expand]");
       if (!cards.length || !buttons.length) return;
@@ -97,24 +121,46 @@ const hasCategoryOptions = categoryOptions.length > 1;
       const options = { signal: controller.signal };
       const initialVisible = Number(this.dataset.initialVisible || "19");
       const active = { departure: "all", category: "all" };
+      let draft = { ...active };
       let expanded = false;
 
       const isAll = () => active.departure === "all" && active.category === "all";
-      const matches = (card: HTMLElement) => {
+      const matches = (card: HTMLElement, selection = active) => {
         const tags = (card.dataset.filterTags || "").split(/\s+/).filter(Boolean);
-        const departureMatches = active.departure === "all" || tags.includes(`departure-${active.departure}`);
-        const categoryMatches = active.category === "all" || tags.includes(`category-${active.category}`);
+        const departureMatches = selection.departure === "all" || tags.includes(`departure-${selection.departure}`);
+        const categoryMatches = selection.category === "all" || tags.includes(`category-${selection.category}`);
         return departureMatches && categoryMatches;
+      };
+
+      const syncButtons = (selection: typeof active, variant?: "inline" | "sheet") => {
+        buttons.forEach((button) => {
+          if (variant && button.dataset.filterVariant !== variant) return;
+          const group = button.dataset.filterGroup as keyof typeof active;
+          const selected = selection[group] === button.dataset.filterKey;
+          button.classList.toggle("is-active", selected);
+          button.setAttribute("aria-pressed", selected ? "true" : "false");
+        });
+      };
+
+      const getOptionLabel = (group: "departure" | "category", key: string) =>
+        buttons.find((button) => button.dataset.filterVariant === "inline" && button.dataset.filterGroup === group && button.dataset.filterKey === key)?.textContent?.trim() ?? "";
+
+      const syncMobileSummary = () => {
+        const selected = [
+          active.departure !== "all" ? getOptionLabel("departure", active.departure) : "",
+          active.category !== "all" ? getOptionLabel("category", active.category) : "",
+        ].filter(Boolean);
+        const activeCount = selected.length;
+        if (summary) summary.textContent = selected.join(" · ") || this.dataset.mobileAllSummary || "";
+        if (countBadge) {
+          countBadge.textContent = String(activeCount);
+          countBadge.hidden = activeCount === 0;
+        }
       };
 
       const apply = () => {
         if (active.category !== "all" && !cards.some(matches)) {
           active.category = "all";
-          const allCategories = buttons.find(
-            (button) => button.dataset.filterGroup === "category" && button.dataset.filterKey === "all",
-          );
-          const categoryPills = allCategories?.closest<HTMLElement>(".tour-filter-pills");
-          if (categoryPills) categoryPills.scrollLeft = 0;
         }
 
         let matchCount = 0;
@@ -130,12 +176,8 @@ const hasCategoryOptions = categoryOptions.length > 1;
           card.classList.toggle("is-collapsed", collapsed);
         });
 
-        buttons.forEach((button) => {
-          const group = button.dataset.filterGroup as keyof typeof active;
-          const selected = active[group] === button.dataset.filterKey;
-          button.classList.toggle("is-active", selected);
-          button.setAttribute("aria-pressed", selected ? "true" : "false");
-        });
+        syncButtons(active);
+        syncMobileSummary();
 
         if (expandWrap && expandButton) {
           const needsToggle = isAll() && matchCount > initialVisible;
@@ -150,11 +192,48 @@ const hasCategoryOptions = categoryOptions.length > 1;
       buttons.forEach((button) => {
         button.addEventListener("click", () => {
           const group = button.dataset.filterGroup as keyof typeof active;
-          active[group] = button.dataset.filterKey || "all";
+          const key = button.dataset.filterKey || "all";
+          if (button.dataset.filterVariant === "sheet") {
+            draft[group] = key;
+            syncButtons(draft, "sheet");
+            return;
+          }
+          active[group] = key;
           expanded = false;
           apply();
         }, options);
       });
+
+      openButton?.addEventListener("click", () => {
+        if (!dialog) return;
+        draft = { ...active };
+        syncButtons(draft, "sheet");
+        dialog.showModal();
+        openButton.setAttribute("aria-expanded", "true");
+      }, options);
+
+      closeButton?.addEventListener("click", () => dialog?.close(), options);
+      dialog?.addEventListener("close", () => {
+        draft = { ...active };
+        syncButtons(active, "sheet");
+        openButton?.setAttribute("aria-expanded", "false");
+      }, options);
+      dialog?.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      }, options);
+
+      resetButton?.addEventListener("click", () => {
+        draft = { departure: "all", category: "all" };
+        syncButtons(draft, "sheet");
+      }, options);
+
+      applyButton?.addEventListener("click", () => {
+        active.departure = draft.departure;
+        active.category = draft.category;
+        expanded = false;
+        apply();
+        dialog?.close();
+      }, options);
 
       expandButton?.addEventListener("click", () => {
         expanded = !expanded;
@@ -196,16 +275,33 @@ const hasCategoryOptions = categoryOptions.length > 1;
 <style>
   tour-filter-controls { display: block; margin: 1.15rem 0 1.5rem; }
   .tour-filter-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; }
-  .tour-filter-group { min-width: 0; }
-  .tour-filter-heading { margin: 0 0 0.45rem; color: var(--ink-soft); font-size: 0.78rem; font-weight: 650; }
-  .tour-filter-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; min-width: 0; }
-  .tour-filter-pill { display: inline-flex; flex: none; min-height: 44px; align-items: center; justify-content: center; padding: 0.5rem 0.9rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 500 0.875rem/1.2 var(--font-body); white-space: nowrap; cursor: pointer; }
-  .tour-filter-pill:hover { border-color: var(--link); color: var(--link); }
-  .tour-filter-pill.is-active { border-color: var(--link); background: color-mix(in srgb, var(--link) 8%, var(--paper)); color: var(--link); font-weight: 650; }
-  .tour-filter-pill:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .tour-filter-groups.is-single-group { grid-template-columns: 1fr; }
+  .mobile-filter-bar, .mobile-filter-dialog { display: none; }
   @media (max-width: 719px) {
     .tour-filter-groups { grid-template-columns: 1fr; gap: 0.8rem; }
-    .tour-filter-pills { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding: 0.05rem 0.1rem 0.45rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-    .tour-filter-pills::-webkit-scrollbar { display: none; }
+    .has-mobile-sheet .tour-filter-groups[data-filter-variant="inline"] { display: none; }
+    .has-mobile-sheet .mobile-filter-bar { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+    .has-mobile-sheet .mobile-filter-open { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .55rem; min-height: 48px; padding: .6rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: 600 .95rem/1.2 var(--font-body); cursor: pointer; }
+    .has-mobile-sheet .mobile-filter-open:hover, .has-mobile-sheet .mobile-filter-open:focus-visible { border-color: var(--link); color: var(--link); }
+    .has-mobile-sheet .mobile-filter-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding-inline: .25rem; border-radius: 999px; background: var(--link); color: #fff; font: 700 .75rem/1 var(--font-body); }
+    .has-mobile-sheet .mobile-filter-summary { min-width: 0; margin: 0; overflow: hidden; color: var(--ink-soft); font-size: .82rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+    .has-mobile-sheet .mobile-filter-dialog[open] { display: block; position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: min(86dvh, 52rem); margin: 0; padding: .75rem 1rem calc(1rem + env(safe-area-inset-bottom)); overflow-y: auto; border: 0; border-radius: 18px 18px 0 0; background: var(--paper); color: var(--ink); box-shadow: 0 -16px 48px rgb(0 0 0 / 18%); }
+    .has-mobile-sheet .mobile-filter-dialog::backdrop { background: rgb(0 0 0 / 48%); backdrop-filter: blur(2px); }
+    .has-mobile-sheet .mobile-filter-grip { width: 2.5rem; height: .25rem; margin: 0 auto .9rem; border-radius: 999px; background: var(--line); }
+    .has-mobile-sheet .mobile-filter-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+    .has-mobile-sheet .mobile-filter-dialog-kicker { margin: 0 0 .2rem; color: var(--ink-soft); font-size: .82rem; }
+    .has-mobile-sheet .mobile-filter-dialog-head h2 { margin: 0; font: 600 1.35rem/1.2 var(--font-body); letter-spacing: -.02em; }
+    .has-mobile-sheet .mobile-filter-close { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink); font: 400 1.5rem/1 var(--font-body); cursor: pointer; }
+    .has-mobile-sheet .mobile-filter-groups { grid-template-columns: 1fr; gap: 1.35rem; }
+    .has-mobile-sheet .mobile-filter-actions { position: sticky; bottom: -1rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem; margin: 1.4rem -1rem -1rem; padding: .9rem 1rem calc(.9rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); background: var(--paper); }
+    .has-mobile-sheet .mobile-filter-reset, .has-mobile-sheet .mobile-filter-apply { min-height: 48px; padding: .65rem 1rem; border-radius: 10px; font: 600 .95rem/1.2 var(--font-body); cursor: pointer; }
+    .has-mobile-sheet .mobile-filter-reset { border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+    .has-mobile-sheet .mobile-filter-reset:hover, .has-mobile-sheet .mobile-filter-reset:focus-visible { border-color: var(--link); color: var(--link); }
+    .has-mobile-sheet .mobile-filter-apply { border: 1px solid var(--link); background: var(--link); color: #fff; }
+    .has-mobile-sheet .mobile-filter-apply:hover, .has-mobile-sheet .mobile-filter-apply:focus-visible { border-color: var(--link-hover); background: var(--link-hover); }
+    @media (prefers-reduced-motion: no-preference) {
+      .has-mobile-sheet .mobile-filter-dialog[open] { animation: filter-sheet-enter .18s ease-out; }
+      @keyframes filter-sheet-enter { from { transform: translateY(1rem); opacity: .85; } to { transform: translateY(0); opacity: 1; } }
+    }
   }
 </style>

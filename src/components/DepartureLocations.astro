@@ -1,4 +1,7 @@
 ---
+import TourMeetingPointMap from "./TourMeetingPointMap.astro";
+import type { TourMeetingPointMapProps } from "../types/meeting-points";
+
 interface LocationOption {
   label: string;
   filter?: string;
@@ -11,8 +14,9 @@ interface Props {
   locations: readonly (string | LocationOption)[];
   note: string;
   id?: string;
+  meetingPointMap?: TourMeetingPointMapProps;
 }
-const { title, intro, locations, note, id = "partenza" } = Astro.props;
+const { title, intro, locations, note, id = "partenza", meetingPointMap } = Astro.props;
 const items: LocationOption[] = locations.map((loc) => (typeof loc === "string" ? { label: loc } : loc));
 ---
 <section class="wrap departure-section" id={id} aria-labelledby={`${id}-h`} data-departure-locations>
@@ -57,6 +61,7 @@ const items: LocationOption[] = locations.map((loc) => (typeof loc === "string" 
       {note && <p class="departure-note">{note}</p>}
     </div>
   </div>
+  {meetingPointMap && <TourMeetingPointMap {...meetingPointMap} />}
 </section>
 <style>
   .departure-section { padding-block: clamp(2.75rem, 6vw, 5rem) clamp(1.5rem, 3vw, 2.25rem); scroll-margin-top: 90px; border-top: 1px solid var(--line); }

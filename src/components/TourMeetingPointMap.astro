@@ -1,0 +1,390 @@
+---
+import type { TourMeetingPointMapProps } from "../types/meeting-points";
+
+const {
+  title,
+  intro,
+  ariaLabel,
+  loadingLabel,
+  errorLabel,
+  addressesLabel,
+  addressLabel,
+  areaNote,
+  variableLabel,
+  openMapLabel,
+  toursLabel,
+  reportMapIssueLabel,
+  distancesLabel,
+  distanceNote,
+  summary,
+  addressesOpen = false,
+  headingLevel = 3,
+  places,
+} = Astro.props as TourMeetingPointMapProps;
+
+const Heading = `h${headingLevel}` as "h2" | "h3";
+const GroupHeading = `h${headingLevel + 1}` as "h3" | "h4";
+
+const groups: { name: string | undefined; places: typeof places[number][] }[] = [];
+for (const place of places) {
+  const existing = groups.find((group) => group.name === place.group);
+  if (existing) existing.places.push(place);
+  else groups.push({ name: place.group, places: [place] });
+}
+const showGroupHeadings = groups.length > 1;
+
+const mappablePlaces = places.filter(
+  (place) =>
+    place.precision !== "variable" &&
+    typeof place.latitude === "number" &&
+    typeof place.longitude === "number",
+);
+const mapsUrl = (latitude: number, longitude: number) =>
+  `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+---
+
+<div
+  class="meeting-map"
+  data-tour-meeting-map
+  data-places={JSON.stringify(mappablePlaces)}
+  data-open-map-label={openMapLabel}
+  data-tours-label={toursLabel}
+  data-loading-label={loadingLabel}
+  data-error-label={errorLabel}
+  data-distances-label={distancesLabel ?? ""}
+>
+  <div class="meeting-map-heading">
+    <Heading>{title}</Heading>
+    <p>{intro}</p>
+  </div>
+
+  <div class="meeting-map-frame">
+    <div class="meeting-map-canvas" data-meeting-map-canvas role="region" aria-label={ariaLabel}></div>
+    <p class="meeting-map-status" data-meeting-map-status aria-live="polite">{loadingLabel}</p>
+  </div>
+
+  <div class="meeting-map-footer">
+    <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">{reportMapIssueLabel}</a>
+    <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</span>
+  </div>
+
+  {summary && (
+    <div class="meeting-map-summary">
+      <table>
+        <caption>{summary.caption}</caption>
+        <thead>
+          <tr>{summary.columns.map((column) => <th scope="col">{column}</th>)}</tr>
+        </thead>
+        <tbody>
+          {summary.rows.map((row) => (
+            <tr>
+              {row.cells.map((cell, index) =>
+                index === 0
+                  ? <th scope="row" data-label={summary.columns[index]}>{row.href ? <a href={row.href}>{cell}</a> : cell}</th>
+                  : <td data-label={summary.columns[index]}>{cell}</td>,
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {summary.note && <p class="meeting-map-note">{summary.note}</p>}
+    </div>
+  )}
+
+  <details class="meeting-map-addresses" open={addressesOpen}>
+    <summary>{addressesLabel}</summary>
+    {groups.map((group) => (
+      <div class="meeting-map-group">
+        {showGroupHeadings && group.name && <GroupHeading>{group.name}</GroupHeading>}
+        <ul>
+          {group.places.map((place) => (
+            <li data-meeting-point-id={place.id} data-meeting-point-precision={place.precision}>
+              <strong class="meeting-map-place-name">{place.name}</strong>
+              {place.address ? (
+                <span class="meeting-map-place-address"><span class="visually-hidden">{addressLabel}: </span>{place.address}</span>
+              ) : (
+                <span class="meeting-map-place-address">{variableLabel}</span>
+              )}
+              {place.precision === "area" && <small>{areaNote}</small>}
+              {place.distances && place.distances.length > 0 && (
+                <dl class="meeting-map-distances" aria-label={distancesLabel}>
+                  {place.distances.map((distance) => (
+                    <div>
+                      <dt>{distance.label}</dt>
+                      <dd>{distance.text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <div class="meeting-map-place-tours">
+                <span class="meeting-map-place-tours-label">{toursLabel} ({place.tours.length})</span>
+                <ul>
+                  {place.tours.map((tour) => (
+                    <li>
+                      <a href={tour.activityUrl} target="_blank" rel="sponsored noopener noreferrer">{tour.title}</a>
+                      {tour.spot && <span>{tour.spot}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {place.latitude !== undefined && place.longitude !== undefined && (
+                <a class="meeting-map-place-maps" href={mapsUrl(place.latitude, place.longitude)} target="_blank" rel="noopener noreferrer">
+                  {openMapLabel}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+    {distanceNote && <p class="meeting-map-note">{distanceNote}</p>}
+  </details>
+</div>
+
+<script>
+  import "leaflet/dist/leaflet.css";
+  import "leaflet.markercluster/dist/MarkerCluster.Default.css";
+  import type { MeetingPlace } from "../types/meeting-points";
+
+  interface MapLabels {
+    openMap: string;
+    tours: string;
+    loading: string;
+    error: string;
+    distances: string;
+  }
+
+  const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+
+  const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  function popupContent(place: MeetingPlace, labels: MapLabels, latitude: number, longitude: number) {
+    const popup = element("div", "meeting-map-popup");
+    popup.append(element("strong", undefined, place.name), element("p", undefined, place.address ?? ""));
+
+    if (place.distances?.length) {
+      const list = element("dl", "meeting-map-popup-distances");
+      if (labels.distances) list.setAttribute("aria-label", labels.distances);
+      for (const distance of place.distances) {
+        const row = element("div");
+        row.append(element("dt", undefined, distance.label), element("dd", undefined, distance.text));
+        list.append(row);
+      }
+      popup.append(list);
+    }
+
+    const tours = element("div", "meeting-map-popup-tours");
+    tours.append(element("span", undefined, `${labels.tours} (${place.tours.length})`));
+    const tourList = element("ul");
+    for (const tour of place.tours) {
+      const item = element("li");
+      const link = element("a", undefined, tour.title);
+      link.href = tour.activityUrl;
+      link.target = "_blank";
+      link.rel = "sponsored noopener noreferrer";
+      item.append(link);
+      tourList.append(item);
+    }
+    tours.append(tourList);
+    popup.append(tours);
+
+    const mapLink = element("a", "meeting-map-popup-maps", labels.openMap);
+    mapLink.href = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+    mapLink.target = "_blank";
+    mapLink.rel = "noopener noreferrer";
+    popup.append(mapLink);
+    return popup;
+  }
+
+  async function mountMeetingMap(root: HTMLElement) {
+    const canvas = root.querySelector<HTMLElement>("[data-meeting-map-canvas]");
+    const status = root.querySelector<HTMLElement>("[data-meeting-map-status]");
+    if (!canvas || !status) return;
+    const labels: MapLabels = {
+      openMap: root.dataset.openMapLabel ?? "Open map",
+      tours: root.dataset.toursLabel ?? "Tours",
+      loading: root.dataset.loadingLabel ?? "Loading map…",
+      error: root.dataset.errorLabel ?? "The map could not be loaded.",
+      distances: root.dataset.distancesLabel ?? "",
+    };
+
+    let places: MeetingPlace[] = [];
+    try {
+      places = JSON.parse(root.dataset.places ?? "[]") as MeetingPlace[];
+    } catch {
+      status.textContent = labels.error;
+      return;
+    }
+
+    const usablePlaces = places.filter(
+      (place) => Number.isFinite(place.latitude) && Number.isFinite(place.longitude) && place.address && place.tours.length,
+    );
+    if (!usablePlaces.length) {
+      status.textContent = labels.error;
+      return;
+    }
+
+    try {
+      const leaflet = await import("leaflet");
+      const L = leaflet.default;
+      // leaflet.markercluster 2.x is an ES module: it exports the class
+      // instead of adding `L.markerClusterGroup` to the global Leaflet object.
+      const { MarkerClusterGroup } = await import("leaflet.markercluster");
+
+      const map = L.map(canvas, {
+        scrollWheelZoom: false,
+        zoomControl: true,
+        attributionControl: true,
+      });
+      const markers = new MarkerClusterGroup({
+        showCoverageOnHover: false,
+        spiderfyOnMaxZoom: true,
+        maxClusterRadius: 36,
+      });
+      const bounds: [number, number][] = [];
+
+      for (const place of usablePlaces) {
+        const latitude = place.latitude as number;
+        const longitude = place.longitude as number;
+        const count = place.tours.length;
+        const marker = L.marker([latitude, longitude], {
+          title: place.name,
+          alt: place.name,
+          icon: L.divIcon({
+            className: "meeting-map-pin",
+            html: count > 1 ? `<span aria-hidden="true"><b>${count}</b></span>` : '<span aria-hidden="true"></span>',
+            iconSize: [26, 32],
+            iconAnchor: [13, 31],
+          }),
+        });
+        // Keep the popup inside the map frame and clear of the zoom buttons on narrow screens.
+        marker.bindPopup(popupContent(place, labels, latitude, longitude), {
+          maxWidth: Math.max(180, Math.min(280, canvas.clientWidth - 120)),
+          minWidth: Math.max(180, Math.min(220, canvas.clientWidth - 120)),
+          autoPanPaddingTopLeft: L.point(56, 16),
+          autoPanPaddingBottomRight: L.point(16, 16),
+          keepInView: true,
+        });
+        markers.addLayer(marker);
+        bounds.push([latitude, longitude]);
+      }
+
+      L.tileLayer(tileUrl, {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map);
+      markers.addTo(map);
+      if (bounds.length === 1) map.setView(bounds[0], 13);
+      else map.fitBounds(bounds, { padding: [28, 28], maxZoom: 13 });
+      status.hidden = true;
+    } catch (error) {
+      console.error("Could not initialize the meeting-point map.", error);
+      status.textContent = labels.error;
+    }
+  }
+
+  const mapRoots = document.querySelectorAll<HTMLElement>("[data-tour-meeting-map]");
+  if (mapRoots.length) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          observer.unobserve(entry.target);
+          void mountMeetingMap(entry.target as HTMLElement);
+        }
+      },
+      { rootMargin: "160px" },
+    );
+    mapRoots.forEach((root) => observer.observe(root));
+  }
+</script>
+
+<style>
+  .meeting-map { margin-top: 2rem; }
+  .meeting-map-heading { margin-bottom: 1rem; }
+  .meeting-map-heading h3 { margin: 0 0 .45rem; font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.25; letter-spacing: -.02em; }
+  .meeting-map-heading p { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.6; }
+  .meeting-map-frame { position: relative; min-height: 420px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-2); }
+  .meeting-map-canvas { width: 100%; height: 420px; z-index: 0; }
+  .meeting-map-status { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 1rem; background: var(--paper-2); color: var(--ink-soft); text-align: center; }
+  .meeting-map-status[hidden] { display: none; }
+  .meeting-map-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin-top: .45rem; color: var(--ink-soft); font-size: .75rem; }
+  .meeting-map-footer a { color: inherit; }
+  .meeting-map-addresses { margin-top: 1rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meeting-map-addresses summary { padding: .9rem 0; color: var(--link); font-weight: 650; cursor: pointer; }
+  .meeting-map-summary { margin-top: 1.5rem; overflow-x: auto; }
+  .meeting-map-summary table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .meeting-map-summary caption { margin-bottom: .75rem; text-align: left; color: var(--ink); font-size: clamp(1.05rem, 1.6vw, 1.2rem); font-weight: 600; }
+  .meeting-map-summary th,
+  .meeting-map-summary td { padding: .7rem .75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.45; }
+  .meeting-map-summary thead th { color: var(--ink-soft); font-size: .78rem; font-weight: 650; text-transform: uppercase; letter-spacing: .03em; }
+  .meeting-map-summary tbody th { color: var(--ink); font-weight: 650; white-space: nowrap; }
+  .meeting-map-summary td { color: var(--ink-soft); }
+  .meeting-map-note { margin: .6rem 0 0; color: var(--ink-soft); font-size: .78rem; line-height: 1.5; }
+  .meeting-map-group + .meeting-map-group { margin-top: .5rem; }
+  .meeting-map-group :is(h3, h4) { margin: .25rem 0 .6rem; color: var(--ink); font-size: 1rem; }
+  .meeting-map-addresses > .meeting-map-group > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; padding: 0 0 1rem; list-style: none; }
+  .meeting-map-addresses > .meeting-map-group > ul > li { display: grid; align-content: start; gap: .45rem; padding: .95rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  .meeting-map-place-name { color: var(--ink); font-size: .98rem; line-height: 1.35; }
+  .meeting-map-place-address,
+  .meeting-map-addresses small { color: var(--ink-soft); font-size: .84rem; line-height: 1.5; }
+  .meeting-map-distances { display: grid; gap: .3rem; margin: .15rem 0 0; padding: .55rem 0 0; border-top: 1px solid var(--line); font-size: .82rem; }
+  .meeting-map-distances div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: baseline; }
+  .meeting-map-distances dt { color: var(--ink-soft); }
+  .meeting-map-distances dd { margin: 0; color: var(--ink); font-weight: 600; text-align: right; white-space: nowrap; }
+  .meeting-map-place-tours { padding-top: .55rem; border-top: 1px solid var(--line); }
+  .meeting-map-place-tours-label { display: block; margin-bottom: .3rem; color: var(--ink-soft); font-size: .74rem; font-weight: 650; letter-spacing: .03em; text-transform: uppercase; }
+  .meeting-map-place-tours ul { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+  .meeting-map-place-tours li { display: grid; gap: .05rem; font-size: .86rem; line-height: 1.4; }
+  .meeting-map-place-tours a { color: var(--link); font-weight: 600; }
+  .meeting-map-place-tours li > span { color: var(--ink-soft); font-size: .76rem; }
+  .meeting-map-place-maps { width: fit-content; color: var(--link); font-size: .84rem; font-weight: 600; }
+  .meeting-map-summary th a { color: var(--link); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :global(.meeting-map-pin) { display: grid; place-items: center; border: 0; background: transparent; }
+  :global(.meeting-map-pin span) { display: grid; place-items: center; margin: 0 auto; width: 24px; height: 24px; border: 3px solid #fff; border-radius: 50% 50% 50% 0; background: var(--link); box-shadow: 0 2px 8px rgb(0 0 0 / 28%); transform: rotate(-45deg); }
+  :global(.meeting-map-pin b) { color: #fff; font: 700 .68rem/1 var(--font-body); transform: rotate(45deg); }
+  :global(.leaflet-container .marker-cluster-small),
+  :global(.leaflet-container .marker-cluster-medium),
+  :global(.leaflet-container .marker-cluster-large) { background-color: rgb(0 113 235 / 20%); }
+  :global(.leaflet-container .marker-cluster-small div),
+  :global(.leaflet-container .marker-cluster-medium div),
+  :global(.leaflet-container .marker-cluster-large div) { background-color: var(--link); color: #fff; font-family: var(--font-body); font-weight: 700; }
+  :global(.meeting-map-popup) { display: grid; gap: .45rem; }
+  :global(.meeting-map-popup strong) { padding-right: 1rem; line-height: 1.35; }
+  :global(.meeting-map-popup-distances) { display: grid; gap: .2rem; margin: 0; padding: .5rem 0 0; border-top: 1px solid var(--line); font-size: .78rem; }
+  :global(.meeting-map-popup-distances div) { display: grid; gap: 0; }
+  :global(.meeting-map-popup-distances dt) { color: var(--ink-soft); }
+  :global(.meeting-map-popup-distances dd) { margin: 0; color: var(--ink); font-weight: 600; }
+  :global(.meeting-map .leaflet-container) { font-family: var(--font-body); }
+  :global(.leaflet-container .meeting-map-popup p) { margin: 0; color: var(--ink-soft); line-height: 1.45; }
+  :global(.meeting-map-popup-tours) { display: grid; gap: .25rem; padding-top: .45rem; border-top: 1px solid var(--line); font-size: .78rem; }
+  :global(.meeting-map-popup-tours > span) { color: var(--ink-soft); }
+  :global(.meeting-map-popup-tours ul) { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; max-height: 6.4rem; overflow-y: auto; overscroll-behavior: contain; }
+  :global(.leaflet-container .meeting-map-popup a) { color: var(--link); font-weight: 650; }
+  :global(.meeting-map-popup-maps) { font-size: .8rem; }
+  @media (max-width: 760px) {
+    .meeting-map { margin-top: 1.5rem; }
+    .meeting-map-frame { min-height: 440px; }
+    .meeting-map-canvas { height: 440px; }
+    .meeting-map-addresses > .meeting-map-group > ul { grid-template-columns: 1fr; }
+    .meeting-map-summary { overflow: visible; }
+    .meeting-map-summary table,
+    .meeting-map-summary tbody,
+    .meeting-map-summary tr,
+    .meeting-map-summary th,
+    .meeting-map-summary td { display: block; }
+    .meeting-map-summary thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .meeting-map-summary caption { display: block; width: 100%; }
+    .meeting-map-summary tbody { display: grid; gap: .6rem; }
+    .meeting-map-summary tr { padding: .8rem .9rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+    .meeting-map-summary tbody th { padding: 0 0 .4rem; border: 0; font-size: 1.05rem; }
+    .meeting-map-summary td { display: grid; grid-template-columns: 7.5rem 1fr; gap: .5rem; padding: .3rem 0; border: 0; font-size: .85rem; }
+    .meeting-map-summary td::before { content: attr(data-label); color: var(--ink); font-weight: 600; }
+  }
+</style>
