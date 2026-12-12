@@ -29,7 +29,6 @@ const {
   price,
   rating,
   reviewCount,
-  categoryLabel,
   filterTags = [],
   lang = "it",
   noReviewsText = lang === "en" ? "No reviews" : "Nessuna recensione",
@@ -82,7 +81,6 @@ const numericPrice = Number(
     />
   </div>
   <div class="static-experience-card-body">
-    {categoryLabel && <span class="static-experience-card-category">{categoryLabel}</span>}
     <h3>{title}</h3>
     {hasRating ? (
       <p class="static-experience-card-rating">
