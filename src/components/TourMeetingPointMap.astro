@@ -137,7 +137,7 @@ const compactDistanceLabel = (label: string) =>
 
       <div class="meeting-map-footer">
         <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">{reportMapIssueLabel}</a>
-        <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors · <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a></span>
+        <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors</span>
       </div>
     </div>
   </div>
@@ -179,7 +179,7 @@ const compactDistanceLabel = (label: string) =>
     distances: string;
   }
 
-  const tileUrl = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+  const tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
   const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) => {
     const node = document.createElement(tag);
@@ -300,9 +300,8 @@ const compactDistanceLabel = (label: string) =>
       }
 
       L.tileLayer(tileUrl, {
-        subdomains: "abcd",
-        maxZoom: 20,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map);
       markers.addTo(map);
       if (bounds.length === 1) map.setView(bounds[0], 13);
@@ -401,6 +400,7 @@ const compactDistanceLabel = (label: string) =>
   :global(.meeting-map-popup-distances dt) { color: var(--ink-soft); }
   :global(.meeting-map-popup-distances dd) { margin: 0; color: var(--ink); font-weight: 600; }
   :global(.meeting-map .leaflet-container) { font-family: var(--font-body); background: var(--paper-2); }
+  :global(.meeting-map .leaflet-tile-pane) { filter: saturate(0.55) contrast(0.94) brightness(1.05); }
   :global(.meeting-map .leaflet-control-zoom) { border: 1px solid var(--line) !important; border-radius: 10px !important; overflow: hidden; box-shadow: 0 4px 12px rgb(0 0 0 / 10%) !important; }
   :global(.meeting-map .leaflet-control-zoom a) { width: 34px !important; height: 34px !important; line-height: 34px !important; color: var(--ink) !important; background: #fff !important; font-weight: 600; border-bottom-color: var(--line-soft) !important; }
   :global(.meeting-map .leaflet-control-zoom a:hover) { background: #f5f5f5 !important; color: var(--link) !important; }
