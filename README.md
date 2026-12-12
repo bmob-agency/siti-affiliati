@@ -27,7 +27,7 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 - `SourceLinks.astro` (elenco "Tutti i tour" con link GYG, prima del footer)
 - `PortableHero.astro` (H1 SEO, risposta diretta, slot CTA)
 - `DestinationContext.astro` (mappa geografica neutra SVG, fascia 4 dati chiave SEO/LLM, fotografia e card con icone)
-- `DestinationSights.astro`, `CoastalRouteMap.astro`, `DepartureLocations.astro`, `AvailabilityGrid.astro`, `TourFilterBar.astro`, `FinalActivityCta.astro`, `GuideNavigation.astro`, `HeaderTourLink.astro`, `OperatorLinks.astro`, `PlanningSections.astro`, `PlanningIcon.astro`, `PortableCard.astro`, `PortableQaList.astro`, `PortableSection.astro`
+- `DestinationSights.astro`, `CoastalRouteMap.astro`, `DepartureLocations.astro`, `AvailabilityGrid.astro`, `TourFilterBar.astro`, `FinalActivityCta.astro`, `GuideNavigation.astro`, `HeaderTourLink.astro`, `OperatorLinks.astro`, `PlanningSections.astro`, `PlanningIcon.astro`, `PortableCard.astro`, `StaticExperienceCard.astro`, `PortableQaList.astro`, `PortableSection.astro`
 - Stili condivisi: `styles/fonts.css`, `styles/portable.css`, `styles/guide-index.css`
 
 ## Ordine canonico delle sezioni di pagina
@@ -35,7 +35,7 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (omettendo solo i blocchi opzionali non configurati per la destinazione):
 
 1. **Hero + indice iniziale** (`GuideNavigation.astro`) — titolo H1, risposta diretta, CTA principale, foto prioritaria e indice di pagina.
-2. **Tour / esperienze** (`#esperienze`, `AvailabilityGrid.astro` + `TourFilterBar.astro`) — griglia dei widget ufficiali di disponibilità.
+2. **Tour / esperienze** (`#esperienze`, `StaticExperienceCard.astro` + `TourFilterBar.astro`) — card statiche alimentate da dati verificati; `AvailabilityGrid.astro` e i widget restano disponibili solo quando serve mostrare disponibilità live.
 3. **I migliori fornitori** (`#operatori`, `OperatorLinks.astro`) — subito sotto i tour, con link tracciati agli operatori reali verificati.
 4. **Partenze e mappa costiera** (`#partenza`, `DepartureLocations.astro` + `CoastalRouteMap.astro`) — porti di imbarco e rotta lungo la costa.
 5. **Cosa vedere** (`#itinerari`, `DestinationSights.astro`) — punti di interesse con foto accreditate e fonti.
@@ -64,7 +64,7 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
 - Ordine sezioni: Hero, Esperienze, Fornitori, Partenze, Cosa vedere, Territorio, Prepararsi, FAQ, CTA finale. GuideNavigation segue lo stesso ordine.
 - Titolo fornitori: "I migliori fornitori di escursioni a <destinazione>".
 - H1 e H2 di Esperienze contengono la query primaria "[attività] + [destinazione]".
-- Nessun prezzo, valutazione, recensione o disponibilità in testi, tabelle o JSON-LD: quei dati stanno solo nei widget ufficiali.
+- Prezzi, valutazioni e recensioni possono comparire nelle card tour statiche solo se provengono da una fonte verificata e aggiornata; non inserirli in copy editoriale, metadati o JSON-LD. Non dichiarare disponibilità live usando uno snapshot.
 - Il banner CTA finale non cita GetYourGuide né la piattaforma affiliata.
 - Nessuna nota di disclosure affiliata nel footer o nella pagina: il campo `affiliate.disclosure` resta vuoto ("") in ogni sito e non va riempito con testi di trasparenza o di partner_id.
 - Immagini: niente immagini generate con AI; foto con licenza compatibile, alt descrittivi e attribuzione nei Crediti.
@@ -159,14 +159,15 @@ Footer, correzione: i crediti foto non sono un blocco visibile in fondo alla pag
 Nel footer, accanto al link lingua, deve essere sempre visibile il link "Torna in alto ↑" / "Back to top ↑" verso l'ancora della hero. Non va mai nascosto né spostato nella modale.
 
 
-## Widget GetYourGuide: nessun testo inventato (vale per tutti i siti)
+## Card tour statiche con dati verificati (vale per tutti i siti)
 
-Le card dei tour sono generate dal widget GetYourGuide. Il sito non deve scrivere, riassumere o inventare titoli, descrizioni, durate, prezzi o recensioni per quelle card: il testo viene solo dal widget.
+`StaticExperienceCard.astro` mostra l’immagine, il titolo, la valutazione e il prezzo verificati di un tour. L’intera card apre la pagina affiliata tracciata; non aggiungere un calendario, una CTA separata, numerazione, porto o ID visibile se il layout approvato non li richiede.
 
-Il widget deve mostrare solo i tour della destinazione. Nel codice, `data-gyg-tour-ids` contiene solo gli ID dei tour del sito (es. La Maddalena: 397679,419607,46338,447951,477969,46596,459685,427046,607315,1387972). Se nella pagina compare un tour di un'altra località (es. Cagliari), l'ID è sbagliato o il widget non è filtrato: va corretto l'elenco ID prima di pubblicare, non va aggiunto testo a mano.
-
-Prima della pubblicazione, controllare nella preview che tutte le card appartengano alla destinazione del sito.
-
+- Conservare i dati in un modulo statico della destinazione insieme alla fonte e alla data dell’ultima verifica. Aggiornare i prezzi e le valutazioni almeno una volta al mese.
+- Passare alla card un prezzo già formattato, valutazione, conteggio recensioni, URL tracciato e tag di località per `TourFilterBar.astro`.
+- Non inventare titoli, prezzi o recensioni e non presentare uno snapshot come disponibilità in tempo reale.
+- Le card statiche non richiedono `GygTourWidget.astro`, `GygWidgetScript.astro` o lo script GetYourGuide. Usare i widget solo quando il progetto richiede esplicitamente disponibilità live; non mostrare entrambi i formati per lo stesso tour.
+- Prima della pubblicazione, verificare che immagini e dati siano quelli della destinazione e che i link affiliati siano correttamente tracciati.
 
 ## Parola "schede" e pulsanti commerciali (vale per tutti i siti)
 
@@ -284,16 +285,12 @@ Nella sezione "Quale barca" ogni tipologia (gommone/RIB, barca a vela, catamaran
               - 
 
 
-## Widget GetYourGuide: valori fissi (vale per tutti i siti)
+## Widget GetYourGuide: valori live (solo quando richiesti)
 
-Questi valori sono quelli del progetto Cagliari, che funziona. Usare sempre questi, non altri:
+Per mostrare disponibilità in tempo reale, caricare `GygWidgetScript.astro` una sola volta e configurare `partnerId`, `cmp` e locale nella destinazione corrente; non ereditare valori di un altro sito. Le card statiche non caricano questo script.
 
-- Script, caricato una sola volta nel layout, con `data-gyg-partner-id="PA03FZI"`: `https://widget.getyourguide.com/dist/pa.umd.production.min.js`. Non usare `widget.getyourguide.com/v2/widget.js`: la sezione Tour resta vuota.
-- - Per ogni tour: `data-gyg-href="https://widget.getyourguide.com/default/availability.frame"`, `data-gyg-widget="availability"`, `data-gyg-variant="vertical"`, `data-gyg-currency="EUR"`, `data-gyg-locale-code` (it-IT o en-US), `data-gyg-partner-id="PA03FZI"`, `data-gyg-cmp` (slug del sito), `data-gyg-tour-id`.
-  - - Un elemento per tour id, dentro il contenitore `AvailabilityGrid`.
-    - - Se la sezione Tour è vuota in preview, controllare prima script e variante, poi gli attributi.
-      - 
-
+- Per ogni tour live: `data-gyg-href="https://widget.getyourguide.com/default/availability.frame"`, `data-gyg-widget="availability"`, `data-gyg-variant="vertical"`, `data-gyg-currency="EUR"`, locale `it-IT` o `en-US`, `data-gyg-partner-id`, `data-gyg-cmp` e `data-gyg-tour-id`.
+- Inserire un elemento per tour in `AvailabilityGrid.astro`. Se la sezione è vuota, controllare prima script e attributi del widget.
 
 ## Lunghezza della risposta diretta (vale per tutti i siti)
 

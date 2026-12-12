@@ -1,0 +1,181 @@
+---
+/**
+ * Static, data-driven tour card for verified snapshots.
+ * The caller supplies the tracked activity URL and already-formatted price.
+ */
+export interface Props {
+  id?: string;
+  title: string;
+  photo: string;
+  photoAlt?: string;
+  href: string;
+  price: string;
+  rating: number | null;
+  reviewCount: number;
+  filterTags?: readonly string[];
+  lang?: "it" | "en";
+  noReviewsText?: string;
+  oneReviewText?: string;
+  sourceLabel?: string;
+}
+
+const {
+  id,
+  title,
+  photo,
+  photoAlt = title,
+  href,
+  price,
+  rating,
+  reviewCount,
+  filterTags = [],
+  lang = "it",
+  noReviewsText = lang === "en" ? "No reviews" : "Nessuna recensione",
+  oneReviewText = lang === "en" ? "1 review" : "1 recensione",
+  sourceLabel = "GetYourGuide",
+} = Astro.props;
+
+const locale = lang === "en" ? "en-US" : "it-IT";
+const hasRating = rating !== null && reviewCount > 0;
+const score = hasRating
+  ? new Intl.NumberFormat(locale, {
+      minimumFractionDigits: reviewCount === 1 ? 1 : 2,
+      maximumFractionDigits: reviewCount === 1 ? 1 : 2,
+    }).format(rating)
+  : "";
+const reviews = reviewCount === 1
+  ? oneReviewText
+  : new Intl.NumberFormat(locale).format(reviewCount);
+---
+
+<a
+  class="static-experience-card"
+  id={id}
+  href={href}
+  target="_blank"
+  rel="sponsored noopener noreferrer"
+  data-tour-card={id}
+  data-filter-tags={filterTags.join(" ")}
+  lang={lang}
+>
+  <img
+    class="static-experience-card-image"
+    src={photo}
+    alt={photoAlt}
+    loading="lazy"
+    decoding="async"
+  />
+  <div class="static-experience-card-body">
+    <h3>{title}</h3>
+    {hasRating ? (
+      <p class="static-experience-card-rating">
+        <svg class="static-experience-card-star" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+          <path
+            fill="#f5b400"
+            d="M10 1.6l2.54 5.15 5.68.83-4.11 4.01.97 5.66L10 14.58l-5.08 2.67.97-5.66L1.78 7.58l5.68-.83L10 1.6z"
+          />
+        </svg>
+        <span class="static-experience-card-score">{score}</span>
+        <span class="static-experience-card-reviews">({reviews})</span>
+      </p>
+    ) : (
+      <p class="static-experience-card-rating static-experience-card-rating--empty">{noReviewsText}</p>
+    )}
+    <div class="static-experience-card-footer">
+      <span class="static-experience-card-price">{price}</span>
+      <span class="static-experience-card-source">{sourceLabel}</span>
+    </div>
+  </div>
+</a>
+
+<style>
+  .static-experience-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--card);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.15s var(--ease);
+  }
+  .static-experience-card:hover,
+  .static-experience-card:focus-visible {
+    border-color: var(--line);
+    box-shadow: var(--shadow);
+    transform: translateY(-1px);
+    color: var(--ink);
+  }
+  .static-experience-card-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 0;
+    background: var(--paper-2);
+  }
+  .static-experience-card-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 126px;
+    gap: 0.45rem;
+    padding: 0.85rem 0.95rem 0.95rem;
+  }
+  .static-experience-card h3 {
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .static-experience-card-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0;
+    color: var(--ink);
+    font-size: 0.82rem;
+    line-height: 1.3;
+  }
+  .static-experience-card-rating--empty {
+    color: var(--ink-soft);
+  }
+  .static-experience-card-star {
+    display: block;
+    flex: none;
+  }
+  .static-experience-card-score {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .static-experience-card-reviews {
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .static-experience-card-footer {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 0.35rem;
+  }
+  .static-experience-card-price {
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .static-experience-card-source {
+    color: var(--ink-soft);
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+</style>
