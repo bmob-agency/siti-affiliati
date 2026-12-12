@@ -1,0 +1,101 @@
+---
+import PortableSection from "./PortableSection.astro";
+
+interface TourComparisonItem {
+  id: string;
+  title: string;
+  href?: string;
+  departure: string;
+  boat: string;
+  duration: string;
+  areas: readonly string[];
+}
+
+interface Props {
+  id?: string;
+  title: string;
+  intro?: string;
+  tableLabel: string;
+  scrollHint: string;
+  labels: {
+    tour: string;
+    departure: string;
+    boat: string;
+    duration: string;
+    areas: string;
+    notListed: string;
+  };
+  items: readonly TourComparisonItem[];
+}
+
+const {
+  id = "confronta-tour",
+  title,
+  intro = "",
+  tableLabel,
+  scrollHint,
+  labels,
+  items,
+} = Astro.props;
+
+if (!items.length) throw new Error("TourComparisonTable richiede almeno un tour.");
+if (new Set(items.map((item) => item.id)).size !== items.length) {
+  throw new Error("TourComparisonTable richiede ID univoci per ogni tour.");
+}
+for (const item of items) {
+  if (![item.title, item.departure, item.boat, item.duration].every((value) => value.trim())) {
+    throw new Error(`TourComparisonTable: dati mancanti per il tour ${item.id}.`);
+  }
+  if (item.href && new URL(item.href).protocol !== "https:") {
+    throw new Error(`TourComparisonTable: il link del tour ${item.id} deve usare HTTPS.`);
+  }
+}
+---
+
+<section class="wrap tour-comparison" id={id} aria-labelledby={`${id}-title`} data-tour-comparison>
+  <PortableSection title={title} titleId={`${id}-title`} intro={intro} />
+  <div class="comparison-scroll" role="region" aria-label={scrollHint} tabindex="0">
+    <table class="comparison-table" data-tour-comparison-table>
+      <caption class="visually-hidden">{tableLabel}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{labels.tour}</th>
+          <th scope="col">{labels.departure}</th>
+          <th scope="col">{labels.boat}</th>
+          <th scope="col">{labels.duration}</th>
+          <th scope="col">{labels.areas}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((item) => (
+          <tr data-tour-compare-row={item.id}>
+            <th scope="row">
+              {item.href ? (
+                <a href={item.href} target="_blank" rel="sponsored noopener noreferrer">{item.title}</a>
+              ) : item.title}
+            </th>
+            <td>{item.departure}</td>
+            <td>{item.boat}</td>
+            <td>{item.duration}</td>
+            <td>{item.areas.length ? item.areas.join(", ") : labels.notListed}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .tour-comparison { padding-block: clamp(2rem, 4vw, 3.25rem); border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+  .comparison-scroll { margin: 1.5rem 0 0; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); scrollbar-gutter: stable; }
+  .comparison-scroll:focus-visible { border-color: var(--link); box-shadow: var(--shadow); outline: 3px solid color-mix(in srgb, var(--link) 35%, transparent); outline-offset: 2px; }
+  .comparison-table { width: 100%; min-width: 800px; border-collapse: collapse; color: var(--ink); font-size: .92rem; line-height: 1.5; }
+  .comparison-table th, .comparison-table td { padding: .85rem 1rem; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+  .comparison-table thead th { position: sticky; top: 0; z-index: 1; background: #f5f5f5; color: var(--ink); font-size: .82rem; font-weight: 700; letter-spacing: .02em; }
+  .comparison-table tbody tr:nth-child(even) { background: #fafafa; }
+  .comparison-table tbody tr:last-child > * { border-bottom: 0; }
+  .comparison-table th[scope="row"] { min-width: 240px; font-weight: 650; }
+  .comparison-table th[scope="row"] a { color: var(--link); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .16em; transition: text-decoration-color .15s var(--ease); }
+  .comparison-table th[scope="row"] a:hover, .comparison-table th[scope="row"] a:focus-visible { text-decoration-color: currentColor; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+</style>

@@ -16,7 +16,7 @@ interface Props {
   legend: {
     boarding: string;
     coastal: string;
-    noHarbor?: string;
+    noHarbor: string;
   };
   stops: readonly CoastalStop[];
 }
@@ -109,7 +109,7 @@ const coords = stops.map((_, index) => {
     <ul class="coastal-legend" aria-label={legendLabel}>
       <li><span class="legend-dot legend-dot--boarding" aria-hidden="true"></span>{legend.boarding}</li>
       <li><span class="legend-dot legend-dot--coastal" aria-hidden="true"></span>{legend.coastal}</li>
-{legend.noHarbor && <li><span class="legend-dot legend-dot--no-harbor" aria-hidden="true"></span>{legend.noHarbor}</li>}
+      <li><span class="legend-dot legend-dot--no-harbor" aria-hidden="true"></span>{legend.noHarbor}</li>
     </ul>
   </div>
 </div>

@@ -1,11 +1,9 @@
 {
   "name": "@workspace/landing-ui",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "exports": {
     "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
-    "./BoatTypeIcon.astro": "./src/components/BoatTypeIcon.astro",
-    "./BoatTypes.astro": "./src/components/BoatTypes.astro",
     "./CoastalRouteMap.astro": "./src/components/CoastalRouteMap.astro",
     "./DepartureLocations.astro": "./src/components/DepartureLocations.astro",
     "./DestinationContext.astro": "./src/components/DestinationContext.astro",
@@ -17,22 +15,17 @@
     "./PlanningIcon.astro": "./src/components/PlanningIcon.astro",
     "./PlanningSections.astro": "./src/components/PlanningSections.astro",
     "./PortableCard.astro": "./src/components/PortableCard.astro",
+    "./StaticExperienceCard.astro": "./src/components/StaticExperienceCard.astro",
+    "./StaticExperienceGrid.astro": "./src/components/StaticExperienceGrid.astro",
     "./PortableHero.astro": "./src/components/PortableHero.astro",
     "./PortableQaList.astro": "./src/components/PortableQaList.astro",
     "./PortableSection.astro": "./src/components/PortableSection.astro",
-    "./SiteFooter.astro": "./src/components/SiteFooter.astro",
-    "./SiteHeader.astro": "./src/components/SiteHeader.astro",
     "./SourceLinks.astro": "./src/components/SourceLinks.astro",
-    "./styles/fonts.css": "./src/styles/fonts.css",
-    "./styles/guide-index.css": "./src/styles/guide-index.css",
-    "./styles/portable.css": "./src/styles/portable.css",
-    "./styles/site-shell.css": "./src/styles/site-shell.css",
+    "./TourComparisonTable.astro": "./src/components/TourComparisonTable.astro",
     "./TourFilterBar.astro": "./src/components/TourFilterBar.astro",
-    "./GygTourWidget.astro": "./src/components/GygTourWidget.astro",
-    "./GygWidgetScript.astro": "./src/components/GygWidgetScript.astro",
-    "./StickyTourCta.astro": "./src/components/StickyTourCta.astro",
-    "./StaticExperienceCard.astro": "./src/components/StaticExperienceCard.astro",
-    "./StaticExperienceGrid.astro": "./src/components/StaticExperienceGrid.astro"
+    "./styles/fonts.css": "./src/styles/fonts.css",
+    "./styles/portable.css": "./src/styles/portable.css",
+    "./styles/guide-index.css": "./src/styles/guide-index.css"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"
