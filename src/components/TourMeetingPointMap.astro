@@ -256,20 +256,25 @@ const compactDistanceLabel = (label: string) =>
     try {
       const leaflet = await import("leaflet");
       const L = leaflet.default;
-      // leaflet.markercluster 2.x is an ES module: it exports the class
-      // instead of adding `L.markerClusterGroup` to the global Leaflet object.
-      const { MarkerClusterGroup } = await import("leaflet.markercluster");
-
       const map = L.map(canvas, {
         scrollWheelZoom: false,
         zoomControl: true,
         attributionControl: true,
       });
-      const markers = new MarkerClusterGroup({
-        showCoverageOnHover: false,
-        spiderfyOnMaxZoom: true,
-        maxClusterRadius: 36,
-      });
+      // leaflet.markercluster 2.x may fail under Vite + Leaflet 1.9.4 when
+      // `import * as L from "leaflet"` leaves L.version on L.default; fall back
+      // cleanly to L.featureGroup() so meeting-point pins always render.
+      let markers: { addLayer: (layer: unknown) => unknown; addTo: (m: unknown) => unknown };
+      try {
+        const { MarkerClusterGroup } = await import("leaflet.markercluster");
+        markers = new MarkerClusterGroup({
+          showCoverageOnHover: false,
+          spiderfyOnMaxZoom: true,
+          maxClusterRadius: 36,
+        });
+      } catch {
+        markers = L.featureGroup();
+      }
       const bounds: [number, number][] = [];
 
       for (const place of usablePlaces) {
