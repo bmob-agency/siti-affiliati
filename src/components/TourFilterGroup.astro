@@ -38,7 +38,8 @@ const { heading, ariaLabel, options, group, variant } = Astro.props;
   .tour-filter-heading { margin: 0 0 .45rem; color: var(--ink-soft); font-size: .78rem; font-weight: 650; }
   .tour-filter-pills { display: flex; flex-wrap: wrap; gap: .45rem; min-width: 0; }
   .tour-filter-pill { display: inline-flex; flex: none; min-height: 44px; align-items: center; justify-content: center; padding: .5rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 500 .875rem/1.2 var(--font-body); white-space: nowrap; cursor: pointer; }
-  .tour-filter-pill:hover { border-color: var(--link); color: var(--link); }
+  .tour-filter-pill:hover:not(:disabled) { border-color: var(--link); color: var(--link); }
+  .tour-filter-pill:disabled { opacity: .38; border-style: dashed; background: var(--paper); color: var(--ink-soft); text-decoration: line-through; cursor: not-allowed; }
   .tour-filter-pill.is-active { border-color: var(--link); background: color-mix(in srgb, var(--link) 8%, var(--paper)); color: var(--link); font-weight: 650; }
   .tour-filter-pill:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
   @media (max-width: 719px) {

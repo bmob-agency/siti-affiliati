@@ -259,7 +259,11 @@ const dropdownGroups = [
         buttons.forEach((button) => {
           if (variant && button.dataset.filterVariant !== variant) return;
           const group = button.dataset.filterGroup as keyof typeof active;
-          const selected = selection[group] === button.dataset.filterKey;
+          const key = button.dataset.filterKey || "all";
+          const selected = selection[group] === key;
+          const hasResults = key === "all" || cards.some((card) => matches(card, { ...selection, [group]: key }));
+          button.disabled = !hasResults && !selected;
+          button.setAttribute("aria-disabled", button.disabled ? "true" : "false");
           button.classList.toggle("is-active", selected);
           button.setAttribute("aria-pressed", selected ? "true" : "false");
         });
@@ -376,6 +380,7 @@ const dropdownGroups = [
 
       buttons.forEach((button) => {
         button.addEventListener("click", () => {
+          if (button.disabled) return;
           const group = button.dataset.filterGroup as keyof typeof active;
           const key = button.dataset.filterKey || "all";
           if (button.dataset.filterVariant === "sheet") {
@@ -487,7 +492,8 @@ const dropdownGroups = [
   .filter-dropdown[open] .filter-pill-chevron { transform: rotate(180deg); color: var(--ink); }
   .filter-dropdown-menu { position: absolute; top: calc(100% + .4rem); left: 0; z-index: 30; display: grid; gap: .15rem; min-width: 220px; max-width: min(300px, calc(100vw - 2rem)); max-height: 300px; padding: .4rem; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: 0 12px 32px rgb(0 0 0 / 12%); }
   .filter-menu-option { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; min-height: 40px; padding: .5rem .75rem; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 500 .88rem/1.25 var(--font-body); text-align: left; cursor: pointer; }
-  .filter-menu-option:hover, .filter-menu-option:focus-visible { background: rgb(0 0 0 / 5%); }
+  .filter-menu-option:hover:not(:disabled), .filter-menu-option:focus-visible:not(:disabled) { background: rgb(0 0 0 / 5%); }
+  .filter-menu-option:disabled { opacity: .38; color: var(--ink-soft); text-decoration: line-through; cursor: not-allowed; }
   .filter-menu-option.is-active { background: rgb(0 113 235 / 8%); color: var(--link); font-weight: 650; }
   .filter-menu-check { flex: none; opacity: 0; }
   .filter-menu-option.is-active .filter-menu-check { opacity: 1; color: var(--link); }
