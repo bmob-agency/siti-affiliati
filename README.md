@@ -27,7 +27,7 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 - `SourceLinks.astro` (elenco "Tutti i tour" con link GYG, prima del footer)
 - `PortableHero.astro` (H1 SEO, risposta diretta, slot CTA)
 - `DestinationContext.astro` (mappa geografica neutra SVG, fascia 4 dati chiave SEO/LLM, fotografia e card con icone)
-- `DestinationSights.astro`, `CoastalRouteMap.astro`, `DepartureLocations.astro`, `AvailabilityGrid.astro`, `TourFilterBar.astro`, `FinalActivityCta.astro`, `GuideNavigation.astro`, `HeaderTourLink.astro`, `OperatorLinks.astro`, `PlanningSections.astro`, `PlanningIcon.astro`, `PortableCard.astro`, `StaticExperienceCard.astro`, `PortableQaList.astro`, `PortableSection.astro`
+- `DestinationSights.astro`, `CoastalRouteMap.astro`, `DepartureLocations.astro`, `AvailabilityGrid.astro`, `TourFilterBar.astro`, `FinalActivityCta.astro`, `GuideNavigation.astro`, `HeaderTourLink.astro`, `OperatorLinks.astro`, `PlanningSections.astro`, `PlanningIcon.astro`, `PortableCard.astro`, `StaticExperienceCard.astro`, `StaticExperienceGrid.astro`, `PortableQaList.astro`, `PortableSection.astro`
 - Stili condivisi: `styles/fonts.css`, `styles/portable.css`, `styles/guide-index.css`
 
 ## Ordine canonico delle sezioni di pagina
@@ -35,8 +35,8 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (omettendo solo i blocchi opzionali non configurati per la destinazione):
 
 1. **Hero + indice iniziale** (`GuideNavigation.astro`) — titolo H1, risposta diretta, CTA principale, foto prioritaria e indice di pagina.
-2. **Tour / esperienze** (`#esperienze`, `StaticExperienceCard.astro` + `TourFilterBar.astro`) — card statiche alimentate da dati verificati; `AvailabilityGrid.astro` e i widget restano disponibili solo quando serve mostrare disponibilità live.
-3. **I migliori fornitori** (`#operatori`, `OperatorLinks.astro`) — subito sotto i tour, con link tracciati agli operatori reali verificati. Quando un fornitore ha il campo opzionale `logo`, il componente mostra il logo a 40 px con alt uguale al nome e caricamento lazy; logo e nome condividono lo stesso link tracciato.
+2. **Tour / esperienze** (`#esperienze`, `StaticExperienceGrid.astro` + `TourFilterBar.astro`) — card statiche alimentate da dati verificati e ordinate per numero di recensioni decrescente; `AvailabilityGrid.astro` e i widget restano disponibili solo quando serve mostrare disponibilità live.
+3. **I migliori fornitori** (`#operatori`, `OperatorLinks.astro`) — subito sotto i tour, con link tracciati agli operatori reali verificati. Se tutti gli elementi hanno `reviewCount`, i fornitori vengono ordinati in modo decrescente. Il campo opzionale `logo` mostra il logo a 40 px con alt uguale al nome e caricamento lazy; logo e nome condividono lo stesso link tracciato.
 4. **Partenze e mappa costiera** (`#partenza`, `DepartureLocations.astro` + `CoastalRouteMap.astro`) — porti di imbarco e rotta lungo la costa.
 5. **Cosa vedere** (`#itinerari`, `DestinationSights.astro`) — punti di interesse con foto accreditate e fonti.
 6. **Dove si trova e perché visitare** (`#territorio`, `DestinationContext.astro`) — 4 dati chiave SEO/LLM, mappa geografica neutra, foto verificata e schede editoriali.
@@ -51,6 +51,10 @@ Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (ome
 ## Titolo della sezione fornitori
 
 Il titolo della sezione operatori (`OperatorLinks.astro`, prop `title`) va impostato nel config di ogni sito con il formato "I migliori fornitori di escursioni a <località>". Non usare il titolo generico "I migliori fornitori": la località è una parola chiave per la SEO.
+
+## Ordinamento per numero di recensioni
+
+`StaticExperienceGrid.astro` riceve gli stessi dati di `StaticExperienceCard.astro` e ordina le card per `reviewCount` decrescente; a parità mantiene l’ordine in ingresso. `OperatorLinks.astro` ordina solo quando ogni fornitore ha un `reviewCount` numerico, altrimenti conserva l’ordine configurato. Se un fornitore ha più tour, valorizzare il suo `reviewCount` con il conteggio massimo di recensioni tra i suoi tour quando si vuole usare il criterio del tour più recensito.
 
 
 ## Regole SEO e contenuti per tutti i siti
