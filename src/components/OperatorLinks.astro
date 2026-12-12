@@ -1,7 +1,11 @@
 ---
-interface Operator { name: string; url: string; logo?: string }
+interface Operator { name: string; url: string; logo?: string; reviewCount?: number }
 interface Props { title: string; intro: string; items: readonly Operator[] }
 const { title, intro, items } = Astro.props;
+const hasReviewCounts = items.every((item) => typeof item.reviewCount === "number" && Number.isFinite(item.reviewCount));
+const orderedItems = hasReviewCounts
+  ? [...items].sort((first, second) => (second.reviewCount ?? 0) - (first.reviewCount ?? 0))
+  : items;
 ---
 <section class="operators wrap" id="operatori" aria-labelledby="operators-h" data-operator-links>
   <header>
@@ -9,9 +13,9 @@ const { title, intro, items } = Astro.props;
     <p>{intro}</p>
   </header>
   <ul>
-    {items.map(operator => (
+    {orderedItems.map(operator => (
       <li>
-        <a href={operator.url} target="_blank" rel="sponsored noopener noreferrer">
+        <a href={operator.url} target="_blank" rel="sponsored noopener noreferrer" data-review-count={operator.reviewCount}>
           {operator.logo && (
             <img
               class="operator-logo"
