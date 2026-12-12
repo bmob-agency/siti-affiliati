@@ -1,0 +1,21 @@
+{
+  "name": "@workspace/affiliate-landing-template",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "typecheck": "astro check",
+    "qa": "node scripts/verify.mjs",
+    "generate-og": "node scripts/generate-og.mjs"
+  },
+  "dependencies": {
+    "@workspace/landing-ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "catalog:",
+    "astro": "^7.4.14",
+    "typescript": "~5.9.3"
+  }
+}

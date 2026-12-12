@@ -1,0 +1,237 @@
+---
+import {
+  getDestination,
+  localUrl,
+  cardImageFor,
+  withAffiliateLocale,
+  type LocaleCode,
+} from "../config/destination";
+import Base from "../layouts/Base.astro";
+import AffiliateButton from "./AffiliateButton.astro";
+import PortableCard from "@workspace/landing-ui/PortableCard.astro";
+import PortableQaList from "@workspace/landing-ui/PortableQaList.astro";
+import PortableSection from "@workspace/landing-ui/PortableSection.astro";
+import OperatorLinks from "@workspace/landing-ui/OperatorLinks.astro";
+import CoastalRouteMap from "@workspace/landing-ui/CoastalRouteMap.astro";
+import DepartureLocations from "@workspace/landing-ui/DepartureLocations.astro";
+import DestinationContext from "@workspace/landing-ui/DestinationContext.astro";
+import DestinationSights from "@workspace/landing-ui/DestinationSights.astro";
+import GuideNavigation from "@workspace/landing-ui/GuideNavigation.astro";
+import FinalActivityCta from "@workspace/landing-ui/FinalActivityCta.astro";
+import PlanningSections from "@workspace/landing-ui/PlanningSections.astro";
+import StaticExperienceGrid from "@workspace/landing-ui/StaticExperienceGrid.astro";
+import TourComparisonTable from "@workspace/landing-ui/TourComparisonTable.astro";
+import TourFilterBar from "@workspace/landing-ui/TourFilterBar.astro";
+
+interface Props {
+  lang?: LocaleCode;
+}
+
+const { lang = "it" } = Astro.props;
+const d = getDestination(lang);
+const u = d.ui;
+const staticTours = d.staticTours ?? [];
+const hasStaticTours = staticTours.length > 0;
+const tourTags = new Map<string, { label: string; count: number }>();
+for (const tour of staticTours) {
+  for (const tag of new Map(tour.departureTags.map((item) => [item.key, item])).values()) {
+    const current = tourTags.get(tag.key);
+    tourTags.set(tag.key, { label: current?.label ?? tag.label, count: (current?.count ?? 0) + 1 });
+  }
+}
+const configuredFilterLabels = new Map((d.tourFilters?.options ?? []).map((option) => [option.key, option.label]));
+const configuredFilterOrder = (d.tourFilters?.options ?? []).map((option) => option.key).filter((key) => key !== "all");
+const orderedTagKeys = [
+  ...configuredFilterOrder.filter((key) => tourTags.has(key)),
+  ...[...tourTags.keys()].filter((key) => !configuredFilterOrder.includes(key)),
+];
+const filterOptions = hasStaticTours
+  ? [
+      { key: "all", label: u.allDeparturesLabel, count: staticTours.length },
+      ...orderedTagKeys.map((key) => ({
+        key,
+        label: configuredFilterLabels.get(key) ?? tourTags.get(key)!.label,
+        count: tourTags.get(key)!.count,
+      })),
+    ]
+  : [];
+
+if (d.hero.ctaUrl && new URL(d.hero.ctaUrl).protocol !== "https:") {
+  throw new Error("Il link della CTA hero deve essere un URL HTTPS verificato.");
+}
+
+const hasOperators = d.operators.items.length > 0;
+const maxTourReviewsByOperator = new Map<string, number>();
+for (const tour of staticTours) {
+  if (!tour.operatorName) continue;
+  maxTourReviewsByOperator.set(
+    tour.operatorName,
+    Math.max(maxTourReviewsByOperator.get(tour.operatorName) ?? 0, tour.reviewCount),
+  );
+}
+const localizedOperators = {
+  ...d.operators,
+  items: d.operators.items.map((item) => {
+    const reviewCount = staticTours.length
+      ? Math.max(item.reviewCount ?? 0, maxTourReviewsByOperator.get(item.name) ?? 0)
+      : item.reviewCount;
+    return {
+      ...item,
+      ...(typeof reviewCount === "number" ? { reviewCount } : {}),
+      url: withAffiliateLocale(item.url, lang),
+    };
+  }),
+};
+const jump = [
+  { href: "#esperienze", label: d.navigation.experiences },
+  ...(hasOperators ? [{ href: "#operatori", label: d.navigation.operators }] : []),
+  ...(d.departures ? [{ href: `#${d.departures.id ?? "partenza"}`, label: d.navigation.departures ?? d.departures.title }] : []),
+  { href: "#itinerari", label: d.navigation.sights },
+  ...(d.destinationContext ? [{ href: `#${d.destinationContext.id ?? "territorio"}`, label: d.navigation.territory ?? d.destinationContext.title }] : []),
+  ...(d.planningSections ?? []).map((section, index) => ({
+    href: `#${section.id}`,
+    label: index === 0 ? d.navigation.preparation ?? section.title : section.title,
+  })),
+  ...(d.tourComparison ? [{
+    href: `#${d.tourComparison.id ?? "confronta-tour"}`,
+    label: d.navigation.comparison ?? d.tourComparison.title,
+  }] : []),
+  { href: "#faq", label: d.navigation.faq },
+];
+
+const heroSrc = /^https?:\/\//i.test(d.hero.image.path) ? d.hero.image.path : localUrl(d.hero.image.path);
+const heroSrcSet = d.hero.image.attribution?.srcSet;
+const heroWidth = d.hero.image.attribution?.width ?? 960;
+const heroHeight = d.hero.image.attribution?.height ?? 640;
+---
+<Base lang={lang}>
+  <section class="lp-hero" aria-labelledby="titolo">
+    <div class="wrap lp-hero-in">
+      <div class="lp-hero-grid">
+        <div class="lp-hero-copy">
+          <p class="kicker">{d.hero.eyebrow}</p>
+          <h1 id="titolo">{d.hero.title}</h1>
+          <p class="lp-answer">{d.hero.description}</p>
+          {d.hero.ctaUrl && <a class="hero-cta" href={withAffiliateLocale(d.hero.ctaUrl, lang)} target="_blank" rel="sponsored noopener noreferrer">{d.hero.ctaLabel}<span aria-hidden="true">↗</span></a>}
+        </div>
+        <figure class="lp-hero-photo">
+          <img
+            src={heroSrc}
+            srcset={heroSrcSet}
+            sizes={heroSrcSet ? "(max-width: 899px) 100vw, 48vw" : undefined}
+            alt={d.hero.image.alt}
+            width={heroWidth}
+            height={heroHeight}
+            fetchpriority="high"
+            decoding="async"
+          />
+        </figure>
+      </div>
+      <GuideNavigation label={u.jumpTitle} items={jump} headerSelector=".site-header" />
+    </div>
+  </section>
+
+  <section id="esperienze" class="wrap lp-offers" aria-labelledby="esperienze-titolo">
+    <PortableSection kicker={u.experiencesKicker} title={d.experiencesTitle} titleId="esperienze-titolo" intro={u.experiencesIntro} align="split" />
+    {hasStaticTours ? (
+      <>
+        <TourFilterBar
+          ariaLabel={d.tourFilters?.label ?? u.tourFilterLabel}
+          options={filterOptions}
+          targetSelector="#esperienze"
+          initialVisible={d.tourFilters?.initialVisible ?? 6}
+          showMoreLabel={d.tourFilters?.showMore ?? u.showMoreToursLabel}
+          showLessLabel={d.tourFilters?.showLess ?? u.showLessToursLabel}
+        />
+        <StaticExperienceGrid
+          items={staticTours.map((tour) => ({
+            id: tour.id,
+            title: tour.title,
+            photo: /^https:\/\//i.test(tour.photo) ? tour.photo : localUrl(tour.photo),
+            photoAlt: tour.photoAlt,
+            href: withAffiliateLocale(tour.trackedUrl, lang),
+            price: tour.price,
+            rating: tour.rating,
+            reviewCount: tour.reviewCount,
+            filterTags: [...new Set(tour.departureTags.map((tag) => tag.key))],
+            lang,
+          }))}
+        />
+        <div class="tour-expand-wrap" data-tours-more-wrap hidden>
+          <button
+            type="button"
+            data-tours-expand
+            data-label-more={d.tourFilters?.showMore ?? u.showMoreToursLabel}
+            data-label-less={d.tourFilters?.showLess ?? u.showLessToursLabel}
+          >
+            {d.tourFilters?.showMore ?? u.showMoreToursLabel}
+          </button>
+        </div>
+      </>
+    ) : (
+      <div class="pc-grid">
+        {d.experiences.map((experience) => {
+          const image = cardImageFor(experience, d);
+          return (
+            <PortableCard id={experience.id} title={experience.title} description={experience.description}
+              image={{ src: /^https:\/\//.test(image.path) ? image.path : localUrl(image.path), alt: image.alt, width: image.attribution?.width ?? 800, height: image.attribution?.height ?? 600, chip: image.kind === "placeholder" ? u.placeholderChip : undefined, credit: image.attribution ? undefined : image.source }}
+              facts={[{ label: u.suitableForLabel, value: experience.suitableFor }, { label: u.toCheckLabel, value: experience.toCheck }]}
+              attrs={{ "data-content-type": "category" }}>
+              <AffiliateButton id={`affiliate-inactive-${experience.id}`} label={d.affiliate.label} inactiveNote={d.affiliate.inactiveNote} />
+            </PortableCard>
+          );
+        })}
+      </div>
+    )}
+  </section>
+
+  {hasOperators && <OperatorLinks {...localizedOperators} />}
+
+  {d.departures && <DepartureLocations {...d.departures} />}
+
+  {d.coastalMap && <CoastalRouteMap {...d.coastalMap} />}
+
+  <DestinationSights name={d.name} sights={d.sights} basePath={d.basePath} labels={u.sightsLabels} />
+
+  {d.destinationContext && <DestinationContext {...d.destinationContext} basePath={d.basePath} />}
+
+  {d.planningSections && d.planningSections.length > 0 && <PlanningSections sections={d.planningSections} />}
+
+  {d.tourComparison && <TourComparisonTable {...d.tourComparison} />}
+
+  <section id="faq" class="wrap lp-section faq-split" aria-labelledby="faq-titolo">
+    <PortableSection kicker={u.faqKicker} title={d.faq.title} titleId="faq-titolo" />
+    <PortableQaList groups={[{ items: d.faq.items.map((f) => ({ q: f.question, a: f.answer })) }]} mode="details" />
+  </section>
+
+  <section id="partner" class="wrap partner" aria-labelledby="partner-titolo">
+    <div>
+      <p class="kicker">{u.partnerKicker}</p>
+      <h2 id="partner-titolo">{d.affiliate.title}</h2>
+      <p>{d.affiliate.description}</p>
+    </div>
+    <AffiliateButton label={d.affiliate.label} inactiveNote={d.affiliate.inactiveNote} />
+  </section>
+
+  {d.finalCta && <FinalActivityCta {...d.finalCta} href={withAffiliateLocale(d.finalCta.href, lang)} image={{ ...d.finalCta.image, src: /^https:\/\//.test(d.finalCta.image.src) ? d.finalCta.image.src : localUrl(d.finalCta.image.src) }} />}
+</Base>
+
+<style>
+  .tour-expand-wrap { display: flex; justify-content: center; margin-top: 1.25rem; }
+  .tour-expand-wrap[hidden] { display: none; }
+  .tour-expand-wrap button {
+    min-height: 44px;
+    padding: .55rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--link);
+    font: 600 .9rem var(--font-body);
+    cursor: pointer;
+  }
+  .tour-expand-wrap button:hover,
+  .tour-expand-wrap button:focus-visible {
+    border-color: var(--link);
+    background: color-mix(in srgb, var(--link) 7%, var(--paper));
+  }
+</style>

@@ -1,0 +1,14 @@
+---
+interface Props {
+  photo: { author: string; sourceName: string; sourceUrl: string; license: string; licenseUrl: string };
+}
+const { photo } = Astro.props;
+---
+<p class="photo-credit">
+  Foto: <a href={photo.sourceUrl} target="_blank" rel="noopener noreferrer">{photo.author}</a>,
+  {photo.sourceName} · <a href={photo.licenseUrl} target="_blank" rel="license noopener noreferrer">{photo.license}</a>.
+  Foto illustrativa della destinazione.
+</p>
+<style>
+  .photo-credit { margin: .5rem 0; font-size: .75rem; line-height: 1.5; color: var(--ink-soft); }
+</style>

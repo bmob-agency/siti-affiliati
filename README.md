@@ -20,7 +20,7 @@ pnpm update @workspace/landing-ui
 pnpm run publish:landing-ui
 ```
 
-Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dry-run`, `--preserve-remote-files`.
+Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dry-run`, `--preserve-remote-files`, `--include-template`.
 
 ## Componenti inclusi
 
