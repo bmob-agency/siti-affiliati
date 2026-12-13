@@ -3,6 +3,13 @@ interface Operator { name: string; url: string; logo?: string; reviewCount?: num
 interface Props { title: string; intro: string; items: readonly Operator[] }
 const { title, intro, items } = Astro.props;
 const hasReviewCounts = items.every((item) => typeof item.reviewCount === "number" && Number.isFinite(item.reviewCount));
+// I loghi profilo nel vecchio formato /img/profile_img/<file> vengono rifiutati dal CDN GetYourGuide (HTTP 400):
+// li convertiamo nel formato con trasformazioni /image/.../profile_img/<file>, che il CDN serve correttamente.
+function normalizeLogo(url: string): string {
+  const match = /^https:\/\/cdn\.getyourguide\.com\/img\/(profile_img\/[^?#]+)$/.exec(url);
+  if (!match) return url;
+  return `https://cdn.getyourguide.com/image/format=auto,fit=crop,gravity=auto,quality=60,width=80,height=80,dpr=1/${match[1]}`;
+}
 function buildLogoSrcSet(url: string): string | undefined {
   if (!/^https:\/\/cdn\.getyourguide\.com\/image\//.test(url)) return undefined;
   if (!/width=\d+/.test(url) || !/height=\d+/.test(url)) return undefined;
@@ -10,9 +17,10 @@ function buildLogoSrcSet(url: string): string | undefined {
     .map((size) => `${url.replace(/(width=)\d+/, `$1${size}`).replace(/(height=)\d+/, `$1${size}`)} ${size}w`)
     .join(", ");
 }
+const normalizedItems = items.map((item) => (item.logo ? { ...item, logo: normalizeLogo(item.logo) } : item));
 const orderedItems = hasReviewCounts
-  ? [...items].sort((first, second) => (second.reviewCount ?? 0) - (first.reviewCount ?? 0))
-  : items;
+  ? [...normalizedItems].sort((first, second) => (second.reviewCount ?? 0) - (first.reviewCount ?? 0))
+  : normalizedItems;
 ---
 <section class="operators wrap" id="operatori" aria-labelledby="operators-h" data-operator-links>
   <header>
