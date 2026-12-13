@@ -1,81 +1,83 @@
 ---
-interface CategoryCard {
-  key: string;
-  title: string;
-  description: string;
-  countLabel: string;
-  photo: string;
-  photoAlt: string;
-  buttonLabel: string;
-  href: string;
-}
+    interface CategoryCard {
+    key: string;
+    title: string;
+    description?: string;
+    countLabel: string;
+    photo: string;
+    photoAlt: string;
+    buttonLabel: string;
+    href: string;
+    }
 
-interface Props {
-  title: string;
-  categories: readonly CategoryCard[];
-}
+    interface Props {
+    title: string;
+    categories: readonly CategoryCard[];
+    }
 
-const { title, categories } = Astro.props;
----
-<section id="tipologie" class="wrap tour-types" aria-labelledby="tour-types-title">
-  <h2 id="tour-types-title">{title}</h2>
-  <div class="tour-type-grid">
-    {categories.map((category) => (
-      <article class="tour-type-card" data-tour-type-card={category.key}>
-        <div class="tour-type-photo-wrap">
-          <img
-            class="tour-type-photo"
-            src={category.photo}
-            alt={category.photoAlt}
-            width="800"
-            height="450"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <div class="tour-type-card-body">
-          <div class="tour-type-card-head">
-            <h3>{category.title}</h3>
-            <p class="tour-type-card-count">{category.countLabel}</p>
-          </div>
-          <p class="tour-type-card-description">{category.description}</p>
-        </div>
-        <a href={category.href} target="_blank" rel="sponsored noopener noreferrer">
-          <span class="tour-type-link-label">{category.buttonLabel}</span><span aria-hidden="true">↗</span>
-        </a>
-      </article>
-    ))}
-  </div>
-</section>
+    const { title, categories } = Astro.props;
+    ---
+    <section id="tipologie" class="wrap tour-types" aria-labelledby="tour-types-title">
+    <h2 id="tour-types-title">{title}</h2>
+    <div class="tour-type-grid">
+      {categories.map((category) => {
+        const isExternal = /^https?:\/\//i.test(category.href);
+        return (
+          <article class="tour-type-card" data-tour-type-card={category.key}>
+            <div class="tour-type-photo-wrap">
+              <img
+                class="tour-type-photo"
+                src={category.photo}
+                alt={category.photoAlt}
+                width="320"
+                height="240"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="tour-type-card-body">
+              <h3>{category.title}</h3>
+              <p class="tour-type-card-count">{category.countLabel}</p>
+            </div>
+            <a
+              href={category.href}
+              aria-label={`${category.title} — ${category.countLabel}`}
+              {...(isExternal ? { target: "_blank", rel: "sponsored noopener noreferrer" } : {})}
+            >
+              <span class="tour-type-arrow" aria-hidden="true">{isExternal ? "↗" : "→"}</span>
+            </a>
+          </article>
+        );
+      })}
+    </div>
+    </section>
 
-<style>
-  .tour-types { padding-block: clamp(1.75rem, 3.5vw, 2.75rem); border-top: 1px solid var(--line-soft); }
-  .tour-types h2 { display: block; width: 100%; max-width: none; margin: 0 0 1.15rem; color: var(--ink); font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.12; }
-  .tour-type-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
-  .tour-type-card { position: relative; display: flex; align-items: center; gap: 0.95rem; min-width: 0; padding: 0.75rem 1rem 0.75rem 0.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); transition: border-color 0.15s ease, background-color 0.15s ease; }
-  .tour-type-card:hover,
-  .tour-type-card:focus-within { border-color: var(--link); background: rgb(0 113 235 / 3%); }
-  .tour-type-photo-wrap { position: relative; flex: none; width: 96px; height: 72px; overflow: hidden; border-radius: 7px; background: var(--paper-2); }
-  .tour-type-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
-  .tour-type-card-body { display: flex; flex: 1; flex-direction: column; gap: 0.2rem; min-width: 0; }
-  .tour-type-card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.55rem; }
-  .tour-type-card h3 { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
-  .tour-type-card:hover h3 { color: var(--link); }
-  .tour-type-card p { margin: 0; color: var(--ink-soft); font-size: 0.84rem; }
-  .tour-type-card-count { font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
-  .tour-type-card .tour-type-card-description { font-size: 0.84rem; line-height: 1.4; }
-  .tour-type-card a { display: inline-flex; flex: none; align-items: center; gap: 0.25rem; color: var(--link); font-size: 0.85rem; font-weight: 600; white-space: nowrap; text-decoration: none; }
-  .tour-type-card a::after { content: ""; position: absolute; inset: 0; }
-  .tour-type-card a:hover { color: var(--link-hover); }
-  .tour-type-card a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
-  @media (max-width: 860px) {
-    .tour-type-grid { grid-template-columns: 1fr; gap: 0.7rem; }
-  }
-  @media (max-width: 560px) {
-    .tour-types { padding-block: 1.75rem; }
-    .tour-type-card { gap: 0.75rem; padding: 0.65rem 0.85rem 0.65rem 0.65rem; }
-    .tour-type-photo-wrap { width: 76px; height: 64px; }
-    .tour-type-link-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .tour-type-card a { font-size: 1rem; }
-  }
-</style>
+    <style>
+    .tour-types { padding-block: clamp(1.75rem, 3.5vw, 2.75rem); border-top: 1px solid var(--line-soft); }
+    .tour-types h2 { display: block; width: 100%; max-width: none; margin: 0 0 1.15rem; color: var(--ink); font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 600; letter-spacing: -0.035em; line-height: 1.12; }
+    .tour-type-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+    .tour-type-card { position: relative; display: flex; align-items: stretch; gap: 0.95rem; height: 88px; min-width: 0; padding: 0 1.05rem 0 0; overflow: hidden; border: 1px solid rgb(0 113 235 / 10%); border-radius: 14px; background: rgb(0 113 235 / 7%); transition: border-color 0.16s ease, background-color 0.16s ease; }
+    .tour-type-card:hover,
+    .tour-type-card:focus-within { border-color: rgb(0 113 235 / 22%); background: rgb(0 113 235 / 11%); }
+    .tour-type-photo-wrap { position: relative; flex: none; width: 112px; height: 100%; overflow: hidden; background: var(--paper-2); }
+    .tour-type-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+    .tour-type-card-body { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 0.15rem; min-width: 0; padding-block: 0.5rem; }
+    .tour-type-card h3 { margin: 0; overflow: hidden; color: var(--ink); font-size: 1.02rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; transition: color 0.15s ease; }
+    .tour-type-card:hover h3,
+    .tour-type-card:focus-within h3 { color: var(--link); }
+    .tour-type-card-count { margin: 0; color: var(--ink-soft); font-size: 0.82rem; font-weight: 500; line-height: 1.3; white-space: nowrap; }
+    .tour-type-card a { display: inline-flex; flex: none; align-items: center; color: var(--link); font-size: 1rem; font-weight: 600; text-decoration: none; }
+    .tour-type-card a::after { content: ""; position: absolute; inset: 0; }
+    .tour-type-arrow { display: inline-block; transition: transform 0.15s ease; }
+    .tour-type-card:hover .tour-type-arrow { transform: translateX(3px); }
+    .tour-type-card a:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; border-radius: 14px; }
+    @media (max-width: 860px) {
+      .tour-type-grid { grid-template-columns: 1fr; gap: 0.65rem; }
+    }
+    @media (max-width: 560px) {
+      .tour-types { padding-block: 1.75rem; }
+      .tour-type-card { gap: 0.85rem; height: 80px; padding-right: 0.95rem; }
+      .tour-type-photo-wrap { width: 96px; }
+    }
+    </style>
+    
