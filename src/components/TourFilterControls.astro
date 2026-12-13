@@ -614,9 +614,11 @@ const dropdownGroups = [
   .mobile-filter-bar, .mobile-filter-dialog { display: none; }
     .has-mobile-sheet .tour-filter-groups[data-filter-variant="inline"] { display: none; }
     .has-mobile-sheet .mobile-filter-bar { display: flex; align-items: center; gap: .6rem; min-width: 0; }
-    .has-mobile-sheet .mobile-filter-open { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .35rem; min-width: 44px; min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 .9rem/1.2 var(--font-body); cursor: pointer; transition: border-color .15s ease, color .15s ease; }
+    .has-mobile-sheet .mobile-filter-open { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .35rem; min-width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 .9rem/1.2 var(--font-body); cursor: pointer; transition: border-color .15s ease, color .15s ease; }
+    .has-mobile-sheet .mobile-filter-open:has(.mobile-filter-count:not([hidden])) { padding: .55rem .75rem; border-color: var(--link); }
     .has-mobile-sheet .mobile-filter-open:hover, .has-mobile-sheet .mobile-filter-open:focus-visible { border-color: var(--ink); }
     .has-mobile-sheet .mobile-filter-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding-inline: .25rem; border-radius: 999px; background: var(--link); color: #fff; font: 700 .75rem/1 var(--font-body); }
+    .has-mobile-sheet .mobile-filter-count[hidden] { display: none; }
     .has-mobile-sheet .mobile-quick-filters { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: .45rem; min-width: 0; padding-block: 2px; }
     .has-mobile-sheet .mobile-quick-pill { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: .45rem .95rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 500 .88rem/1.2 var(--font-body); white-space: nowrap; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
     .has-mobile-sheet .mobile-quick-pill:hover:not(:disabled), .has-mobile-sheet .mobile-quick-pill:focus-visible:not(:disabled) { border-color: var(--ink); }
