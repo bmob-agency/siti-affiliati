@@ -110,5 +110,5 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
 - Nessuna nota di disclosure affiliata scritta a mano nella pagina.
 - Immagini: niente immagini generate con AI; foto con licenza compatibile, alt descrittivi e attribuzione nei Crediti.
 - Pre-lancio: noindex, nofollow e Disallow: / in robots.txt finché il dominio finale non è operativo.
-- Parità IT/EN per struttura, metadati, FAQ, hreflang e llms.txt.
+- Parità IT/EN per struttura, metadati, FAQ, hreflang, llms.txt e **titoli dei tour**: quando il catalogo/JSON sorgente contiene i titoli solo in italiano, tradurre sempre in inglese naturale tutti i titoli dei tour nelle pagine `/en/` (card statiche, tabella di confronto, punti d’imbarco, elenco finale, barra fissa `StickyTourCta` e JSON-LD `ItemList`), senza lasciare titoli italiani nelle pagine inglesi.
 - 
