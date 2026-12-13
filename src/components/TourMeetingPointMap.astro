@@ -75,8 +75,8 @@ const compactDistanceLabel = (label: string) =>
             <ul>
               {group.places.map((place) => (
                 <li data-meeting-point-id={place.id} data-meeting-point-precision={place.precision}>
-                  <article class="meeting-map-place-card is-open">
-                    <div class="meeting-map-place-head">
+                  <details class="meeting-map-place-card" open={addressesOpen || undefined}>
+                      <summary class="meeting-map-place-head">
                       <span class="meeting-map-place-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                           <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
@@ -84,7 +84,10 @@ const compactDistanceLabel = (label: string) =>
                         </svg>
                       </span>
                       <span class="meeting-map-place-address">{place.name}</span>
-                    </div>
+                    <svg class="meeting-map-place-chevron" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+                          <path d="M5.5 7.5 10 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </summary>
                     <div class="meeting-map-place-body">
                       {place.address ? (
                         <p class="meeting-map-place-name">
@@ -118,7 +121,7 @@ const compactDistanceLabel = (label: string) =>
                         </ul>
                       </div>
                     </div>
-                  </article>
+                  </details>
                 </li>
               ))}
             </ul>
@@ -305,7 +308,11 @@ const compactDistanceLabel = (label: string) =>
           autoPanPaddingBottomRight: L.point(16, 16),
           keepInView: true,
         });
-        markers.addLayer(marker);
+        marker.on("click", () => {
+            const item = root.querySelector<HTMLDetailsElement>(`[data-meeting-point-id="${CSS.escape(place.id)}"] details.meeting-map-place-card`);
+            if (item) item.open = true;
+          });
+          markers.addLayer(marker);
         bounds.push([latitude, longitude]);
       }
 
@@ -373,7 +380,13 @@ const compactDistanceLabel = (label: string) =>
   .meeting-map-addresses > .meeting-map-group > ul { display: grid; grid-template-columns: 1fr; gap: .85rem; margin: 0; padding: 0; list-style: none; }
   .meeting-map-addresses > .meeting-map-group > ul > li { min-width: 0; }
   .meeting-map-place-card { border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
-  .meeting-map-place-head { display: flex; align-items: center; gap: .55rem; padding: .85rem 1rem; color: var(--ink); font-weight: 650; line-height: 1.35; }
+    .meeting-map-place-head { display: flex; align-items: center; gap: .55rem; padding: .85rem 1rem; color: var(--ink); font-weight: 650; line-height: 1.35; list-style: none; cursor: pointer; }
+    .meeting-map-place-head::-webkit-details-marker { display: none; }
+    .meeting-map-place-head:hover { color: var(--link); }
+    .meeting-map-place-head:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; border-radius: 6px; }
+    .meeting-map-place-card[open] > .meeting-map-place-head { color: var(--link); }
+    .meeting-map-place-chevron { flex: none; margin-left: auto; color: var(--ink-soft); transition: transform .18s ease, color .18s ease; }
+    .meeting-map-place-card[open] > .meeting-map-place-head .meeting-map-place-chevron { transform: rotate(180deg); color: var(--link); }
   .meeting-map-place-icon { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 28px; color: var(--link); }
   .meeting-map-place-address { min-width: 0; }
   .meeting-map-place-body { display: grid; gap: .65rem; padding: .8rem 1rem .95rem; border-top: 1px solid var(--line-soft); }
