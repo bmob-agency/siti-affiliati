@@ -25,6 +25,12 @@ const {
   catalogSelector = "#esperienze",
   revealOffset = 320,
 } = Astro.props;
+
+function toThumbUrl(url: string): string {
+  if (!/^https:\/\/cdn\.getyourguide\.com\/image\//.test(url)) return url;
+  return url.replace(/((?:^|[,/]|%2C)width=)\d+/, "$1160");
+}
+const thumbPhoto = toThumbUrl(photo);
 ---
 
 <div
@@ -41,12 +47,12 @@ const {
     data-sticky-link
     data-default-href={href}
     data-default-title={title}
-    data-default-photo={photo}
+    data-default-photo={thumbPhoto}
     data-default-price={price}
   >
     <img
       class="sticky-cta-thumb"
-      src={photo}
+      src={thumbPhoto}
       alt=""
       width="44"
       height="44"
@@ -94,7 +100,10 @@ const {
       );
       const nextHref = firstVisible?.href || stickyLink.dataset.defaultHref || "";
       const nextTitle = firstVisible?.dataset.tourTitle || stickyLink.dataset.defaultTitle || "";
-      const nextPhoto = firstVisible?.dataset.tourPhoto || stickyLink.dataset.defaultPhoto || "";
+      const rawPhoto = firstVisible?.dataset.tourPhoto || stickyLink.dataset.defaultPhoto || "";
+      const nextPhoto = /^https:\/\/cdn\.getyourguide\.com\/image\//.test(rawPhoto)
+        ? rawPhoto.replace(/((?:^|[,/]|%2C)width=)\d+/, "$1160")
+        : rawPhoto;
       const nextPrice = firstVisible?.dataset.tourPrice || stickyLink.dataset.defaultPrice || "";
       if (nextHref) stickyLink.href = nextHref;
       if (stickyTitle && nextTitle) stickyTitle.textContent = nextTitle;
