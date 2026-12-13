@@ -6,6 +6,7 @@
 export interface Props {
   id?: string;
   title: string;
+  meta?: string;
   photo: string;
   photoAlt?: string;
   href: string;
@@ -23,6 +24,7 @@ export interface Props {
 const {
   id,
   title,
+  meta,
   photo,
   photoAlt = title,
   href,
@@ -62,6 +64,9 @@ const numericPrice = Number(
   target="_blank"
   rel="sponsored noopener noreferrer"
   data-tour-card={id}
+  data-tour-title={title}
+  data-tour-photo={photo}
+  data-tour-price={price}
   data-filter-tags={filterTags.join(" ")}
   data-sort-price={String(numericPrice)}
   data-sort-rating={String(rating ?? 0)}
@@ -82,6 +87,7 @@ const numericPrice = Number(
   </div>
   <div class="static-experience-card-body">
     <h3>{title}</h3>
+    {meta && <p class="static-experience-card-meta">{meta}</p>}
     {hasRating ? (
       <p class="static-experience-card-rating">
         <svg class="static-experience-card-star" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
@@ -151,7 +157,7 @@ const numericPrice = Number(
     flex: 1 1 auto;
     flex-direction: column;
     min-height: 126px;
-    gap: 0.45rem;
+    gap: 0.42rem;
     padding: 0.85rem 0.95rem 0.95rem;
   }
   .static-experience-card h3 {
@@ -161,6 +167,13 @@ const numericPrice = Number(
     font-weight: 700;
     line-height: 1.35;
     text-wrap: pretty;
+  }
+  .static-experience-card-meta {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.35;
   }
   .static-experience-card-category {
     width: fit-content;
