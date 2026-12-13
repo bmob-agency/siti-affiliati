@@ -9,6 +9,10 @@ export interface Props {
   meta?: string;
   photo: string;
   photoAlt?: string;
+  photoSrcSet?: string;
+  photoSizes?: string;
+  eager?: boolean;
+  priority?: "high" | "auto";
   href: string;
   price: string;
   rating: number | null;
@@ -27,6 +31,10 @@ const {
   meta,
   photo,
   photoAlt = title,
+  photoSrcSet,
+  photoSizes,
+  eager = false,
+  priority,
   href,
   price,
   rating,
@@ -38,6 +46,16 @@ const {
   sourceLabel = "GetYourGuide",
 } = Astro.props;
 
+function buildGygSrcSet(url: string): string | undefined {
+  if (!/^https:\/\/cdn\.getyourguide\.com\/image\//.test(url)) return undefined;
+  if (!/(?:^|[,/]|%2C)width=\d+/.test(url)) return undefined;
+  return [400, 800, 1200]
+    .map((w) => `${url.replace(/((?:^|[,/]|%2C)width=)\d+/, `$1${w}`)} ${w}w`)
+    .join(", ");
+}
+
+const resolvedSrcSet = photoSrcSet ?? buildGygSrcSet(photo);
+const resolvedSizes = photoSizes ?? (resolvedSrcSet ? "(max-width: 640px) 150px, (max-width: 960px) 48vw, 380px" : undefined);
 const locale = lang === "en" ? "en-US" : "it-IT";
 const hasRating = rating !== null && reviewCount > 0;
 const score = hasRating
@@ -78,10 +96,13 @@ const numericPrice = Number(
     <img
       class="static-experience-card-image"
       src={photo}
+      srcset={resolvedSrcSet}
+      sizes={resolvedSizes}
       alt={photoAlt}
       width="800"
       height="533"
-      loading="lazy"
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={priority === "high" ? "high" : undefined}
       decoding="async"
     />
   </div>
