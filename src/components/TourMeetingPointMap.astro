@@ -23,8 +23,7 @@ const {
   places,
 } = Astro.props as TourMeetingPointMapProps;
 
-const Heading = `h${headingLevel}` as "h2" | "h3";
-const GroupHeading = `h${headingLevel + 1}` as "h3" | "h4";
+const isH2 = headingLevel === 2;
 
 const groups: { name: string | undefined; places: typeof places[number][] }[] = [];
 for (const place of places) {
@@ -62,7 +61,7 @@ const compactDistanceLabel = (label: string) =>
   data-distances-label={distancesLabel ?? ""}
 >
   <div class="meeting-map-heading">
-    <Heading>{title}</Heading>
+    {isH2 ? <h2>{title}</h2> : <h3>{title}</h3>}
     <p>{intro}</p>
   </div>
 
@@ -71,7 +70,7 @@ const compactDistanceLabel = (label: string) =>
       <div class="meeting-map-addresses meeting-map-addresses--flat">
         {groups.map((group) => (
           <div class="meeting-map-group">
-            {showGroupHeadings && group.name && <GroupHeading>{group.name}</GroupHeading>}
+            {showGroupHeadings && group.name && (isH2 ? <h3>{group.name}</h3> : <h4>{group.name}</h4>)}
             <ul>
               {group.places.map((place) => (
                 <li data-meeting-point-id={place.id} data-meeting-point-precision={place.precision}>
@@ -328,9 +327,9 @@ const compactDistanceLabel = (label: string) =>
 <style>
   .meeting-map { margin-top: 2rem; }
   .meeting-map-heading { margin-bottom: 1.15rem; }
-  .meeting-map-heading h2 { margin: 0 0 .5rem; color: var(--ink); font-family: var(--font-display, var(--font-body)); font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.12; }
+  .meeting-map-heading h2 { margin: 0 0 .5rem; max-width: none; color: var(--ink); font-family: var(--font-display, var(--font-body)); font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; text-wrap: wrap; }
   .meeting-map-heading h3 { margin: 0 0 .45rem; font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.25; letter-spacing: -.015em; }
-  .meeting-map-heading p { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.6; }
+  .meeting-map-heading p { margin: 0; max-width: none; color: var(--ink-soft); font-size: 1rem; line-height: 1.5; }
   .meeting-map-layout { display: grid; grid-template-columns: 1fr; gap: 1.25rem; align-items: start; }
   .meeting-map-layout.has-split { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 1.5rem; }
   .meeting-map-visual { min-width: 0; }
