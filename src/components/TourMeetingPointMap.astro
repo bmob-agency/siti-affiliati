@@ -375,22 +375,24 @@ const compactDistanceLabel = (label: string) =>
   .meeting-map-summary tbody th { color: var(--ink); font-weight: 650; white-space: nowrap; }
   .meeting-map-summary td { color: var(--ink-soft); }
   .meeting-map-note { margin: .6rem 0 0; color: var(--ink-soft); font-size: .78rem; line-height: 1.5; }
-  .meeting-map-group + .meeting-map-group { margin-top: .5rem; }
-  .meeting-map-group :is(h3, h4) { margin: .25rem 0 .6rem; color: var(--ink); font-size: 1rem; }
-  .meeting-map-addresses > .meeting-map-group > ul { display: grid; grid-template-columns: 1fr; gap: .85rem; margin: 0; padding: 0; list-style: none; }
-  .meeting-map-addresses > .meeting-map-group > ul > li { min-width: 0; }
-  .meeting-map-place-card { border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
-    .meeting-map-place-head { display: flex; align-items: center; gap: .55rem; padding: .85rem 1rem; color: var(--ink); font-weight: 650; line-height: 1.35; list-style: none; cursor: pointer; }
+  .meeting-map-group + .meeting-map-group { margin-top: 1.35rem; }
+    .meeting-map-group :is(h3, h4) { margin: .15rem 0 .65rem; color: var(--ink); font-size: clamp(1.15rem, 1.8vw, 1.3rem); font-weight: 700; line-height: 1.25; letter-spacing: -.018em; }
+    .meeting-map-addresses > .meeting-map-group > ul { display: grid; grid-template-columns: 1fr; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+    .meeting-map-addresses > .meeting-map-group > ul > li { min-width: 0; }
+    .meeting-map-place-card { border: 1px solid rgb(0 113 235 / 10%); border-radius: 14px; background: rgb(0 113 235 / 7%); transition: background-color .16s ease, border-color .16s ease; }
+    .meeting-map-place-card:hover { background: rgb(0 113 235 / 11%); }
+    .meeting-map-place-card[open] { background: rgb(0 113 235 / 5%); border-color: rgb(0 113 235 / 18%); }
+    .meeting-map-place-head { display: flex; align-items: center; gap: .65rem; padding: .9rem 1.05rem; color: var(--ink); font-size: .94rem; font-weight: 600; line-height: 1.35; list-style: none; cursor: pointer; }
     .meeting-map-place-head::-webkit-details-marker { display: none; }
     .meeting-map-place-head:hover { color: var(--link); }
-    .meeting-map-place-head:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; border-radius: 6px; }
+    .meeting-map-place-head:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; border-radius: 14px; }
     .meeting-map-place-card[open] > .meeting-map-place-head { color: var(--link); }
     .meeting-map-place-chevron { flex: none; margin-left: auto; color: var(--ink-soft); transition: transform .18s ease, color .18s ease; }
     .meeting-map-place-card[open] > .meeting-map-place-head .meeting-map-place-chevron { transform: rotate(180deg); color: var(--link); }
-  .meeting-map-place-icon { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 28px; color: var(--link); }
-  .meeting-map-place-address { min-width: 0; }
-  .meeting-map-place-body { display: grid; gap: .65rem; padding: .8rem 1rem .95rem; border-top: 1px solid var(--line-soft); }
-  .meeting-map-place-name { margin: 0; color: var(--ink-soft); font-size: .88rem; font-weight: 500; line-height: 1.4; }
+    .meeting-map-place-icon { display: grid; flex: 0 0 26px; place-items: center; width: 26px; height: 26px; color: var(--link); }
+    .meeting-map-place-address { min-width: 0; }
+    .meeting-map-place-body { display: grid; gap: .6rem; padding: .85rem 1.05rem 1rem; border-top: 1px solid rgb(0 113 235 / 12%); background: var(--card); border-radius: 0 0 13px 13px; }
+    .meeting-map-place-name { margin: 0; color: var(--ink-soft); font-size: .84rem; font-weight: 500; line-height: 1.45; }
   .meeting-map-place-note,
   .meeting-map-addresses small { margin: 0; color: var(--ink-soft); font-size: .82rem; line-height: 1.45; }
   .meeting-map-distances { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; font-size: .78rem; }
