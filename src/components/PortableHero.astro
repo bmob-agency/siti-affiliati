@@ -1,7 +1,7 @@
 ---
 // Hero condiviso: un solo H1 per pagina, con query principale "attività + località".
 // Props: h1 (obbligatorio), answer (prima frase risponde alla query con località), kicker (facoltativo), note (facoltativo).
-// Lo slot accoglie la CTA principale. Non inserire prezzi, valutazioni o nomi di partner in questi campi.
+// Lo slot predefinito accoglie la CTA principale; lo slot opzionale "media" mostra la foto prioritaria a destra su desktop.
 interface Props {
   h1: string;
   answer?: string;
@@ -9,13 +9,31 @@ interface Props {
   note?: string;
 }
 const { h1, answer, kicker, note } = Astro.props;
+const hasMedia = Astro.slots.has("media");
 ---
 <header class="lp-hero">
-  <div class="lp-hero-in">
-    {kicker && <p class="kicker">{kicker}</p>}
-    <h1>{h1}</h1>
-    {answer && <p class="lp-answer">{answer}</p>}
-    <slot />
-    {note && <p class="lp-hero-note">{note}</p>}
+  <div class="wrap lp-hero-in">
+    {hasMedia ? (
+      <div class="lp-hero-grid">
+        <div class="lp-hero-copy">
+          {kicker && <p class="kicker">{kicker}</p>}
+          <h1>{h1}</h1>
+          {answer && <p class="lp-answer">{answer}</p>}
+          <slot />
+          {note && <p class="lp-hero-note">{note}</p>}
+        </div>
+        <div class="lp-hero-photo">
+          <slot name="media" />
+        </div>
+      </div>
+    ) : (
+      <>
+        {kicker && <p class="kicker">{kicker}</p>}
+        <h1>{h1}</h1>
+        {answer && <p class="lp-answer">{answer}</p>}
+        <slot />
+        {note && <p class="lp-hero-note">{note}</p>}
+      </>
+    )}
   </div>
 </header>

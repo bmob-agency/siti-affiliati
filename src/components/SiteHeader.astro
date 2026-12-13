@@ -1,5 +1,11 @@
 ---
-import HeaderTourLink from "./HeaderTourLink.astro";
+export interface HeaderNavItem {
+  label: string;
+  count?: number;
+  href?: string;
+  filter?: string;
+  current?: boolean;
+}
 
 interface Props {
   lang: "it" | "en";
@@ -10,14 +16,57 @@ interface Props {
   homeHref: string;
   itHref: string;
   enHref: string;
-  langLabel: string;
-  ctaLabel: string;
-  ctaHref: string;
+  langLabel?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  departures?: readonly HeaderNavItem[];
+  categories?: readonly HeaderNavItem[];
+  allToursHref?: string;
+  totalTours?: number;
 }
 
-const { lang, brandLabel, brandLead, brandTail, iconSrc, homeHref, itHref, enHref, langLabel, ctaLabel, ctaHref } = Astro.props;
+const {
+  lang,
+  brandLabel,
+  brandLead,
+  brandTail,
+  iconSrc,
+  homeHref,
+  itHref,
+  enHref,
+  langLabel,
+  departures = [],
+  categories = [],
+  allToursHref = "#esperienze",
+  totalTours,
+} = Astro.props;
+
+const en = lang === "en";
+const copy = en
+  ? {
+      departures: "Departures",
+      types: "Tour types",
+      allTours: "All tours",
+      mobileTours: "Tours",
+      openMenu: "Open menu",
+      closeMenu: "Close menu",
+      navLabel: "Main navigation",
+      langLabel: langLabel ?? "Language",
+      drawerCta: typeof totalTours === "number" && totalTours > 0 ? `Explore all ${totalTours} tours →` : "Explore all tours →",
+    }
+  : {
+      departures: "Partenze",
+      types: "Tipologie",
+      allTours: "Tutti i tour",
+      mobileTours: "Tour",
+      openMenu: "Apri il menù",
+      closeMenu: "Chiudi il menù",
+      navLabel: "Navigazione principale",
+      langLabel: langLabel ?? "Lingua",
+      drawerCta: typeof totalTours === "number" && totalTours > 0 ? `Esplora tutti i ${totalTours} tour →` : "Esplora tutti i tour →",
+    };
 ---
-<header class="site-header" id="site-header">
+<header class="site-header" id="site-header" data-site-header>
   <div class="wrap site-header-inner">
     <a class="brand" href={homeHref} aria-label={brandLabel}>
       <span class="logo-mark">
@@ -25,13 +74,192 @@ const { lang, brandLabel, brandLead, brandTail, iconSrc, homeHref, itHref, enHre
         <span class="word"><span class="word-lead">{brandLead}</span><span class="word-tail">{brandTail}</span></span>
       </span>
     </a>
+
+    <nav class="site-nav-pill" aria-label={copy.navLabel}>
+      {departures.length > 0 && (
+        <details class="site-dropdown" data-header-dropdown>
+          <summary class="site-nav-item">
+            <span>{copy.departures}</span>
+            <svg class="site-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <div class="site-dropdown-menu" role="menu">
+            {departures.map((item) => (
+              <a
+                href={item.href ?? allToursHref}
+                class="site-dropdown-link"
+                role="menuitem"
+                aria-current={item.current ? "page" : undefined}
+                data-tour-filter-trigger={item.href ? undefined : item.filter}
+              >
+                <span>{item.label}</span>
+                {typeof item.count === "number" && <span class="site-nav-count">{item.count}</span>}
+              </a>
+            ))}
+          </div>
+        </details>
+      )}
+
+      {categories.length > 0 && (
+        <details class="site-dropdown" data-header-dropdown>
+          <summary class="site-nav-item">
+            <span>{copy.types}</span>
+            <svg class="site-chev" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <div class="site-dropdown-menu" role="menu">
+            {categories.map((item) => (
+              <a
+                href={item.href ?? allToursHref}
+                class="site-dropdown-link"
+                role="menuitem"
+                aria-current={item.current ? "page" : undefined}
+                data-tour-filter-trigger={item.href ? undefined : item.filter}
+              >
+                <span>{item.label}</span>
+                {typeof item.count === "number" && <span class="site-nav-count">{item.count}</span>}
+              </a>
+            ))}
+          </div>
+        </details>
+      )}
+
+      <a class="site-nav-item" href={allToursHref}>{copy.allTours}</a>
+    </nav>
+
     <div class="header-actions">
-      <nav class="lang-switch" aria-label={langLabel}>
+      <nav class="lang-seg" aria-label={copy.langLabel}>
         <a href={itHref} lang="it" hreflang="it-IT" aria-current={lang === "it" ? "page" : undefined}>IT</a>
-        <span aria-hidden="true">/</span>
-        <a href={enHref} lang="en" hreflang="en" aria-current={lang === "en" ? "page" : undefined}>EN</a>
+        <a href={enHref} lang="en" hreflang="en-US" aria-current={lang === "en" ? "page" : undefined}>EN</a>
       </nav>
-      <span class="header-cta"><HeaderTourLink label={ctaLabel} href={ctaHref} /></span>
+
+      <a class="mobile-tour-pill" href={allToursHref}>{copy.mobileTours}</a>
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        data-open-site-menu
+        aria-haspopup="dialog"
+        aria-controls="site-menu-dialog"
+        aria-expanded="false"
+        aria-label={copy.openMenu}
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
     </div>
   </div>
 </header>
+
+<dialog id="site-menu-dialog" class="site-drawer" aria-labelledby="site-menu-title">
+  <div class="site-drawer-panel">
+    <div class="site-drawer-head">
+      <span id="site-menu-title" class="site-drawer-brand">{brandLabel}</span>
+      <button type="button" class="site-drawer-close" data-close-site-menu aria-label={copy.closeMenu}>✕</button>
+    </div>
+
+    <nav class="site-drawer-nav" aria-label={copy.navLabel}>
+      {departures.length > 0 && (
+        <div class="site-drawer-group">
+          <p class="site-drawer-heading">{copy.departures}</p>
+          <ul class="site-drawer-list">
+            {departures.map((item) => (
+              <li>
+                <a
+                  href={item.href ?? allToursHref}
+                  aria-current={item.current ? "page" : undefined}
+                  data-tour-filter-trigger={item.href ? undefined : item.filter}
+                >
+                  <span>{item.label}</span>
+                  {typeof item.count === "number" && <span class="site-nav-count">{item.count}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {categories.length > 0 && (
+        <div class="site-drawer-group">
+          <p class="site-drawer-heading">{copy.types}</p>
+          <ul class="site-drawer-list">
+            {categories.map((item) => (
+              <li>
+                <a
+                  href={item.href ?? allToursHref}
+                  aria-current={item.current ? "page" : undefined}
+                  data-tour-filter-trigger={item.href ? undefined : item.filter}
+                >
+                  <span>{item.label}</span>
+                  {typeof item.count === "number" && <span class="site-nav-count">{item.count}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </nav>
+
+    <div class="site-drawer-foot">
+      <a class="site-drawer-cta" href={allToursHref}>{copy.drawerCta}</a>
+      <div class="site-drawer-lang" role="group" aria-label={copy.langLabel}>
+        <a href={itHref} lang="it" hreflang="it-IT" aria-current={lang === "it" ? "page" : undefined}>Italiano</a>
+        <a href={enHref} lang="en" hreflang="en-US" aria-current={lang === "en" ? "page" : undefined}>English</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const header = document.querySelector("[data-site-header]");
+  if (header) {
+    const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  const dropdowns = Array.from(document.querySelectorAll("[data-header-dropdown]"));
+  for (const dd of dropdowns) {
+    dd.addEventListener("toggle", () => {
+      if (dd.hasAttribute("open")) {
+        for (const other of dropdowns) {
+          if (other !== dd) other.removeAttribute("open");
+        }
+      }
+    });
+  }
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    for (const dd of dropdowns) {
+      if (!dd.contains(target)) dd.removeAttribute("open");
+    }
+  });
+  document.querySelectorAll(".site-dropdown-link").forEach((link) => {
+    link.addEventListener("click", () => {
+      for (const dd of dropdowns) dd.removeAttribute("open");
+    });
+  });
+
+  const menuDialog = document.getElementById("site-menu-dialog");
+  const menuOpen = document.querySelector("[data-open-site-menu]");
+  const menuClose = menuDialog?.querySelector("[data-close-site-menu]");
+  if (menuDialog instanceof HTMLDialogElement && menuOpen) {
+    menuOpen.addEventListener("click", () => {
+      if (!menuDialog.open) {
+        menuDialog.showModal();
+        menuOpen.setAttribute("aria-expanded", "true");
+      }
+    });
+    menuClose?.addEventListener("click", () => menuDialog.close());
+    menuDialog.addEventListener("close", () => menuOpen.setAttribute("aria-expanded", "false"));
+    menuDialog.addEventListener("click", (event) => {
+      if (event.target === menuDialog) menuDialog.close();
+    });
+    menuDialog.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => menuDialog.close());
+    });
+  }
+</script>

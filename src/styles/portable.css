@@ -27,6 +27,7 @@
   --font-mono: "Outfit", "Segoe UI", system-ui, sans-serif;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --r: 16px;
+  --max: 1180px;
 }
 html { background: var(--paper); }
 body { background: var(--paper); color: var(--ink); font-family: var(--font-body); }
@@ -39,10 +40,10 @@ h1, h2, h3 { font-family: var(--font-body); font-weight: 600; letter-spacing: -0
 
 /* Bottoni */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; min-height: 48px; padding: 0.75em 1.5em; border-radius: 8px; font: 600 1rem var(--font-body); text-decoration: none; border: 1px solid var(--granite-deep); background: var(--granite-deep); color: #fff; cursor: pointer; transition: background-color 0.2s var(--ease), transform 0.1s; }
-.btn:hover { background: #3f3f3f; border-color: #3f3f3f; color: #fff; }
+.btn:hover { background: #3f3f3f; border-color: #3f3f3f; }
 .btn:active { transform: scale(0.97); }
 .btn.ghost { background: var(--card); color: var(--ink); border-color: var(--ink); }
-.btn.ghost:hover { background: var(--paper-2); color: var(--ink); }
+.btn.ghost:hover { background: var(--paper-2); }
 
 /* Hero compatto */
 .lp-hero { padding-block: 1.25rem 0.5rem; }
@@ -134,3 +135,22 @@ main img, .lp-hero img, figure img, .pc-media img { border-radius: var(--r); }
 @media (prefers-reduced-motion: reduce) {
   .pc:hover .pc-media img, .btn:active { transform: none; }
 }
+
+
+/* Contenitore centrato condiviso */
+.wrap { width: min(var(--max, 1180px), 100% - 2.25rem); margin-inline: auto; }
+
+/* Hero a 2 colonne (testo + foto prioritaria) */
+.lp-hero-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); align-items: center; gap: clamp(2rem, 5vw, 4.5rem); width: 100%; }
+.lp-hero-copy { min-width: 0; }
+.lp-hero-photo { min-width: 0; margin: 0; }
+.lp-hero-photo img { width: 100%; height: auto; aspect-ratio: 1.42 / 1; object-fit: cover; border-radius: var(--r); }
+.hero-cta { display: inline-flex; align-items: center; gap: 0.75rem; height: 44px; min-height: 44px; margin-top: 0.25rem; padding: 0 1.35rem; background: var(--link); color: #ffffff; border-radius: 999px; font: 600 0.96rem/1 var(--font-body); text-decoration: none; transition: background-color 0.18s ease; }
+.hero-cta:hover, .hero-cta:focus-visible { background: var(--link-hover); color: #ffffff; }
+@media (max-width: 767px) { .lp-hero-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
+
+/* Pulsante espandi catalogo tour */
+.tour-expand-wrap { display: flex; justify-content: center; margin-top: 1.25rem; }
+.tour-expand-wrap[hidden] { display: none; }
+.tour-expand-wrap button { min-height: 44px; padding: 0.55rem 1.15rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--link); font: 600 0.9rem var(--font-body); cursor: pointer; }
+.tour-expand-wrap button:hover, .tour-expand-wrap button:focus-visible { border-color: var(--link); background: color-mix(in srgb, var(--link) 7%, var(--paper)); }
