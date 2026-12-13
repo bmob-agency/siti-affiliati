@@ -154,3 +154,10 @@ main img, .lp-hero img, figure img, .pc-media img { border-radius: var(--r); }
 .tour-expand-wrap[hidden] { display: none; }
 .tour-expand-wrap button { min-height: 44px; padding: 0.55rem 1.15rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--link); font: 600 0.9rem var(--font-body); cursor: pointer; }
 .tour-expand-wrap button:hover, .tour-expand-wrap button:focus-visible { border-color: var(--link); background: color-mix(in srgb, var(--link) 7%, var(--paper)); }
+
+/* Intestazione compatta sottopagine (località e guide verticali) */
+.lp-subpage-head { padding-block: 1.25rem 0.5rem; }
+.lp-back-link { display: inline-flex; align-items: center; gap: 0.35rem; margin-bottom: 0.55rem; color: var(--link); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+.lp-back-link:hover, .lp-back-link:focus-visible { color: var(--link-hover); text-decoration: underline; text-underline-offset: 0.2em; }
+.lp-subpage-head h1 { margin: 0; color: var(--ink); font-family: var(--font-display, var(--font-body)); font-size: clamp(1.65rem, 3.2vw, 2.35rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
+.lp-subpage-catalog { padding-top: 0.35rem; }
