@@ -37,6 +37,8 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 
 `TourFilterControls.astro` usa la stessa barra compatta su mobile e desktop: pulsante circolare con sola icona filtro (44 px, apre il pannello/modale con tutti i filtri: Tipo di barca, Durata, ecc.) affiancato dalle pill piatte di selezione/deselezione diretta dei punti di partenza sulla home (o delle tipologie sulle pagine di località), seguite da conteggio live dei risultati e selettore di ordinamento.
 
+**Contratto `filterTags` e paginazione per `TourFilterControls.astro` + `StaticExperienceCard.astro`**: ogni card deve passare in `filterTags` i tag con prefisso esplicito del gruppo (`departure-<key>`, `category-<key>`, `duration-<key>` — es. `departure-la-spezia`, `category-vela`, `duration-half`); senza il prefisso del gruppo le opzioni vengono considerate a 0 risultati e disabilitate automaticamente. Quando si imposta `initialVisible` per limitare le card iniziali, la sezione `#esperienze` deve includere anche il blocco `[data-tours-more-wrap]` con il pulsante `[data-tours-expand]` (`data-label-more` / `data-label-less`) per espandere o comprimere il catalogo.
+
 `StaticExperienceGrid.astro` ordina le card statiche per `reviewCount` decrescente, mantenendo l’ordine iniziale a parità di conteggio. La griglia passa ogni attività a `StaticExperienceCard.astro` (che rispetta `[hidden]` e `.is-collapsed`, genera automaticamente `srcset` 400w/800w/1200w e `sizes` sulle immagini CDN GetYourGuide e supporta `eager`/`priority="high"` tramite `eagerCount` sulla griglia per migliorare l’LCP sopra la piega delle sottopagine) e si adatta a desktop, tablet e mobile.
 
 ## Ordine canonico delle sezioni di pagina
