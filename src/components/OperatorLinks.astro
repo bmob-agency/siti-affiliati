@@ -3,6 +3,13 @@ interface Operator { name: string; url: string; logo?: string; reviewCount?: num
 interface Props { title: string; intro: string; items: readonly Operator[] }
 const { title, intro, items } = Astro.props;
 const hasReviewCounts = items.every((item) => typeof item.reviewCount === "number" && Number.isFinite(item.reviewCount));
+function buildLogoSrcSet(url: string): string | undefined {
+  if (!/^https:\/\/cdn\.getyourguide\.com\/image\//.test(url)) return undefined;
+  if (!/width=\d+/.test(url) || !/height=\d+/.test(url)) return undefined;
+  return [80, 120]
+    .map((size) => `${url.replace(/(width=)\d+/, `$1${size}`).replace(/(height=)\d+/, `$1${size}`)} ${size}w`)
+    .join(", ");
+}
 const orderedItems = hasReviewCounts
   ? [...items].sort((first, second) => (second.reviewCount ?? 0) - (first.reviewCount ?? 0))
   : items;
@@ -20,7 +27,9 @@ const orderedItems = hasReviewCounts
             <img
               class="operator-logo"
               src={operator.logo}
-              alt={operator.name}
+              srcset={buildLogoSrcSet(operator.logo)}
+              sizes={buildLogoSrcSet(operator.logo) ? "40px" : undefined}
+              alt=""
               width="40"
               height="40"
               loading="lazy"
