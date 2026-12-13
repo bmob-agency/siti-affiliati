@@ -148,13 +148,12 @@ const dropdownGroups = [
     {mobileSheet && groupCount > 0 && (
       <>
         <div class="mobile-filter-bar">
-          <button type="button" class="mobile-filter-open" data-filter-open aria-haspopup="dialog" aria-controls="mobile-tour-filter-dialog" aria-expanded="false">
-            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
-              <path d="M3 5h14M6 10h8M8 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-            <span>{mobileFilterLabel}</span>
-            <span class="mobile-filter-count" data-filter-count hidden></span>
-          </button>
+          <button type="button" class="mobile-filter-open" data-filter-open aria-label={mobileFilterLabel} aria-haspopup="dialog" aria-controls="mobile-tour-filter-dialog" aria-expanded="false">
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+                <path d="M3 5h14M6 10h8M8 15h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <span class="mobile-filter-count" data-filter-count hidden></span>
+            </button>
           <p class="mobile-filter-summary" data-filter-summary aria-live="polite">{mobileAllSummary}</p>
         </div>
         <dialog class="mobile-filter-dialog" id="mobile-tour-filter-dialog" data-filter-dialog aria-labelledby="mobile-tour-filter-title">
