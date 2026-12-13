@@ -1,46 +1,258 @@
 ---
 /**
- * Barra CTA fissa in basso, solo mobile (sotto 720px). Non è chiudibile.
- * Mostra il tour con più recensioni: titolo, numero di recensioni, prezzo "a partire da" (facoltativo, da verificare sulla scheda) e pulsante.
- * Il prezzo non viene mai calcolato: va passato dal sito come testo già verificato sulla scheda GetYourGuide.
+ * Sticky bottom mini-card CTA pointing directly to the page's most-reviewed tour.
+ * Reveals after initial scroll and dynamically syncs to the first visible card
+ * when the user filters or sorts the catalog in #esperienze (or custom target).
  */
-interface Props {
+export interface Props {
   title: string;
-  reviewsCount: number;
+  photo: string;
+  price: string;
   href: string;
-  label: string;
-  priceFrom?: string;
-  rel?: string;
+  badgeLabel: string;
+  ctaLabel: string;
+  catalogSelector?: string;
+  revealOffset?: number;
 }
-const { title, reviewsCount, href, label, priceFrom, rel = "sponsored noopener noreferrer" } = Astro.props;
+
+const {
+  title,
+  photo,
+  price,
+  href,
+  badgeLabel,
+  ctaLabel,
+  catalogSelector = "#esperienze",
+  revealOffset = 320,
+} = Astro.props;
 ---
-<aside class="sticky-tour-cta" aria-label={title}>
-  <div class="sticky-tour-cta-text">
-    <p class="sticky-tour-cta-title">{title}</p>
-    <p class="sticky-tour-cta-meta">
-      {priceFrom && <span class="price">{priceFrom}</span>}
-      <span>{reviewsCount.toLocaleString("it-IT")} recensioni</span>
-    </p>
-  </div>
-  <a class="btn sticky-tour-cta-btn" href={href} target="_blank" rel={rel}>{label}</a>
-</aside>
-<style>
-  .sticky-tour-cta { display: none; }
-  @media (max-width: 719px) {
-    .sticky-tour-cta {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-      display: flex; align-items: center; gap: 0.85rem;
-      padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
-      background: var(--card);
-      border-top: 1px solid var(--line-soft);
-      border-radius: 16px 16px 0 0;
-      box-shadow: 0 -8px 24px rgb(0 0 0 / 0.1);
+
+<div
+  class="sticky-bottom-cta"
+  data-sticky-bottom-cta
+  data-catalog-selector={catalogSelector}
+  data-reveal-offset={String(revealOffset)}
+>
+  <a
+    class="sticky-cta-card"
+    href={href}
+    target="_blank"
+    rel="sponsored noopener noreferrer"
+    data-sticky-link
+    data-default-href={href}
+    data-default-title={title}
+    data-default-photo={photo}
+    data-default-price={price}
+  >
+    <img
+      class="sticky-cta-thumb"
+      src={photo}
+      alt=""
+      width="44"
+      height="44"
+      loading="lazy"
+      decoding="async"
+      data-sticky-thumb
+    />
+    <span class="sticky-cta-info">
+      <span class="sticky-cta-title" data-sticky-title>{title}</span>
+      <span class="sticky-cta-sub">
+        <span class="sticky-cta-badge">{badgeLabel}</span>
+        <span aria-hidden="true">·</span>
+        <strong class="sticky-cta-price" data-sticky-price>{price}</strong>
+      </span>
+    </span>
+    <span class="sticky-cta-btn">
+      <span>{ctaLabel}</span>
+      <span aria-hidden="true">↗</span>
+    </span>
+  </a>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-sticky-bottom-cta]").forEach((stickyBar) => {
+    if (stickyBar.dataset.stickyBound === "true") return;
+    stickyBar.dataset.stickyBound = "true";
+
+    const stickyLink = stickyBar.querySelector<HTMLAnchorElement>("[data-sticky-link]");
+    const stickyThumb = stickyBar.querySelector<HTMLImageElement>("[data-sticky-thumb]");
+    const stickyTitle = stickyBar.querySelector<HTMLElement>("[data-sticky-title]");
+    const stickyPrice = stickyBar.querySelector<HTMLElement>("[data-sticky-price]");
+    const revealOffset = Number(stickyBar.dataset.revealOffset || "320");
+    const catalogSelector = stickyBar.dataset.catalogSelector || "#esperienze";
+
+    const updateStickyVisibility = () => {
+      stickyBar.classList.toggle("is-visible", window.scrollY > revealOffset);
+    };
+    updateStickyVisibility();
+    window.addEventListener("scroll", updateStickyVisibility, { passive: true });
+
+    const syncStickyToCatalog = () => {
+      if (!stickyLink) return;
+      const firstVisible = document.querySelector<HTMLAnchorElement>(
+        `${catalogSelector} .static-experience-card:not([hidden]):not(.is-collapsed)`,
+      );
+      const nextHref = firstVisible?.href || stickyLink.dataset.defaultHref || "";
+      const nextTitle = firstVisible?.dataset.tourTitle || stickyLink.dataset.defaultTitle || "";
+      const nextPhoto = firstVisible?.dataset.tourPhoto || stickyLink.dataset.defaultPhoto || "";
+      const nextPrice = firstVisible?.dataset.tourPrice || stickyLink.dataset.defaultPrice || "";
+      if (nextHref) stickyLink.href = nextHref;
+      if (stickyTitle && nextTitle) stickyTitle.textContent = nextTitle;
+      if (stickyThumb && nextPhoto && stickyThumb.src !== nextPhoto) stickyThumb.src = nextPhoto;
+      if (stickyPrice && nextPrice) stickyPrice.textContent = nextPrice;
+    };
+
+    const catalogGrid = document.querySelector(`${catalogSelector} .static-experience-grid`);
+    if (catalogGrid) {
+      const mo = new MutationObserver(syncStickyToCatalog);
+      mo.observe(catalogGrid, { attributes: true, subtree: true, childList: true, attributeFilter: ["hidden", "class"] });
     }
-    .sticky-tour-cta-text { min-width: 0; flex: 1; display: grid; gap: 0.15rem; }
-    .sticky-tour-cta-title { margin: 0; font-size: 0.95rem; font-weight: 600; line-height: 1.25; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sticky-tour-cta-meta { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.5rem; font-size: 0.8125rem; line-height: 1.3; color: var(--ink-soft); }
-    .sticky-tour-cta-meta .price { color: var(--ink); font-weight: 600; }
-    .sticky-tour-cta-btn { flex: 0 0 auto; min-height: 44px; padding: 0.6rem 1.1rem; background: var(--link); border-color: var(--link); color: #fff; font-size: 0.9375rem; }
-    .sticky-tour-cta-btn:hover { background: var(--link-hover); border-color: var(--link-hover); }
+  });
+</script>
+
+<style>
+  .sticky-bottom-cta {
+    position: fixed;
+    left: 50%;
+    bottom: 1rem;
+    transform: translate(-50%, 16px);
+    z-index: 45;
+    width: min(520px, calc(100vw - 2rem));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .sticky-bottom-cta.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+  .sticky-cta-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 60px;
+    padding: 0.45rem 0.55rem 0.45rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: 0 10px 28px rgb(0 0 0 / 16%);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .sticky-cta-card:hover,
+  .sticky-cta-card:focus-visible {
+    border-color: var(--link);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 20%);
+  }
+  .sticky-cta-thumb {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 9px;
+    background: var(--paper-2);
+  }
+  .sticky-cta-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.12rem;
+    min-width: 0;
+  }
+  .sticky-cta-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink);
+    font-size: 0.86rem;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+  .sticky-cta-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .sticky-cta-badge {
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+  .sticky-cta-price {
+    color: var(--ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .sticky-cta-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-height: 40px;
+    padding: 0.45rem 0.95rem;
+    border-radius: 10px;
+    background: var(--link);
+    color: var(--card);
+    font-size: 0.86rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+  }
+  .sticky-cta-card:hover .sticky-cta-btn,
+  .sticky-cta-card:focus-visible .sticky-cta-btn {
+    background: var(--link-hover);
+  }
+  @media (max-width: 640px) {
+    .sticky-bottom-cta {
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      transform: translateY(100%);
+      padding: 0.5rem 0.85rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -6px 20px rgb(0 0 0 / 10%);
+    }
+    .sticky-bottom-cta.is-visible {
+      transform: translateY(0);
+    }
+    .sticky-cta-card {
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      min-height: 48px;
+      background: transparent;
+      box-shadow: none;
+      gap: 0.65rem;
+    }
+    .sticky-cta-card:hover,
+    .sticky-cta-card:focus-visible {
+      box-shadow: none;
+    }
+    .sticky-cta-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+    }
+    .sticky-cta-title {
+      font-size: 0.84rem;
+    }
+    .sticky-cta-sub {
+      font-size: 0.76rem;
+    }
+    .sticky-cta-btn {
+      min-height: 40px;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
   }
 </style>
