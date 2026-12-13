@@ -130,6 +130,8 @@ const dropdownGroups = [
     data-mobile-apply-label={mobileApplyLabel}
     data-result-one={copy.resultOne}
     data-result-many={copy.resultMany}
+    data-lang={lang}
+    data-quick-group={quickGroup ?? ""}
   >
     {groupCount > 0 && (
       <div class:list={["tour-filter-groups", "tour-filter-bar-row", singleGroup && "is-single-group"]} data-filter-variant="inline">
@@ -192,6 +194,7 @@ const dropdownGroups = [
                 ))}
               </div>
             )}
+          <div class="active-secondary-chips" data-active-secondary-chips hidden></div>
           <button type="button" class="filter-reset-inline" data-filter-reset-inline hidden>
             <span aria-hidden="true">×</span>
             <span>{copy.resetAll}</span>
@@ -292,24 +295,82 @@ const dropdownGroups = [
         });
       };
 
-      const getOptionLabel = (group: "departure" | "category" | "duration", key: string) =>
-        buttons.find((button) => button.dataset.filterVariant === "inline" && button.dataset.filterGroup === group && button.dataset.filterKey === key)?.textContent?.trim() ?? "";
+      const isEn = this.dataset.lang === "en";
+        const quickGroup = (this.dataset.quickGroup || "") as "" | keyof typeof active;
+        const secondaryChipsWrap = this.querySelector<HTMLElement>("[data-active-secondary-chips]");
 
-      const syncButtons = (selection: typeof active, variant?: "inline" | "sheet") => {
         buttons.forEach((button) => {
-          if (variant && button.dataset.filterVariant !== variant) return;
-          const group = button.dataset.filterGroup as keyof typeof active;
-          const key = button.dataset.filterKey || "all";
-          const selected = selection[group] === key;
-          const hasResults = key === "all" || cards.some((card) => matches(card, { ...selection, [group]: key }));
-          button.disabled = !hasResults && !selected;
-          button.setAttribute("aria-disabled", button.disabled ? "true" : "false");
-          button.classList.toggle("is-active", selected);
-          button.setAttribute("aria-pressed", selected ? "true" : "false");
+          if (!button.dataset.baseLabel) {
+            const textHost = button.querySelector("span") ?? button;
+            const raw = (textHost.textContent || "").trim();
+            button.dataset.baseLabel = raw.replace(/\s*\(\d+\)\s*$/, "");
+            button.dataset.hasCountSuffix = /\(\d+\)\s*$/.test(raw) ? "true" : "false";
+          }
         });
-      };
 
-      const syncDropdownLabels = () => {
+        const getOptionLabel = (group: "departure" | "category" | "duration", key: string) => {
+          const btn = buttons.find((button) => button.dataset.filterGroup === group && button.dataset.filterKey === key);
+          return btn?.dataset.baseLabel || btn?.textContent?.trim() || "";
+        };
+
+        const syncApplyLabel = (selection: typeof active) => {
+          if (!applyButton) return;
+          const count = cards.filter((card) => matches(card, selection)).length;
+          applyButton.textContent = isEn
+            ? (count === 1 ? "Show 1 tour" : `Show ${count} tours`)
+            : `Mostra ${count} tour`;
+        };
+
+        const syncButtons = (selection: typeof active, variant?: "inline" | "sheet") => {
+          buttons.forEach((button) => {
+            if (variant && button.dataset.filterVariant !== variant) return;
+            const group = button.dataset.filterGroup as keyof typeof active;
+            const key = button.dataset.filterKey || "all";
+            const selected = selection[group] === key;
+            const matchCount = key === "all"
+              ? cards.length
+              : cards.filter((card) => matches(card, { ...selection, [group]: key })).length;
+            const hasResults = matchCount > 0;
+            if (button.dataset.hasCountSuffix === "true" && button.dataset.baseLabel) {
+              const textHost = button.querySelector("span") ?? button;
+              textHost.textContent = `${button.dataset.baseLabel} (${matchCount})`;
+            }
+            button.disabled = !hasResults && !selected;
+            button.setAttribute("aria-disabled", button.disabled ? "true" : "false");
+            button.classList.toggle("is-active", selected);
+            button.setAttribute("aria-pressed", selected ? "true" : "false");
+          });
+          if (variant === "sheet" || !variant) {
+            syncApplyLabel(selection);
+          }
+        };
+
+        const syncSecondaryChips = () => {
+          if (!secondaryChipsWrap) return;
+          secondaryChipsWrap.innerHTML = "";
+          const groups: Array<keyof typeof active> = ["departure", "category", "duration"];
+          let rendered = 0;
+          groups.forEach((group) => {
+            if (group === quickGroup || active[group] === "all") return;
+            const label = getOptionLabel(group, active[group]);
+            if (!label) return;
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "mobile-quick-pill is-active is-secondary-chip";
+            chip.setAttribute("aria-label", isEn ? `Remove ${label} filter` : `Rimuovi filtro ${label}`);
+            chip.innerHTML = `<span>${label}</span><span aria-hidden="true">×</span>`;
+            chip.addEventListener("click", () => {
+              active[group] = "all";
+              expanded = false;
+              apply();
+            }, options);
+            secondaryChipsWrap.appendChild(chip);
+            rendered += 1;
+          });
+          secondaryChipsWrap.hidden = rendered === 0;
+        };
+
+          const syncDropdownLabels = () => {
         dropdowns.forEach((dd) => {
           const group = dd.dataset.dropdownGroup as keyof typeof active;
           const labelEl = dd.querySelector<HTMLElement>("[data-pill-label]");
@@ -385,6 +446,7 @@ const dropdownGroups = [
         syncButtons(active);
         syncDropdownLabels();
         syncMobileSummary();
+        syncSecondaryChips();
 
         if (resultsCount) {
           const unit = matchCount === 1 ? (this.dataset.resultOne || "risultato") : (this.dataset.resultMany || "risultati");
@@ -560,6 +622,9 @@ const dropdownGroups = [
     .has-mobile-sheet .mobile-quick-pill:hover:not(:disabled), .has-mobile-sheet .mobile-quick-pill:focus-visible:not(:disabled) { border-color: var(--ink); }
     .has-mobile-sheet .mobile-quick-pill.is-active { border-color: var(--link); background: rgb(0 113 235 / 8%); color: var(--link); font-weight: 650; }
     .has-mobile-sheet .mobile-quick-pill:disabled { opacity: .38; color: var(--ink-soft); cursor: not-allowed; }
+  .has-mobile-sheet .active-secondary-chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+  .has-mobile-sheet .active-secondary-chips[hidden] { display: none; }
+  .has-mobile-sheet .is-secondary-chip { gap: .4rem; }
     .has-mobile-sheet .mobile-filter-dialog[open] { display: block; position: fixed; inset: 0; width: min(520px, calc(100vw - 2rem)); max-width: none; max-height: min(86dvh, 46rem); margin: auto; padding: 1.25rem 1.35rem 1.25rem; overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 20px 56px rgb(0 0 0 / 22%); }
     .has-mobile-sheet .mobile-filter-dialog::backdrop { background: rgb(0 0 0 / 48%); backdrop-filter: blur(2px); }
     .has-mobile-sheet .mobile-filter-grip { display: none; }
