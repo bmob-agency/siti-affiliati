@@ -62,6 +62,25 @@ const hasCategoryOptions = categoryOptions.length > 1;
 const hasDurationOptions = durationOptions.length > 1;
 const groupCount = Number(hasDepartureOptions) + Number(hasCategoryOptions) + Number(hasDurationOptions);
 const singleGroup = groupCount === 1;
+    const quickGroup: "departure" | "category" | "duration" | null = hasDepartureOptions
+    ? "departure"
+    : hasCategoryOptions
+      ? "category"
+      : hasDurationOptions
+        ? "duration"
+        : null;
+    const quickOptions = quickGroup === "departure"
+    ? departureOptions
+    : quickGroup === "category"
+      ? categoryOptions
+      : quickGroup === "duration"
+        ? durationOptions
+        : [];
+    const quickAriaLabel = quickGroup === "departure"
+    ? departureAriaLabel
+    : quickGroup === "category"
+      ? categoryAriaLabel
+      : durationAriaLabel;
 
 const copy = en
   ? {
@@ -154,7 +173,22 @@ const dropdownGroups = [
               </svg>
               <span class="mobile-filter-count" data-filter-count hidden></span>
             </button>
-          <p class="mobile-filter-summary" data-filter-summary aria-live="polite">{mobileAllSummary}</p>
+          {quickGroup && quickOptions.length > 1 && (
+              <div class="mobile-quick-filters" role="group" aria-label={quickAriaLabel}>
+                {quickOptions.map((option, index) => (
+                  <button
+                    type="button"
+                    class:list={["mobile-quick-pill", index === 0 && "is-active"]}
+                    data-filter-group={quickGroup}
+                    data-filter-key={option.key}
+                    data-filter-variant="inline"
+                    aria-pressed={index === 0 ? "true" : "false"}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            )}
         </div>
         <dialog class="mobile-filter-dialog" id="mobile-tour-filter-dialog" data-filter-dialog aria-labelledby="mobile-tour-filter-title">
           <div class="mobile-filter-grip" aria-hidden="true"></div>
@@ -515,7 +549,12 @@ const dropdownGroups = [
     .has-mobile-sheet .mobile-filter-open { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .35rem; min-width: 44px; min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 .9rem/1.2 var(--font-body); cursor: pointer; }
     .has-mobile-sheet .mobile-filter-open:hover, .has-mobile-sheet .mobile-filter-open:focus-visible { border-color: var(--ink); }
     .has-mobile-sheet .mobile-filter-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding-inline: .25rem; border-radius: 999px; background: var(--link); color: #fff; font: 700 .75rem/1 var(--font-body); }
-    .has-mobile-sheet .mobile-filter-summary { min-width: 0; margin: 0; overflow: hidden; color: var(--ink-soft); font-size: .82rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+    .has-mobile-sheet .mobile-quick-filters { display: flex; flex: 1 1 auto; align-items: center; gap: .45rem; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-block: 2px; }
+      .has-mobile-sheet .mobile-quick-filters::-webkit-scrollbar { display: none; }
+      .has-mobile-sheet .mobile-quick-pill { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: .45rem .9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 500 .88rem/1.2 var(--font-body); white-space: nowrap; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+      .has-mobile-sheet .mobile-quick-pill:hover:not(:disabled), .has-mobile-sheet .mobile-quick-pill:focus-visible:not(:disabled) { border-color: var(--ink); }
+      .has-mobile-sheet .mobile-quick-pill.is-active { border-color: var(--link); background: rgb(0 113 235 / 8%); color: var(--link); font-weight: 650; }
+      .has-mobile-sheet .mobile-quick-pill:disabled { opacity: .38; color: var(--ink-soft); cursor: not-allowed; }
     .has-mobile-sheet .mobile-filter-dialog[open] { display: block; position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: min(86dvh, 52rem); margin: 0; padding: .75rem 1rem calc(1rem + env(safe-area-inset-bottom)); overflow-y: auto; border: 0; border-radius: 18px 18px 0 0; background: var(--paper); color: var(--ink); box-shadow: 0 -16px 48px rgb(0 0 0 / 18%); }
     .has-mobile-sheet .mobile-filter-dialog::backdrop { background: rgb(0 0 0 / 48%); backdrop-filter: blur(2px); }
     .has-mobile-sheet .mobile-filter-grip { width: 2.5rem; height: .25rem; margin: 0 auto .9rem; border-radius: 999px; background: var(--line); }
