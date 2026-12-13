@@ -626,7 +626,8 @@ const dropdownGroups = [
     .has-mobile-sheet .mobile-quick-pill:disabled { opacity: .38; color: var(--ink-soft); cursor: not-allowed; }
   .has-mobile-sheet .active-secondary-chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
   .has-mobile-sheet .active-secondary-chips[hidden] { display: none; }
-  .has-mobile-sheet .is-secondary-chip { gap: .4rem; }
+  .has-mobile-sheet .active-secondary-chips :global(.is-secondary-chip) { appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 40px; padding: .45rem .95rem; border: 1px solid var(--link); border-radius: 999px; background: rgb(0 113 235 / 8%); color: var(--link); font: 650 .88rem/1.2 var(--font-body); white-space: nowrap; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+  .has-mobile-sheet .active-secondary-chips :global(.is-secondary-chip:hover), .has-mobile-sheet .active-secondary-chips :global(.is-secondary-chip:focus-visible) { border-color: var(--ink); }
     .has-mobile-sheet .mobile-filter-dialog[open] { display: block; position: fixed; inset: 0; width: min(520px, calc(100vw - 2rem)); max-width: none; max-height: min(86dvh, 46rem); margin: auto; padding: 1.25rem 1.35rem 1.25rem; overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 20px 56px rgb(0 0 0 / 22%); }
     .has-mobile-sheet .mobile-filter-dialog::backdrop { background: rgb(0 0 0 / 48%); backdrop-filter: blur(2px); }
     .has-mobile-sheet .mobile-filter-grip { display: none; }
