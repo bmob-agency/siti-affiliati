@@ -7,6 +7,10 @@ interface Experience {
   meta?: string;
   photo: string;
   photoAlt?: string;
+  photoSrcSet?: string;
+  photoSizes?: string;
+  eager?: boolean;
+  priority?: "high" | "auto";
   href: string;
   price: string;
   rating: number | null;
@@ -20,9 +24,10 @@ interface Experience {
 
 interface Props {
   items: readonly Experience[];
+  eagerCount?: number;
 }
 
-const { items } = Astro.props;
+const { items, eagerCount = 0 } = Astro.props;
 const sortedItems = items
   .map((item, index) => ({ item, index }))
   .sort((first, second) => second.item.reviewCount - first.item.reviewCount || first.index - second.index)
@@ -30,7 +35,13 @@ const sortedItems = items
 ---
 
 <div class="static-experience-grid">
-  {sortedItems.map((item) => <StaticExperienceCard {...item} />)}
+  {sortedItems.map((item, index) => (
+    <StaticExperienceCard
+      {...item}
+      eager={item.eager ?? index < eagerCount}
+      priority={item.priority ?? (eagerCount > 0 && index === 0 ? "high" : undefined)}
+    />
+  ))}
 </div>
 
 <style>
