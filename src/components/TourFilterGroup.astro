@@ -13,19 +13,20 @@ interface Props {
 }
 
 const { heading, ariaLabel, options, group, variant } = Astro.props;
+const selectableOptions = options.filter((option) => option.key !== "all");
 ---
 
 <div class:list={["tour-filter-group", variant === "inline" ? "is-inline-group" : "is-sheet-group"]} role="group" aria-label={ariaLabel}>
   <p class="tour-filter-heading">{heading}</p>
   <div class="tour-filter-pills">
-    {options.map((option, index) => (
+    {selectableOptions.map((option) => (
       <button
         type="button"
-        class:list={["tour-filter-pill", index === 0 && "is-active"]}
+        class="tour-filter-pill"
         data-filter-group={group}
         data-filter-key={option.key}
         data-filter-variant={variant}
-        aria-pressed={index === 0 ? "true" : "false"}
+        aria-pressed="false"
       >
         {option.label}
       </button>
