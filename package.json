@@ -1,6 +1,6 @@
 {
   "name": "@workspace/landing-ui",
-  "version": "1.1.59",
+  "version": "1.1.60",
   "type": "module",
   "exports": {
     "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
@@ -30,7 +30,8 @@
     "./types/meeting-points": "./src/types/meeting-points.ts",
     "./styles/fonts.css": "./src/styles/fonts.css",
     "./styles/portable.css": "./src/styles/portable.css",
-    "./styles/guide-index.css": "./src/styles/guide-index.css"
+    "./styles/guide-index.css": "./src/styles/guide-index.css",
+    "./StickyTourCta.astro": "./src/components/StickyTourCta.astro"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"
