@@ -57,9 +57,12 @@ const {
 } = Astro.props;
 
 const en = lang === "en";
-const hasDepartureOptions = departureOptions.length > 1;
-const hasCategoryOptions = categoryOptions.length > 1;
-const hasDurationOptions = durationOptions.length > 1;
+const cleanDepartureOptions = departureOptions.filter((option) => option.key !== "all");
+    const cleanCategoryOptions = categoryOptions.filter((option) => option.key !== "all");
+    const cleanDurationOptions = durationOptions.filter((option) => option.key !== "all");
+    const hasDepartureOptions = cleanDepartureOptions.length > 0;
+    const hasCategoryOptions = cleanCategoryOptions.length > 0;
+    const hasDurationOptions = cleanDurationOptions.length > 0;
 const groupCount = Number(hasDepartureOptions) + Number(hasCategoryOptions) + Number(hasDurationOptions);
 const singleGroup = groupCount === 1;
     const quickGroup: "departure" | "category" | "duration" | null = hasDepartureOptions
@@ -417,11 +420,11 @@ const dropdownGroups = [
           const group = button.dataset.filterGroup as keyof typeof active;
           const key = button.dataset.filterKey || "all";
           if (button.dataset.filterVariant === "sheet") {
-            draft[group] = key;
-            syncButtons(draft, "sheet");
-            return;
-          }
-          active[group] = key;
+              draft[group] = draft[group] === key ? "all" : key;
+              syncButtons(draft, "sheet");
+              return;
+            }
+            active[group] = active[group] === key ? "all" : key;
           expanded = false;
           closeOtherDropdowns();
           apply();
