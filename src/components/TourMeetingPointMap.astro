@@ -98,16 +98,6 @@ const compactDistanceLabel = (label: string) =>
                         <p class="meeting-map-place-note">{variableLabel}</p>
                       )}
                       {place.precision === "area" && <small>{areaNote}</small>}
-                      {place.distances && place.distances.length > 0 && (
-                        <dl class="meeting-map-distances" aria-label={distancesLabel}>
-                          {place.distances.map((distance) => (
-                            <div title={`${distance.label}: ${distance.text}`}>
-                              <dt>{compactDistanceLabel(distance.label)}</dt>
-                              <dd>{compactDistanceText(distance.text)}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      )}
                       <div class="meeting-map-place-tours">
                         <ul>
                           {place.tours.map((tour) => (
@@ -193,17 +183,6 @@ const compactDistanceLabel = (label: string) =>
   function popupContent(place: MeetingPlace, labels: MapLabels, latitude: number, longitude: number) {
     const popup = element("div", "meeting-map-popup");
     popup.append(element("strong", undefined, place.name), element("p", undefined, place.address ?? ""));
-
-    if (place.distances?.length) {
-      const list = element("dl", "meeting-map-popup-distances");
-      if (labels.distances) list.setAttribute("aria-label", labels.distances);
-      for (const distance of place.distances) {
-        const row = element("div");
-        row.append(element("dt", undefined, distance.label), element("dd", undefined, distance.text));
-        list.append(row);
-      }
-      popup.append(list);
-    }
 
     const tours = element("div", "meeting-map-popup-tours");
     tours.append(element("span", undefined, `${labels.tours} (${place.tours.length})`));
