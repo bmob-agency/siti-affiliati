@@ -28,7 +28,7 @@ const {
 
 function toThumbUrl(url: string): string {
   if (!/^https:\/\/cdn\.getyourguide\.com\/image\//.test(url)) return url;
-  return url.replace(/((?:^|[,/]|%2C)width=)\d+/, "$1160");
+  return url.replace(/((?:^|[,/]|%2C)(?:width|w)=)\d+/, "$1160");
 }
 const thumbPhoto = toThumbUrl(photo);
 ---
@@ -102,7 +102,7 @@ const thumbPhoto = toThumbUrl(photo);
       const nextTitle = firstVisible?.dataset.tourTitle || stickyLink.dataset.defaultTitle || "";
       const rawPhoto = firstVisible?.dataset.tourPhoto || stickyLink.dataset.defaultPhoto || "";
       const nextPhoto = /^https:\/\/cdn\.getyourguide\.com\/image\//.test(rawPhoto)
-        ? rawPhoto.replace(/((?:^|[,/]|%2C)width=)\d+/, "$1160")
+        ? rawPhoto.replace(/((?:^|[,/]|%2C)(?:width|w)=)\d+/, "$1160")
         : rawPhoto;
       const nextPrice = firstVisible?.dataset.tourPrice || stickyLink.dataset.defaultPrice || "";
       if (nextHref) stickyLink.href = nextHref;
