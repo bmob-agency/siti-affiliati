@@ -277,7 +277,7 @@ const dropdownGroups = [
       const initialVisible = Number(this.dataset.initialVisible || "19");
       const active = { departure: "all", category: "all", duration: "all" };
       let draft = { ...active };
-      let expanded = false;
+      let visibleLimit = initialVisible;
       let sortMode = sortSelect?.value || "reviews";
 
       const isAll = () => active.departure === "all" && active.category === "all" && active.duration === "all";
@@ -361,7 +361,7 @@ const dropdownGroups = [
             chip.innerHTML = `<span>${label}</span><span aria-hidden="true">×</span>`;
             chip.addEventListener("click", () => {
               active[group] = "all";
-              expanded = false;
+              visibleLimit = initialVisible;
               apply();
             }, options);
             secondaryChipsWrap.appendChild(chip);
@@ -439,7 +439,7 @@ const dropdownGroups = [
           }
           matchCount += 1;
           card.hidden = false;
-          const collapsed = isAll() && sortMode === "reviews" && !expanded && matchCount > initialVisible;
+          const collapsed = matchCount > visibleLimit;
           card.classList.toggle("is-collapsed", collapsed);
         });
 
@@ -454,12 +454,17 @@ const dropdownGroups = [
         }
 
         if (expandWrap && expandButton) {
-          const needsToggle = isAll() && sortMode === "reviews" && matchCount > initialVisible;
+          const needsToggle = matchCount > initialVisible;
+          const remaining = Math.max(0, matchCount - visibleLimit);
+          const nextStep = Math.min(initialVisible, remaining);
+          const fullyExpanded = remaining === 0;
           expandWrap.hidden = !needsToggle;
-          expandButton.setAttribute("aria-expanded", expanded ? "true" : "false");
-          expandButton.textContent = expanded
-            ? (expandButton.dataset.labelLess || this.dataset.labelLess || "")
-            : (expandButton.dataset.labelMore || this.dataset.labelMore || "");
+          expandButton.setAttribute("aria-expanded", fullyExpanded ? "true" : "false");
+          expandButton.textContent = fullyExpanded
+            ? (expandButton.dataset.labelLess || this.dataset.labelLess || (isEn ? "Show fewer tours" : "Mostra meno tour"))
+            : (isEn
+              ? (nextStep === 1 ? "Show 1 more tour" : `Show ${nextStep} more tours`)
+              : (nextStep === 1 ? "Mostra 1 altro tour" : `Mostra altri ${nextStep} tour`));
         }
       };
 
@@ -489,7 +494,7 @@ const dropdownGroups = [
               return;
             }
             active[group] = active[group] === key ? "all" : key;
-          expanded = false;
+          visibleLimit = initialVisible;
           closeOtherDropdowns();
           apply();
         }, options);
@@ -500,7 +505,7 @@ const dropdownGroups = [
           active.departure = "all";
           active.category = "all";
           active.duration = "all";
-          expanded = false;
+          visibleLimit = initialVisible;
           closeOtherDropdowns();
           apply();
         }, options);
@@ -538,13 +543,14 @@ const dropdownGroups = [
         active.departure = draft.departure;
         active.category = draft.category;
         active.duration = draft.duration;
-        expanded = false;
+        visibleLimit = initialVisible;
         apply();
         dialog?.close();
       }, options);
 
       expandButton?.addEventListener("click", () => {
-        expanded = !expanded;
+        const totalMatches = cards.filter((card) => matches(card)).length;
+        visibleLimit = visibleLimit >= totalMatches ? initialVisible : visibleLimit + initialVisible;
         apply();
       }, options);
 
@@ -556,7 +562,7 @@ const dropdownGroups = [
           event.preventDefault();
           if (category) active.category = category;
           if (departure) active.departure = departure;
-          expanded = false;
+          visibleLimit = initialVisible;
           apply();
           if (location.hash !== "#esperienze") history.pushState(null, "", "#esperienze");
           section.scrollIntoView({
