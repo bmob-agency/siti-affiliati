@@ -48,9 +48,9 @@ const {
 
 function buildGygSrcSet(url: string): string | undefined {
   if (!/^https:\/\/cdn\.getyourguide\.com\/image\//.test(url)) return undefined;
-  if (!/(?:^|[,/]|%2C)width=\d+/.test(url)) return undefined;
+  if (!/(?:^|[,/]|%2C)(?:width|w)=\d+/.test(url)) return undefined;
   return [400, 800, 1200]
-    .map((w) => `${url.replace(/((?:^|[,/]|%2C)width=)\d+/, `$1${w}`)} ${w}w`)
+    .map((w) => `${url.replace(/((?:^|[,/]|%2C)(?:width|w)=)\d+/, `$1${w}`)} ${w}w`)
     .join(", ");
 }
 
