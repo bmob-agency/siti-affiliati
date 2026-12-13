@@ -70,11 +70,11 @@ const singleGroup = groupCount === 1;
         ? "duration"
         : null;
     const quickOptions = quickGroup === "departure"
-    ? departureOptions
+    ? cleanDepartureOptions
     : quickGroup === "category"
-      ? categoryOptions
+      ? cleanCategoryOptions
       : quickGroup === "duration"
-        ? durationOptions
+        ? cleanDurationOptions
         : [];
     const quickAriaLabel = quickGroup === "departure"
     ? departureAriaLabel
@@ -106,13 +106,13 @@ const copy = en
 
 const dropdownGroups = [
   ...(hasDepartureOptions
-    ? [{ group: "departure" as const, heading: departureHeading, ariaLabel: departureAriaLabel, options: departureOptions }]
+    ? [{ group: "departure" as const, heading: departureHeading, ariaLabel: departureAriaLabel, options: cleanDepartureOptions }]
     : []),
   ...(hasCategoryOptions
-    ? [{ group: "category" as const, heading: categoryHeading, ariaLabel: categoryAriaLabel, options: categoryOptions }]
+    ? [{ group: "category" as const, heading: categoryHeading, ariaLabel: categoryAriaLabel, options: cleanCategoryOptions }]
     : []),
   ...(hasDurationOptions
-    ? [{ group: "duration" as const, heading: durationHeading, ariaLabel: durationAriaLabel, options: durationOptions }]
+    ? [{ group: "duration" as const, heading: durationHeading, ariaLabel: durationAriaLabel, options: cleanDurationOptions }]
     : []),
 ];
 ---
@@ -142,11 +142,11 @@ const dropdownGroups = [
               {options.map((option, index) => (
                 <button
                   type="button"
-                  class:list={["filter-menu-option", index === 0 && "is-active"]}
+                  class="filter-menu-option"
                   data-filter-group={group}
                   data-filter-key={option.key}
                   data-filter-variant="inline"
-                  aria-pressed={index === 0 ? "true" : "false"}
+                  aria-pressed="false"
                 >
                   <span>{option.label}</span>
                   <svg class="filter-menu-check" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
@@ -173,16 +173,16 @@ const dropdownGroups = [
               </svg>
               <span class="mobile-filter-count" data-filter-count hidden></span>
             </button>
-          {quickGroup && quickOptions.length > 1 && (
+          {quickGroup && quickOptions.length > 0 && (
               <div class="mobile-quick-filters" role="group" aria-label={quickAriaLabel}>
                 {quickOptions.map((option, index) => (
                   <button
                     type="button"
-                    class:list={["mobile-quick-pill", index === 0 && "is-active"]}
+                    class="mobile-quick-pill"
                     data-filter-group={quickGroup}
                     data-filter-key={option.key}
                     data-filter-variant="inline"
-                    aria-pressed={index === 0 ? "true" : "false"}
+                    aria-pressed="false"
                   >
                     {option.label}
                   </button>
@@ -200,9 +200,9 @@ const dropdownGroups = [
             <button type="button" class="mobile-filter-close" data-filter-close aria-label={mobileCloseLabel}>×</button>
           </header>
           <div class="tour-filter-groups mobile-filter-groups" data-filter-variant="sheet">
-            {hasDepartureOptions && <TourFilterGroup group="departure" variant="sheet" heading={departureHeading} ariaLabel={departureAriaLabel} options={departureOptions} />}
-            {hasCategoryOptions && <TourFilterGroup group="category" variant="sheet" heading={categoryHeading} ariaLabel={categoryAriaLabel} options={categoryOptions} />}
-            {hasDurationOptions && <TourFilterGroup group="duration" variant="sheet" heading={durationHeading} ariaLabel={durationAriaLabel} options={durationOptions} />}
+            {hasDepartureOptions && <TourFilterGroup group="departure" variant="sheet" heading={departureHeading} ariaLabel={departureAriaLabel} options={cleanDepartureOptions} />}
+            {hasCategoryOptions && <TourFilterGroup group="category" variant="sheet" heading={categoryHeading} ariaLabel={categoryAriaLabel} options={cleanCategoryOptions} />}
+            {hasDurationOptions && <TourFilterGroup group="duration" variant="sheet" heading={durationHeading} ariaLabel={durationAriaLabel} options={cleanDurationOptions} />}
           </div>
           <footer class="mobile-filter-actions">
             <button type="button" class="mobile-filter-reset" data-filter-reset>{mobileResetLabel}</button>
