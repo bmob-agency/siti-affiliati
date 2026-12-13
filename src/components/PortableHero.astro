@@ -4,7 +4,7 @@
 // Lo slot accoglie la CTA principale. Non inserire prezzi, valutazioni o nomi di partner in questi campi.
 interface Props {
   h1: string;
-  answer: string;
+  answer?: string;
   kicker?: string;
   note?: string;
 }
@@ -14,7 +14,7 @@ const { h1, answer, kicker, note } = Astro.props;
   <div class="lp-hero-in">
     {kicker && <p class="kicker">{kicker}</p>}
     <h1>{h1}</h1>
-    <p class="lp-answer">{answer}</p>
+    {answer && <p class="lp-answer">{answer}</p>}
     <slot />
     {note && <p class="lp-hero-note">{note}</p>}
   </div>
