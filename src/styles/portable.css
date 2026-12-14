@@ -161,3 +161,31 @@ main img, .lp-hero img, figure img, .pc-media img { border-radius: var(--r); }
 .lp-back-link:hover, .lp-back-link:focus-visible { color: var(--link-hover); text-decoration: underline; text-underline-offset: 0.2em; }
 .lp-subpage-head h1 { margin: 0; color: var(--ink); font-family: var(--font-display, var(--font-body)); font-size: clamp(1.65rem, 3.2vw, 2.35rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; }
 .lp-subpage-catalog { padding-top: 0.35rem; }
+
+    /* Defer layout & paint of below-the-fold sections for faster LCP and INP */
+    #operatori,
+    #tipologie,
+    #partenza:not(:has([data-tour-meeting-map])),
+    #itinerari,
+    #territorio,
+    #preparare,
+    #come-arrivare,
+    #come-scegliere,
+    #confronta-tour,
+    #faq,
+    .cross-links-section,
+    .source-links,
+    .final-activity-cta {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 560px;
+    }
+
+    #confronta-tour,
+    #faq {
+    contain-intrinsic-size: auto 900px;
+    }
+
+    .final-activity-cta {
+    contain-intrinsic-size: auto 420px;
+    }
+    
