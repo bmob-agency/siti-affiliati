@@ -22,6 +22,7 @@ interface Props {
   departures?: readonly HeaderNavItem[];
   categories?: readonly HeaderNavItem[];
   allToursHref?: string;
+  departuresHref?: string;
   totalTours?: number;
 }
 
@@ -38,32 +39,44 @@ const {
   departures = [],
   categories = [],
   allToursHref = "#esperienze",
-  totalTours,
+  departuresHref = "#partenza",
 } = Astro.props;
 
 const en = lang === "en";
+const switchHref = en ? itHref : enHref;
+const switchCode = en ? "IT" : "EN";
+const switchLang = en ? "it" : "en";
+const switchHreflang = en ? "it-IT" : "en-US";
+const hasActiveDeparture = departures.some((item) => item.current);
+const hasActiveCategory = categories.some((item) => item.current);
+const mobileBrandLabel = brandLead ? brandLead.charAt(0).toUpperCase() + brandLead.slice(1) : brandLabel;
+
 const copy = en
   ? {
       departures: "Departures",
+      mobileDepartures: "Departures",
       types: "Tour types",
+      mobileTypes: "Types",
       allTours: "All tours",
-      mobileTours: "Tours",
-      openMenu: "Open menu",
-      closeMenu: "Close menu",
+      viewMap: "View boarding points map",
+      close: "Close",
       navLabel: "Main navigation",
+      mobileNavLabel: "Quick navigation",
       langLabel: langLabel ?? "Language",
-      drawerCta: typeof totalTours === "number" && totalTours > 0 ? `Explore all ${totalTours} tours →` : "Explore all tours →",
+      switchAria: "Switch to Italian",
     }
   : {
       departures: "Partenze",
+      mobileDepartures: "Partenze",
       types: "Tipologie",
+      mobileTypes: "Tipologie",
       allTours: "Tutti i tour",
-      mobileTours: "Tour",
-      openMenu: "Apri il menù",
-      closeMenu: "Chiudi il menù",
+      viewMap: "Vedi mappa dei punti d’imbarco",
+      close: "Chiudi",
       navLabel: "Navigazione principale",
+      mobileNavLabel: "Navigazione rapida",
       langLabel: langLabel ?? "Lingua",
-      drawerCta: typeof totalTours === "number" && totalTours > 0 ? `Esplora tutti i ${totalTours} tour →` : "Esplora tutti i tour →",
+      switchAria: "Passa alla versione inglese",
     };
 ---
 <header class="site-header" id="site-header" data-site-header>
@@ -134,93 +147,161 @@ const copy = en
         <a href={itHref} lang="it" hreflang="it-IT" aria-current={lang === "it" ? "page" : undefined}>IT</a>
         <a href={enHref} lang="en" hreflang="en-US" aria-current={lang === "en" ? "page" : undefined}>EN</a>
       </nav>
-
-      <a class="mobile-tour-pill" href={allToursHref}>{copy.mobileTours}</a>
-      <button
-        type="button"
-        class="mobile-menu-btn"
-        data-open-site-menu
-        aria-haspopup="dialog"
-        aria-controls="site-menu-dialog"
-        aria-expanded="false"
-        aria-label={copy.openMenu}
-      >
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-          <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-        </svg>
-      </button>
     </div>
+
+    <nav class="mobile-icon-bar" aria-label={copy.mobileNavLabel}>
+      <a class="mobile-icon-item mobile-icon-item--brand" href={homeHref} aria-label={brandLabel}>
+        <img class="mobile-brand-icon" src={iconSrc} width="20" height="20" alt="" aria-hidden="true" />
+        <span>{mobileBrandLabel}</span>
+      </a>
+      {departures.length > 0 ? (
+        <button
+          type="button"
+          class:list={["mobile-icon-item", hasActiveDeparture && "is-active"]}
+          data-open-mobile-sheet="mobile-sheet-departures"
+          aria-haspopup="dialog"
+          aria-controls="mobile-sheet-departures"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" />
+            <circle cx="12" cy="11" r="2.2" />
+          </svg>
+          <span>{copy.mobileDepartures}</span>
+        </button>
+      ) : (
+        <a class="mobile-icon-item" href={departuresHref}>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" />
+            <circle cx="12" cy="11" r="2.2" />
+          </svg>
+          <span>{copy.mobileDepartures}</span>
+        </a>
+      )}
+      {categories.length > 0 ? (
+        <button
+          type="button"
+          class:list={["mobile-icon-item", hasActiveCategory && "is-active"]}
+          data-open-mobile-sheet="mobile-sheet-categories"
+          aria-haspopup="dialog"
+          aria-controls="mobile-sheet-categories"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+            <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+            <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+          </svg>
+          <span>{copy.mobileTypes}</span>
+        </button>
+      ) : (
+        <a class="mobile-icon-item" href={allToursHref}>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+            <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+            <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+          </svg>
+          <span>{copy.mobileTypes}</span>
+        </a>
+      )}
+      <a
+        class="mobile-icon-item"
+        href={switchHref}
+        lang={switchLang}
+        hreflang={switchHreflang}
+        aria-label={copy.switchAria}
+      >
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18" />
+        </svg>
+        <span>{switchCode}</span>
+      </a>
+    </nav>
   </div>
 </header>
 
-<dialog id="site-menu-dialog" class="site-drawer" aria-labelledby="site-menu-title">
-  <div class="site-drawer-panel">
-    <div class="site-drawer-head">
-      <span id="site-menu-title" class="site-drawer-brand">{brandLabel}</span>
-      <button type="button" class="site-drawer-close" data-close-site-menu aria-label={copy.closeMenu}>✕</button>
-    </div>
-
-    <nav class="site-drawer-nav" aria-label={copy.navLabel}>
-      {departures.length > 0 && (
-        <div class="site-drawer-group">
-          <p class="site-drawer-heading">{copy.departures}</p>
-          <ul class="site-drawer-list">
-            {departures.map((item) => (
-              <li>
-                <a
-                  href={item.href ?? allToursHref}
-                  aria-current={item.current ? "page" : undefined}
-                  data-tour-filter-trigger={item.href ? undefined : item.filter}
-                >
-                  <span>{item.label}</span>
-                  {typeof item.count === "number" && <span class="site-nav-count">{item.count}</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {categories.length > 0 && (
-        <div class="site-drawer-group">
-          <p class="site-drawer-heading">{copy.types}</p>
-          <ul class="site-drawer-list">
-            {categories.map((item) => (
-              <li>
-                <a
-                  href={item.href ?? allToursHref}
-                  aria-current={item.current ? "page" : undefined}
-                  data-tour-filter-trigger={item.href ? undefined : item.filter}
-                >
-                  <span>{item.label}</span>
-                  {typeof item.count === "number" && <span class="site-nav-count">{item.count}</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </nav>
-
-    <div class="site-drawer-foot">
-      <a class="site-drawer-cta" href={allToursHref}>{copy.drawerCta}</a>
-      <div class="site-drawer-lang" role="group" aria-label={copy.langLabel}>
-        <a href={itHref} lang="it" hreflang="it-IT" aria-current={lang === "it" ? "page" : undefined}>Italiano</a>
-        <a href={enHref} lang="en" hreflang="en-US" aria-current={lang === "en" ? "page" : undefined}>English</a>
+{departures.length > 0 && (
+  <dialog id="mobile-sheet-departures" class="mobile-nav-sheet" aria-labelledby="mobile-sheet-departures-title">
+    <div class="mobile-nav-sheet-panel">
+      <div class="mobile-nav-sheet-head">
+        <h2 id="mobile-sheet-departures-title">{copy.departures}</h2>
+        <button type="button" class="mobile-nav-sheet-close" data-close-mobile-sheet aria-label={copy.close}>✕</button>
+      </div>
+      <ul class="mobile-nav-sheet-list">
+        {departures.map((item) => (
+          <li>
+            <a
+              href={item.href ?? departuresHref}
+              aria-current={item.current ? "page" : undefined}
+              data-tour-filter-trigger={item.href ? undefined : item.filter}
+            >
+              <span>{item.label}</span>
+              {typeof item.count === "number" && <span class="site-nav-count">{item.count}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="mobile-nav-sheet-foot">
+        <a class="mobile-nav-sheet-cta" href={departuresHref}>{copy.viewMap} →</a>
       </div>
     </div>
-  </div>
-</dialog>
+  </dialog>
+)}
+
+{categories.length > 0 && (
+  <dialog id="mobile-sheet-categories" class="mobile-nav-sheet" aria-labelledby="mobile-sheet-categories-title">
+    <div class="mobile-nav-sheet-panel">
+      <div class="mobile-nav-sheet-head">
+        <h2 id="mobile-sheet-categories-title">{copy.types}</h2>
+        <button type="button" class="mobile-nav-sheet-close" data-close-mobile-sheet aria-label={copy.close}>✕</button>
+      </div>
+      <ul class="mobile-nav-sheet-list">
+        {categories.map((item) => (
+          <li>
+            <a
+              href={item.href ?? allToursHref}
+              aria-current={item.current ? "page" : undefined}
+              data-tour-filter-trigger={item.href ? undefined : item.filter}
+            >
+              <span>{item.label}</span>
+              {typeof item.count === "number" && <span class="site-nav-count">{item.count}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="mobile-nav-sheet-foot">
+        <a class="mobile-nav-sheet-cta" href={allToursHref}>{copy.allTours} →</a>
+      </div>
+    </div>
+  </dialog>
+)}
 
 <script>
-  const header = document.querySelector("[data-site-header]");
+  const header = document.querySelector<HTMLElement>("[data-site-header]");
+  const dropdowns = Array.from(document.querySelectorAll("[data-header-dropdown]"));
+
   if (header) {
-    const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY);
+      header.classList.toggle("is-scrolled", y > 8);
+      const anyOpen = dropdowns.some((dd) => dd.hasAttribute("open"));
+      if (y <= 16 || anyOpen) {
+        header.classList.remove("is-hidden");
+      } else if (y > lastY + 6 && y > 64) {
+        header.classList.add("is-hidden");
+      } else if (y < lastY - 4) {
+        header.classList.remove("is-hidden");
+      }
+      lastY = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
-  const dropdowns = Array.from(document.querySelectorAll("[data-header-dropdown]"));
   for (const dd of dropdowns) {
     dd.addEventListener("toggle", () => {
       if (dd.hasAttribute("open")) {
@@ -243,23 +324,29 @@ const copy = en
     });
   });
 
-  const menuDialog = document.getElementById("site-menu-dialog");
-  const menuOpen = document.querySelector("[data-open-site-menu]");
-  const menuClose = menuDialog?.querySelector("[data-close-site-menu]");
-  if (menuDialog instanceof HTMLDialogElement && menuOpen) {
-    menuOpen.addEventListener("click", () => {
-      if (!menuDialog.open) {
-        menuDialog.showModal();
-        menuOpen.setAttribute("aria-expanded", "true");
+  document.querySelectorAll<HTMLButtonElement>("[data-open-mobile-sheet]").forEach((btn) => {
+    const sheetId = btn.dataset.openMobileSheet;
+    if (!sheetId) return;
+    const dialog = document.getElementById(sheetId);
+    if (!(dialog instanceof HTMLDialogElement)) return;
+
+    btn.addEventListener("click", () => {
+      if (!dialog.open) {
+        dialog.showModal();
+        btn.setAttribute("aria-expanded", "true");
       }
     });
-    menuClose?.addEventListener("click", () => menuDialog.close());
-    menuDialog.addEventListener("close", () => menuOpen.setAttribute("aria-expanded", "false"));
-    menuDialog.addEventListener("click", (event) => {
-      if (event.target === menuDialog) menuDialog.close();
+
+    dialog.querySelectorAll("[data-close-mobile-sheet], a").forEach((el) => {
+      el.addEventListener("click", () => dialog.close());
     });
-    menuDialog.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => menuDialog.close());
+
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
     });
-  }
+
+    dialog.addEventListener("close", () => {
+      btn.setAttribute("aria-expanded", "false");
+    });
+  });
 </script>
