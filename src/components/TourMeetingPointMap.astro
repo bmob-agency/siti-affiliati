@@ -316,6 +316,12 @@ const compactDistanceLabel = (label: string) =>
 </script>
 
 <style>
+  :global(main) > .meeting-map {
+    box-sizing: border-box;
+    width: min(var(--max, 1180px), 100% - 2.25rem);
+    margin-inline: auto;
+  }
+
   .meeting-map { margin-top: 2rem; }
   .meeting-map-heading { margin-bottom: 1.15rem; }
   .meeting-map-heading h2 { margin: 0 0 .5rem; max-width: none; color: var(--ink); font-family: var(--font-display, var(--font-body)); font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 600; letter-spacing: -.025em; line-height: 1.15; text-wrap: wrap; }
