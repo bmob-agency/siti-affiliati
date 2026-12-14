@@ -70,11 +70,19 @@ export function createStaticServer(root = defaultRoot, base = "/") {
           res.end();
           return;
         }
+        const relPath = pathname.slice(prefix.length);
+        const cacheControl = relPath.startsWith("/_astro/")
+          ? "public, max-age=31536000, immutable"
+          : (relPath.startsWith("/images/") || relPath === "/favicon.svg")
+            ? "public, max-age=604800"
+            : "no-cache";
         res.writeHead(200, {
           "Content-Type": mime[extname(file).toLowerCase()] ?? "application/octet-stream",
           "Content-Length": info.size,
-          "Cache-Control": "no-cache",
+          "Cache-Control": cacheControl,
           "X-Content-Type-Options": "nosniff",
+          "Referrer-Policy": "strict-origin-when-cross-origin",
+          "X-Frame-Options": "SAMEORIGIN",
         });
         if (req.method === "HEAD") {
           res.end();
