@@ -41,6 +41,8 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 
 `StaticExperienceGrid.astro` ordina le card statiche per `reviewCount` decrescente, mantenendo l’ordine iniziale a parità di conteggio. La griglia passa ogni attività a `StaticExperienceCard.astro` (che rispetta `[hidden]` e `.is-collapsed`, genera automaticamente `srcset` 400w/800w/1200w e `sizes` sulle immagini CDN GetYourGuide e supporta `eager`/`priority="high"` tramite `eagerCount` sulla griglia per migliorare l’LCP sopra la piega delle sottopagine) e si adatta a desktop, tablet e mobile.
 
+**Foto dei tour GetYourGuide (obbligatorio)**: i JSON dei listing contengono spesso URL nel vecchio formato `https://cdn.getyourguide.com/img/tour/<file>/68.jpg` (una sola dimensione, nessun `srcset`). Prima di passarli alle card convertirli sempre nel formato ridimensionabile `https://cdn.getyourguide.com/image/format=auto,quality=60,width=800,dpr=1/tour_img/<file>` (senza `height`, così le varianti 400w/800w/1200w generate da `StaticExperienceCard.astro` restano proporzionate e il CDN serve WebP/AVIF in automatico). Per le miniature di `TourTypeCards.astro` (circa 112 px) usare `width=240`. Le foto editoriali locali vanno servite in WebP con due larghezze (640w e 1280w) tramite `srcSet` con percorsi assoluti (`/images/...`); per `og:image` mantenere un JPEG.
+
 ## Ordine canonico delle sezioni di pagina
 
 Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (omettendo solo i blocchi opzionali non configurati per la destinazione):
@@ -129,5 +131,6 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
     - [ ] **Card statiche e filtri puliti**: `meta` della card con **solo la durata** (mai città, località, porto o punto di partenza, tipo di barca o diciture di prelievo/navetta); **Prelievo in hotel** / **Hotel pickup** solo nel pannello filtri `categoryOptions`, mai tra le pillole rapide delle partenze.
     - [ ] **File SEO e AI discovery sempre generati in build**: `sitemap.xml` bilingue con URL puliti senza `index.html` e `hreflang`, `llms.txt` e `llms-full.txt` collegati nel `<head>`, JSON-LD `@graph` coerente per pagina senza `AggregateRating`/`Review`.
     - [ ] **Parità bilingue IT/EN completa**: 100% dei titoli tour, `alt` immagini, FAQ, punti d’imbarco, tabella comparativa, `StickyTourCta` e JSON-LD tradotti in inglese naturale sulle pagine `/en/`.
+    - [ ] **Immagini ottimizzate**: nessuna foto tour GetYourGuide nel vecchio formato `/img/tour/` nell’HTML generato (tutte nel formato `/image/...width=...` con `srcset` automatico), foto locali in WebP con `srcSet` 640w/1280w, `og:image` in JPEG.
     - [ ] **Pre-lancio vs Go-live**: in pre-lancio mantenere `noindex, nofollow` e `Disallow: /` senza pubblicare finché l’utente non conferma il go-live.
     
