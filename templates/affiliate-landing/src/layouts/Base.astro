@@ -6,37 +6,34 @@ import {
   localUrl,
   absoluteUrl,
   siteNameFor,
-  logoInitialsFor,
   withAffiliateLocale,
   type LocaleCode,
 } from "../config/destination";
-import Logo from "../components/Logo.astro";
+import SiteHeader from "@workspace/landing-ui/SiteHeader.astro";
+import SiteFooter from "@workspace/landing-ui/SiteFooter.astro";
 import "@workspace/landing-ui/styles/portable.css";
 import "../styles/landing.css";
-import "@workspace/landing-ui/styles/guide-index.css";
-
-interface MenuPageLink {
-  href: string;
-  label: string;
-  current?: boolean;
-}
+import "@workspace/landing-ui/styles/site-shell.css";
 
 interface Props {
   lang?: LocaleCode;
-  menuPages?: readonly MenuPageLink[];
 }
 
-const { lang = "it", menuPages = [] } = Astro.props;
+const { lang = "it" } = Astro.props;
+const isEn = lang === "en";
 const d = getDestination(lang);
 const locale = getLocaleConfig(lang);
 const defaultLocale = locales.find((item) => item.default) ?? locales[0];
 const alternateLocales = locales.filter((item) => item.code !== lang);
+const itLocale = locales.find((item) => item.code === "it") ?? defaultLocale;
+const enLocale = locales.find((item) => item.code === "en") ?? defaultLocale;
 const activeSiteName = siteNameFor(d);
-const activeLogoInitials = logoInitialsFor(d);
+const brandWords = activeSiteName.split(/\s+/);
+const brandLead = brandWords[0] ?? activeSiteName;
+const brandTail = brandWords.length > 1 ? ` ${brandWords.slice(1).join(" ")}` : "";
 const canonical = absoluteUrl(locale.path);
 const homeLocalHref = localUrl(locale.path);
 const affiliateTopBar = d.affiliate.topBar;
-const affiliateHeader = d.affiliate.header;
 
 if (affiliateTopBar) {
   const affiliateUrl = new URL(affiliateTopBar.href);
@@ -45,11 +42,12 @@ if (affiliateTopBar) {
   }
 }
 
+const anchors = isEn
+  ? { experiences: "tours", operators: "operatori", sights: "itinerari", comparison: "comparison", faq: "faq", partner: "partner" }
+  : { experiences: "esperienze", operators: "operatori", sights: "itinerari", comparison: "confronto", faq: "faq", partner: "partner" };
+
 const u = d.ui;
 const publisher = { "@id": `${absoluteUrl(defaultLocale.path)}#organization` };
-const experienceListItems = d.staticTours?.length
-  ? d.staticTours.map((tour) => ({ title: tour.title, id: tour.id }))
-  : d.experiences.map((experience) => ({ title: experience.title, id: experience.id }));
 const resolveImageUrl = (src: string) => (/^https?:\/\//i.test(src) ? src : absoluteUrl(src));
 const ogImage = d.seo.ogImage
   ? {
@@ -76,20 +74,36 @@ const ogImage = d.seo.ogImage
           type: undefined,
         }
       : { src: resolveImageUrl(d.hero.image.path), alt: d.hero.image.alt, width: undefined, height: undefined, type: undefined };
+
 const photoCredits = (() => {
   const seen = new Set<string>();
-  const items: { title: string; image: (typeof d.sights.items)[number]["image"] }[] = [];
+  const items: { sectionLabel: string; author: string; sourceUrl: string; sourceName: string; license: string; licenseUrl: string }[] = [];
   if (d.hero.image.kind === "photo" && d.hero.image.attribution) {
     seen.add(d.hero.image.attribution.sourceUrl);
-    items.push({ title: d.hero.title, image: d.hero.image.attribution });
+    items.push({
+      sectionLabel: d.hero.title,
+      author: d.hero.image.attribution.author,
+      sourceUrl: d.hero.image.attribution.sourceUrl,
+      sourceName: d.hero.image.attribution.sourceName,
+      license: d.hero.image.attribution.license,
+      licenseUrl: d.hero.image.attribution.licenseUrl,
+    });
   }
   for (const item of d.sights.items) {
     if (seen.has(item.image.sourceUrl)) continue;
     seen.add(item.image.sourceUrl);
-    items.push({ title: item.title, image: item.image });
+    items.push({
+      sectionLabel: item.title,
+      author: item.image.author,
+      sourceUrl: item.image.sourceUrl,
+      sourceName: item.image.sourceName,
+      license: item.image.license,
+      licenseUrl: item.image.licenseUrl,
+    });
   }
   return items;
 })();
+
 const usesWikimedia = d.sights.items.some((item) => item.image.src.startsWith("https://upload.wikimedia.org/")) || ogImage.src.startsWith("https://upload.wikimedia.org/");
 const breadcrumbTrail = [
   { name: u.breadcrumbHome, item: canonical },
@@ -152,60 +166,31 @@ const structuredData = [
   {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    "@id": `${canonical}#esperienze`,
+    "@id": `${canonical}#${anchors.experiences}`,
     name: d.experiencesTitle,
     itemListOrder: "https://schema.org/ItemListUnordered",
-    numberOfItems: experienceListItems.length,
-    itemListElement: experienceListItems.map((experience, index) => ({
+    numberOfItems: d.experiences.length,
+    itemListElement: d.experiences.map((experience, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: { "@type": "WebPage", name: experience.title, url: `${canonical}#${experience.id}` },
     })),
   },
 ];
+
 const hasOperators = d.operators.items.length > 0;
 const footerGuideLinks = [
-  { href: "#esperienze", label: d.navigation.experiences },
-  ...(hasOperators ? [{ href: "#operatori", label: d.navigation.operators }] : []),
-  ...(d.departures ? [{ href: `#${d.departures.id ?? "partenza"}`, label: d.navigation.departures ?? d.departures.title }] : []),
-  { href: "#itinerari", label: d.navigation.sights },
-  ...(d.destinationContext ? [{
-    href: `#${d.destinationContext.id ?? "territorio"}`,
-    label: d.navigation.territory ?? d.destinationContext.title,
-  }] : []),
-  ...(d.planningSections ?? []).map((section, index) => ({
-    href: `#${section.id}`,
-    label: index === 0 ? d.navigation.preparation ?? section.title : section.title,
-  })),
-  ...(d.tourComparison ? [{
-    href: `#${d.tourComparison.id ?? "confronta-tour"}`,
-    label: d.navigation.comparison ?? d.tourComparison.title,
-  }] : []),
+  { href: `#${anchors.experiences}`, label: d.navigation.experiences },
+  ...(hasOperators ? [{ href: `#${anchors.operators}`, label: d.navigation.operators }] : []),
+  { href: `#${anchors.sights}`, label: d.navigation.sights },
 ];
 const footerInfoLinks = [
-  { href: "#faq", label: d.navigation.faq },
-  { href: "#partner", label: d.navigation.partner },
+  { href: `#${anchors.comparison}`, label: d.navigation.comparison },
+  { href: `#${anchors.faq}`, label: d.navigation.faq },
+  { href: `#${anchors.partner}`, label: d.navigation.partner },
 ];
-const siteMenuCopy = lang === "en"
-  ? {
-      openLabel: "Open menu",
-      closeLabel: "Close menu",
-      navLabel: "Site navigation",
-      homeLabel: "Home",
-      pagesHeading: "Pages",
-      sectionsHeading: "Guide sections",
-      languageHeading: "Language",
-    }
-  : {
-      openLabel: "Apri il menù",
-      closeLabel: "Chiudi il menù",
-      navLabel: "Navigazione del sito",
-      homeLabel: "Home",
-      pagesHeading: "Pagine",
-      sectionsHeading: "Sezioni della guida",
-      languageHeading: "Lingua",
-    };
-const isHomePage = !menuPages.some((item) => item.current);
+const brandIconSrc = localUrl("favicon.svg");
+const switchTarget = isEn ? itLocale : enLocale;
 ---
 <!doctype html>
 <html lang={d.language}>
@@ -214,7 +199,7 @@ const isHomePage = !menuPages.some((item) => item.current);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{d.seo.title}</title>
     <meta name="description" content={d.seo.description} />
-    <meta name="robots" content={d.seo.indexing ? "index, follow" : "noindex, nofollow"} />
+    <meta name="robots" content={d.seo.indexing ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" : "noindex, nofollow"} />
     <link rel="canonical" href={canonical} />
     {locales.map((item) => (
       <link rel="alternate" hreflang={item.hreflang} href={absoluteUrl(item.path)} />
@@ -223,7 +208,8 @@ const isHomePage = !menuPages.some((item) => item.current);
       <link rel="alternate" hreflang="x-default" href={absoluteUrl(defaultLocale.path)} />
     )}
     <link rel="sitemap" href={localUrl("sitemap.xml")} />
-    <link rel="describedby" type="text/plain" href={localUrl("llms.txt")} title={d.footer.llmsLabel} />
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href={localUrl("llms.txt")} />
+    <link rel="alternate" type="text/plain" title="LLMs Full" href={localUrl("llms-full.txt")} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={locale.ogLocale} />
     {alternateLocales.map((item) => (
@@ -239,209 +225,58 @@ const isHomePage = !menuPages.some((item) => item.current);
     <meta property="og:image:alt" content={ogImage.alt} />
     <meta property="og:site_name" content={activeSiteName} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content={ogImage.alt} />
     <meta name="theme-color" content={d.seo.themeColor} />
     {usesWikimedia && <link rel="preconnect" href="https://upload.wikimedia.org" crossorigin />}
-    <link rel="icon" type="image/svg+xml" href={localUrl("favicon.svg")} />
+    <link rel="icon" type="image/svg+xml" href={brandIconSrc} />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")} />
   </head>
   <body>
-    <a class="skip" href="#contenuto">{u.skipLink}</a>
+    <a class="skip" href="#main">{u.skipLink}</a>
     {affiliateTopBar && (
       <a class="affiliate-bar" href={withAffiliateLocale(affiliateTopBar.href, lang)} target="_blank" rel="sponsored noopener noreferrer" data-affiliate-top-bar>
         {affiliateTopBar.label}<span aria-hidden="true">↗</span>
       </a>
     )}
     <p class="demo" role="note">{d.templateNotice}</p>
-    <header class="site-header">
-      <div class="wrap site-header-in">
-        <a href={homeLocalHref} class="brand" aria-label={`${activeSiteName}, ${u.homeLinkSuffix}`}><Logo name={activeSiteName} initials={activeLogoInitials} /></a>
-        <div class="site-header-actions">
-          <nav class="lang-switch" aria-label={u.languageNavLabel}>
-            {locales.map((item, index) => (
-              <>
-                {index > 0 && <span aria-hidden="true">/</span>}
-                <a href={localUrl(item.path)} lang={item.code} hreflang={item.hreflang} aria-current={item.code === lang ? "page" : undefined}>{item.shortLabel}</a>
-              </>
-            ))}
-          </nav>
-          <button
-            type="button"
-            class="site-menu-toggle"
-            data-open-site-menu
-            aria-haspopup="dialog"
-            aria-controls="site-menu-dialog"
-            aria-expanded="false"
-            aria-label={siteMenuCopy.openLabel}
-          >
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-              <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-            </svg>
-          </button>
-        </div>
-      </div>
-    </header>
-    <dialog id="site-menu-dialog" class="site-menu-dialog" aria-labelledby="site-menu-title">
-      <div class="site-menu-panel">
-        <div class="site-menu-head">
-          <span id="site-menu-title" class="site-menu-brand">{activeSiteName}</span>
-          <button type="button" class="site-menu-close" data-close-site-menu aria-label={siteMenuCopy.closeLabel}>✕</button>
-        </div>
-        <nav class="site-menu-nav" aria-label={siteMenuCopy.navLabel}>
-          <ul class="site-menu-list site-menu-primary">
-            <li>
-              <a href={homeLocalHref} aria-current={isHomePage ? "page" : undefined}>{siteMenuCopy.homeLabel}</a>
-            </li>
-          </ul>
-          {menuPages.length > 0 && (
-            <>
-              <p class="site-menu-heading">{siteMenuCopy.pagesHeading}</p>
-              <ul class="site-menu-list">
-                {menuPages.map((item) => (
-                  <li>
-                    <a href={item.href} aria-current={item.current ? "page" : undefined}>{item.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-          <p class="site-menu-heading">{siteMenuCopy.sectionsHeading}</p>
-          <ul class="site-menu-list site-menu-sections">
-            {footerGuideLinks.map((item) => (
-              <li><a href={item.href}>{item.label}</a></li>
-            ))}
-            <li><a href="#faq">{d.navigation.faq}</a></li>
-          </ul>
-        </nav>
-        {locales.length > 1 && (
-          <div class="site-menu-lang">
-            <p class="site-menu-heading">{siteMenuCopy.languageHeading}</p>
-            <div class="site-menu-lang-links">
-              {locales.map((item) => (
-                <a
-                  href={localUrl(item.path)}
-                  lang={item.code}
-                  hreflang={item.hreflang}
-                  aria-current={item.code === lang ? "page" : undefined}
-                >
-                  {item.label}
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </dialog>
-    <main id="contenuto"><slot /></main>
-    <footer class="site-footer">
-      <div class="wrap foot-grid">
-        <div class="foot-brand">
-          <p class="foot-logo"><a href={homeLocalHref} aria-label={`${activeSiteName}, ${u.homeLinkSuffix}`}><Logo name={activeSiteName} initials={activeLogoInitials} /></a></p>
-          <p class="foot-note">{d.footer.note}</p>
-        </div>
-        <nav class="foot-col" aria-label={d.footer.guideHeading}>
-          <p class="foot-heading">{d.footer.guideHeading}</p>
-          <ul>
-            {footerGuideLinks.map((item) => (
-              <li><a href={item.href}>{item.label}</a></li>
-            ))}
-          </ul>
-        </nav>
-        <nav class="foot-col" aria-label={d.footer.infoHeading}>
-          <p class="foot-heading">{d.footer.infoHeading}</p>
-          <ul>
-            {footerInfoLinks.map((item) => (
-              <li><a href={item.href}>{item.label}</a></li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-      <div class="wrap foot-bottom">
-        <p id="affiliate-disclosure" class="foot-legal">{d.affiliate.disclosure}</p>
-        <div class="foot-meta">
-          {photoCredits.length > 0 && (
-            <>
-              <a href="#crediti-foto" data-credits-open aria-haspopup="dialog" aria-controls="crediti-foto">{d.footer.creditsLabel}</a>
-              <span aria-hidden="true">·</span>
-            </>
-          )}
-          <a href="#contenuto">{d.footer.backToTopLabel} ↑</a>
-        </div>
-      </div>
-      {photoCredits.length > 0 && (
-        <dialog id="crediti-foto" class="credits-dialog" aria-labelledby="crediti-foto-h">
-          <div class="credits-card">
-            <div class="credits-head">
-              <h2 id="crediti-foto-h">{d.footer.creditsTitle}</h2>
-              <button type="button" class="credits-close" data-credits-close aria-label={d.footer.creditsCloseLabel}>✕</button>
-            </div>
-            <p class="credits-intro">{d.footer.creditsIntro}</p>
-            <ul class="credits-list">
-              {photoCredits.map((item) => (
-                <li>
-                  <strong>{item.title}</strong>
-                  <span>
-                    {d.footer.creditsPhotoByLabel} {item.image.author} · <a href={item.image.sourceUrl} target="_blank" rel="noopener noreferrer">{item.image.sourceName}</a> · {d.footer.creditsLicenseLabel} <a href={item.image.licenseUrl} target="_blank" rel="noopener noreferrer">{item.image.license}</a>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </dialog>
-      )}
-    </footer>
-    {affiliateHeader && (
-      <div class="sticky-bottom-cta" role="region" aria-label={affiliateHeader.label}>
-        <a
-          class="sticky-bottom-link"
-          href={withAffiliateLocale(affiliateHeader.href, lang)}
-          target="_blank"
-          rel="sponsored noopener noreferrer"
-          data-affiliate
-          data-tour="destination-tours"
-          data-placement="sticky-bottom"
-        >
-          <span>{affiliateHeader.label}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-    )}
-    <script>
-      const creditsOpen = document.querySelector("[data-credits-open]");
-      const creditsDialog = document.getElementById("crediti-foto");
-      if (creditsOpen && creditsDialog instanceof HTMLDialogElement) {
-        creditsOpen.addEventListener("click", (event) => {
-          event.preventDefault();
-          creditsDialog.showModal();
-        });
-        creditsDialog.querySelector("[data-credits-close]")?.addEventListener("click", () => {
-          creditsDialog.close();
-        });
-        creditsDialog.addEventListener("click", (event) => {
-          if (event.target === creditsDialog) creditsDialog.close();
-        });
-      }
-
-      const menuDialog = document.getElementById("site-menu-dialog");
-      const menuOpen = document.querySelector("[data-open-site-menu]");
-      const menuClose = menuDialog?.querySelector("[data-close-site-menu]");
-      if (menuDialog instanceof HTMLDialogElement && menuOpen) {
-        menuOpen.addEventListener("click", () => {
-          if (!menuDialog.open) {
-            menuDialog.showModal();
-            menuOpen.setAttribute("aria-expanded", "true");
-          }
-        });
-        menuClose?.addEventListener("click", () => menuDialog.close());
-        menuDialog.addEventListener("close", () => {
-          menuOpen.setAttribute("aria-expanded", "false");
-        });
-        menuDialog.addEventListener("click", (event) => {
-          if (event.target === menuDialog) menuDialog.close();
-        });
-        menuDialog.querySelectorAll("a").forEach((link) => {
-          link.addEventListener("click", () => menuDialog.close());
-        });
-      }
-    </script>
+    <SiteHeader
+      lang={lang}
+      brandLabel={`${activeSiteName}, ${u.homeLinkSuffix}`}
+      brandLead={brandLead}
+      brandTail={brandTail}
+      iconSrc={brandIconSrc}
+      homeHref={homeLocalHref}
+      itHref={localUrl(itLocale.path)}
+      enHref={localUrl(enLocale.path)}
+      langLabel={u.languageNavLabel}
+      allToursHref={`${homeLocalHref}#${anchors.experiences}`}
+      totalTours={d.experiences.length}
+    />
+    <main id="main"><slot /></main>
+    <SiteFooter
+      lang={lang}
+      brandLabel={`${activeSiteName}, ${u.homeLinkSuffix}`}
+      brandLead={brandLead}
+      brandTail={brandTail}
+      iconSrc={brandIconSrc}
+      homeHref={homeLocalHref}
+      note={d.footer.note}
+      col1Title={d.footer.guideHeading}
+      col1Links={footerGuideLinks}
+      col2Title={d.footer.infoHeading}
+      col2Links={footerInfoLinks}
+      creditsLinkLabel={d.footer.creditsLabel}
+      switchHref={localUrl(switchTarget.path)}
+      switchLabel={switchTarget.label}
+      switchLang={switchTarget.code}
+      switchHreflang={switchTarget.hreflang}
+      backToTopLabel={`${d.footer.backToTopLabel} ↑`}
+      creditsTitle={d.footer.creditsTitle}
+      creditsIntro={d.footer.creditsIntro}
+      creditsPhotoBy={d.footer.creditsPhotoByLabel}
+      creditsLicense={d.footer.creditsLicenseLabel}
+      creditsClose={d.footer.creditsCloseLabel}
+      photos={photoCredits}
+    />
   </body>
 </html>

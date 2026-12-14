@@ -2,15 +2,20 @@ import type { APIRoute } from "astro";
 import { absoluteUrl, destination as d, destinationEn as en, siteName, siteNameFor } from "../config/destination";
 
 export const GET: APIRoute = () => {
-  const sections = [
+  const sectionsIt = [
     `- #esperienze: ${d.experiencesTitle}`,
     ...(d.operators.items.length > 0 ? [`- #operatori: ${d.operators.title}`] : []),
-    ...(d.departures ? [`- #${d.departures.id ?? "partenza"}: ${d.departures.title}`] : []),
     `- #itinerari: ${d.sights.titleTemplate.replaceAll("{destinazione}", d.name)}`,
-    ...(d.destinationContext ? [`- #${d.destinationContext.id ?? "territorio"}: ${d.destinationContext.title}`] : []),
-    ...(d.planningSections ?? []).map((section) => `- #${section.id}: ${section.title}`),
-    ...(d.tourComparison ? [`- #${d.tourComparison.id ?? "confronta-tour"}: ${d.tourComparison.title}`] : []),
+    `- #confronto: ${d.comparison.title}`,
     `- #faq: ${d.faq.title} (${d.faq.items.length} domande e risposte visibili nell’HTML iniziale)`,
+  ].join("\n");
+
+  const sectionsEn = [
+    `- #tours: ${en.experiencesTitle}`,
+    ...(en.operators.items.length > 0 ? [`- #operatori: ${en.operators.title}`] : []),
+    `- #itinerari: ${en.sights.titleTemplate.replaceAll("{destinazione}", en.name)}`,
+    `- #comparison: ${en.comparison.title}`,
+    `- #faq: ${en.faq.title} (${en.faq.items.length} visible Q&A items in initial HTML)`,
   ].join("\n");
 
   return new Response(
@@ -22,14 +27,15 @@ export const GET: APIRoute = () => {
 
 - [${siteName} (Italiano)](${absoluteUrl("/")}): ${d.seo.description}
 - [${siteNameFor(en)} (English)](${absoluteUrl("/en/")}): ${en.seo.description}
+- [Versione estesa / Full reference](${absoluteUrl("llms-full.txt")})
 
-## Sezioni
+## Sezioni (IT)
 
-${sections}
+${sectionsIt}
 
-## Trasparenza
+## Sections (EN)
 
-${d.affiliate.disclosure}
+${sectionsEn}
 
 ## Stato
 

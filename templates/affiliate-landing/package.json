@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "build": "astro build",
+    "serve": "node scripts/serve.mjs",
     "typecheck": "astro check",
     "qa": "node scripts/verify.mjs",
-    "generate-og": "node scripts/generate-og.mjs"
+    "generate-og": "node scripts/generate-og.mjs",
+    "optimize-images": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
-    "@workspace/landing-ui": "workspace:*"
+    "@workspace/landing-ui": "github:bmob-agency/siti-affiliati"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
