@@ -418,15 +418,19 @@ const compactDistanceLabel = (label: string) =>
   :global(.leaflet-container .meeting-map-popup a) { color: var(--link); font-weight: 650; }
   :global(.meeting-map-popup-maps) { font-size: .8rem; }
   @media (max-width: 860px) {
-    .meeting-map-layout.has-split { grid-template-columns: 1fr; gap: 1.15rem; }
-    .meeting-map-layout.has-split .meeting-map-visual { position: static; order: -1; }
-    .meeting-map-layout.has-split .meeting-map-frame { min-height: 440px; }
-    .meeting-map-layout.has-split .meeting-map-canvas { height: 440px; }
+    .meeting-map-layout.has-split { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .meeting-map-layout.has-split .meeting-map-visual { position: static; order: 1; width: 100%; min-width: 0; }
+    .meeting-map-layout.has-split .meeting-map-addresses { order: 0; width: 100%; min-width: 0; }
+    .meeting-map-layout.has-split .meeting-map-frame { min-height: 360px; }
+    .meeting-map-layout.has-split .meeting-map-canvas { height: 360px; }
   }
   @media (max-width: 760px) {
     .meeting-map { margin-top: 1.5rem; }
-    .meeting-map-frame { min-height: 440px; }
-    .meeting-map-canvas { height: 440px; }
+    .meeting-map-layout.has-split { display: flex; flex-direction: column; align-items: stretch; width: 100%; min-width: 0; }
+    .meeting-map-layout.has-split .meeting-map-addresses,
+    .meeting-map-layout.has-split .meeting-map-visual { flex: none; width: 100%; max-width: 100%; min-width: 0; }
+    .meeting-map-frame { min-height: 320px; }
+    .meeting-map-canvas { height: 320px; }
     .meeting-map-addresses > .meeting-map-group > ul { grid-template-columns: 1fr; }
     .meeting-map-summary { overflow: visible; }
     .meeting-map-summary table,
