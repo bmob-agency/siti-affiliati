@@ -11,7 +11,6 @@ const {
   addressLabel,
   areaNote,
   variableLabel,
-  openMapLabel,
   toursLabel,
   reportMapIssueLabel,
   distancesLabel,
@@ -54,7 +53,6 @@ const compactDistanceLabel = (label: string) =>
   class="meeting-map"
   data-tour-meeting-map
   data-places={JSON.stringify(mappablePlaces)}
-  data-open-map-label={openMapLabel}
   data-tours-label={toursLabel}
   data-loading-label={loadingLabel}
   data-error-label={errorLabel}
@@ -163,7 +161,6 @@ const compactDistanceLabel = (label: string) =>
   import type { MeetingPlace } from "../types/meeting-points";
 
   interface MapLabels {
-    openMap: string;
     tours: string;
     loading: string;
     error: string;
@@ -179,7 +176,7 @@ const compactDistanceLabel = (label: string) =>
     return node;
   };
 
-  function popupContent(place: MeetingPlace, labels: MapLabels, latitude: number, longitude: number) {
+  function popupContent(place: MeetingPlace, labels: MapLabels) {
     const popup = element("div", "meeting-map-popup");
     popup.append(element("strong", undefined, place.name), element("p", undefined, place.address ?? ""));
 
@@ -198,11 +195,6 @@ const compactDistanceLabel = (label: string) =>
     tours.append(tourList);
     popup.append(tours);
 
-    const mapLink = element("a", "meeting-map-popup-maps", labels.openMap);
-    mapLink.href = `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
-    mapLink.target = "_blank";
-    mapLink.rel = "noopener noreferrer";
-    popup.append(mapLink);
     return popup;
   }
 
@@ -211,7 +203,6 @@ const compactDistanceLabel = (label: string) =>
     const status = root.querySelector<HTMLElement>("[data-meeting-map-status]");
     if (!canvas || !status) return;
     const labels: MapLabels = {
-      openMap: root.dataset.openMapLabel ?? "Open map",
       tours: root.dataset.toursLabel ?? "Tours",
       loading: root.dataset.loadingLabel ?? "Loading map…",
       error: root.dataset.errorLabel ?? "The map could not be loaded.",
@@ -279,7 +270,7 @@ const compactDistanceLabel = (label: string) =>
           }),
         });
         // Keep the popup inside the map frame and clear of the zoom buttons on narrow screens.
-        marker.bindPopup(popupContent(place, labels, latitude, longitude), {
+        marker.bindPopup(popupContent(place, labels), {
           maxWidth: Math.max(180, Math.min(280, canvas.clientWidth - 120)),
           minWidth: Math.max(180, Math.min(220, canvas.clientWidth - 120)),
           autoPanPaddingTopLeft: L.point(56, 16),
@@ -416,7 +407,6 @@ const compactDistanceLabel = (label: string) =>
   :global(.meeting-map-popup-tours > span) { color: var(--ink-soft); }
   :global(.meeting-map-popup-tours ul) { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; max-height: 6.4rem; overflow-y: auto; overscroll-behavior: contain; }
   :global(.leaflet-container .meeting-map-popup a) { color: var(--link); font-weight: 650; }
-  :global(.meeting-map-popup-maps) { font-size: .8rem; }
   @media (max-width: 860px) {
     .meeting-map-layout.has-split { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .meeting-map-layout.has-split .meeting-map-visual { position: static; order: 1; width: 100%; min-width: 0; }
