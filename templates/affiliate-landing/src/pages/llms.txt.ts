@@ -28,6 +28,7 @@ export const GET: APIRoute = () => {
 - [${siteName} (Italiano)](${absoluteUrl("/")}): ${d.seo.description}
 - [${siteNameFor(en)} (English)](${absoluteUrl("/en/")}): ${en.seo.description}
 - [Versione estesa / Full reference](${absoluteUrl("llms-full.txt")})
+- [Mappa del sito / XML sitemap](${absoluteUrl("sitemap.xml")})
 
 ## Sezioni (IT)
 
