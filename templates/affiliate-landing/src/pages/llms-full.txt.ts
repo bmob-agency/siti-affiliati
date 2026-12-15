@@ -11,9 +11,10 @@ export const GET: APIRoute = () => {
 > ${d.seo.organizationIdentity}
 
 ## Pages
-- IT: ${absoluteUrl("/")} — ${d.seo.title}
-- EN: ${absoluteUrl("/en/")} — ${en.seo.title}
-- Summary index: ${absoluteUrl("llms.txt")}
+- [${siteName} (Italiano)](${absoluteUrl("/")}) — ${d.seo.title}
+- [${siteName} (English)](${absoluteUrl("/en/")}) — ${en.seo.title}
+- [Summary index / Indice](${absoluteUrl("llms.txt")})
+- [XML sitemap / Mappa del sito](${absoluteUrl("sitemap.xml")})
 
 ## Categorie (IT)
 ${d.experiences.map((e) => `- ${e.title}: ${e.description} (Adatta a: ${e.suitableFor}; Da controllare: ${e.toCheck})`).join("\n")}
