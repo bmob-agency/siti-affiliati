@@ -6,7 +6,7 @@ export const GET: APIRoute = () => {
     `- #esperienze: ${d.experiencesTitle}`,
     ...(d.operators.items.length > 0 ? [`- #operatori: ${d.operators.title}`] : []),
     `- #itinerari: ${d.sights.titleTemplate.replaceAll("{destinazione}", d.name)}`,
-    `- #confronto: ${d.comparison.title}`,
+    ...(d.tourComparison ? [`- #${d.tourComparison.id ?? "confronto"}: ${d.tourComparison.title}`] : []),
     `- #faq: ${d.faq.title} (${d.faq.items.length} domande e risposte visibili nell’HTML iniziale)`,
   ].join("\n");
 
@@ -14,7 +14,7 @@ export const GET: APIRoute = () => {
     `- #tours: ${en.experiencesTitle}`,
     ...(en.operators.items.length > 0 ? [`- #operatori: ${en.operators.title}`] : []),
     `- #itinerari: ${en.sights.titleTemplate.replaceAll("{destinazione}", en.name)}`,
-    `- #comparison: ${en.comparison.title}`,
+    ...(en.tourComparison ? [`- #${en.tourComparison.id ?? "comparison"}: ${en.tourComparison.title}`] : []),
     `- #faq: ${en.faq.title} (${en.faq.items.length} visible Q&A items in initial HTML)`,
   ].join("\n");
 

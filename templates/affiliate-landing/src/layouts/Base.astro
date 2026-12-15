@@ -43,8 +43,8 @@ if (affiliateTopBar) {
 }
 
 const anchors = isEn
-  ? { experiences: "tours", operators: "operatori", sights: "itinerari", comparison: "comparison", faq: "faq", partner: "partner" }
-  : { experiences: "esperienze", operators: "operatori", sights: "itinerari", comparison: "confronto", faq: "faq", partner: "partner" };
+  ? { experiences: "tours", operators: "operatori", sights: "itinerari", comparison: d.tourComparison?.id ?? "comparison", faq: "faq", partner: "partner" }
+  : { experiences: "esperienze", operators: "operatori", sights: "itinerari", comparison: d.tourComparison?.id ?? "confronto", faq: "faq", partner: "partner" };
 
 const u = d.ui;
 const publisher = { "@id": `${absoluteUrl(defaultLocale.path)}#organization` };
@@ -185,7 +185,7 @@ const footerGuideLinks = [
   { href: `#${anchors.sights}`, label: d.navigation.sights },
 ];
 const footerInfoLinks = [
-  { href: `#${anchors.comparison}`, label: d.navigation.comparison },
+  ...(d.tourComparison ? [{ href: `#${anchors.comparison}`, label: d.navigation.comparison ?? d.tourComparison.title }] : []),
   { href: `#${anchors.faq}`, label: d.navigation.faq },
   { href: `#${anchors.partner}`, label: d.navigation.partner },
 ];

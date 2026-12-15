@@ -25,8 +25,8 @@ La direzione visiva segue la landing aggiornata: **sfondi bianchi, testo scuro, 
 - Quando presente, la sezione “Cosa portare” ha una propria voce nell’indice e nelle pills, nella posizione corrispondente al contenuto. Il titolo della checklist occupa tutta la larghezza, senza limiti di colonna o bilanciamento artificiale delle righe; mantenere dimensioni e ritorni a capo naturali. Non aggiungere una voce alla base se la relativa sezione non è stata configurata.
 - `PlanningSections` supporta card fotografiche (`layout: "cards"`) con collegamenti opzionali `block.link`: `label`, `href` HTTPS verificato, `tourId` e `partnerRef`. Foto e CTA aprono lo stesso listing con `rel="sponsored noopener noreferrer"`; nessun partner del pilota è preconfigurato.
 - Nei blocchi con card fotografiche, il titolo della sezione usa tutta la larghezza sopra la griglia, senza un limite di colonna o bilanciamento artificiale delle righe. Mantenere dimensioni e ritorni a capo naturali, anche per il confronto tra tipi di attività.
-- Hero con titolo grande e value proposition breve, indicativamente 20–30 parole, dal taglio diretto e coinvolgente. `hero.ctaUrl` configura il collegamento affiliato HTTPS della CTA principale; vuoto nel template, senza ereditare il partner del pilota. Subito sotto, nella hero, il blocco configurabile **In breve** (`summary.title` e `summary.text`) riassume in 2–3 frasi autonome la destinazione e il ruolo della guida per SEO e motori generativi (GEO).
-- Metadati social e dati strutturati di base: `og:image` (usa la foto hero se `kind: "photo"`, altrimenti la prima fotografia di `sights` per evitare segnaposto SVG nelle anteprime), `og:image:alt`, `twitter:card` impostato su `summary_large_image` e JSON-LD con `WebPage` e `BreadcrumbList`.
+- Apertura del catalogo con occhiello geografico, un solo H1, descrizione breve e subito dopo le esperienze. Non renderizzare una hero separata, una CTA hero o un’immagine introduttiva; `hero.image` resta disponibile per Open Graph e crediti fotografici.
+- Metadati social e dati strutturati di base: `og:image` (usa la foto configurata in `hero.image` senza mostrarla sopra il catalogo, oppure la prima fotografia di `sights` se è un segnaposto), `og:image:alt`, `twitter:card` impostato su `summary_large_image` e JSON-LD con `WebPage` e `BreadcrumbList`.
 - Se si attiva un widget esterno in un futuro progetto, prevedere caricamento, errore e link affiliato alternativo verificato, senza riservare un grande spazio vuoto. `src/lib/widget-load-state.ts` offre la logica di stato riutilizzabile; il template resta senza widget o partner attivi. La sola presenza dell’iframe non dimostra che le offerte siano caricate.
 - `PlanningSections.astro` supporta `layout: "cards"` per consigli visivi: foto accreditata, etichetta breve, titolo e testo per ogni blocco. Le card si impilano su mobile; niente contatori o interazioni social fittizie.
 - Copy SEO orientato al cliente: rispondere alle domande su scelta e preparazione dell’attività con consigli diretti, titoli descrittivi e parole chiave naturali. Non elencare ciò che dichiarano i fornitori; conservare le verifiche nei dati editoriali, senza promettere servizi non confermati.
@@ -54,7 +54,7 @@ La direzione visiva segue la landing aggiornata: **sfondi bianchi, testo scuro, 
 ## Struttura della landing
 
 1. Avviso di base da personalizzare, nome del sito e navigazione interna.
-2. **Hero compatta**: titolo grande e descrizione breve con indice iniziale; l'immagine di destinazione segue le esperienze per non allontanare i prodotti su mobile. Nel pilota l’immagine è invece nella hero: è una differenza esplicita, non un motivo per spostare automaticamente i prodotti.
+2. **Catalogo in apertura**: occhiello geografico, un solo H1, descrizione breve e subito le esperienze. Non c’è una hero separata, CTA hero o immagine introduttiva; la foto della destinazione resta disponibile per Open Graph e crediti.
 3. **Tipologie di tour** (facoltativa): `tourTypes` mostra card con titolo, descrizione, conteggio e foto solo quando sono configurati tour statici verificati. I titoli condividono la tipografia del titolo di sezione; ogni CTA richiede un URL HTTPS verificato.
 4. **Categorie e operatori**: da tre a sei categorie generiche con area immagine, senza tour fittizi o pagine aggiuntive; ogni card ha la propria CTA disattivata, senza `href` o tracking. L’eventuale sezione operatori va immediatamente sotto queste esperienze.
 5. **Località di partenza** (facoltativa): località aggregate, con nota che invita a verificare il punto d’incontro esatto.
@@ -113,8 +113,7 @@ Personalizzare **`src/config/destination.ts`**:
 | `seo.title`, `seo.description` | Testi unici per la landing |
 | `SITE_URL` | Origine usata da canonical, Open Graph, sitemap e configurazione Astro; valore iniziale impostato sull’URL preview |
 | `seo.indexing` | Lasciare `false` fino all'approvazione esplicita |
-| `hero` | Titolo grande, testo breve, immagine e fonte; `ctaUrl` HTTPS verificato oppure collegamento interno predefinito se vuoto |
-| `summary` | Titolo e sintesi autonoma del blocco «In breve» in cima alla pagina (SEO/GEO) |
+| `hero` | Occhiello geografico, titolo e descrizione del catalogo; `image` e fonte servono per Open Graph e crediti, non vengono mostrate sopra le esperienze |
 | `cardImage`, `experiences[].image` | Segnaposto predefinito e immagine facoltativa per singola esperienza; `kind`, `path`, `alt`, `source` |
 | `experiences` | Da 3 a 6 alternative, con ID univoci |
 | `staticTours` | Schede tour verificate; `categoryKey` collega ogni tour alla tipologia configurata |
@@ -185,14 +184,14 @@ Il pilota segue questa regola con **Tour in barca Asinara**. Il template rimane 
 
 Gli SVG sono segnaposto geometrici neutri, non fotografie né rappresentazioni di luoghi reali. Possono restare visibili finché non è disponibile materiale autorizzato. **Non usare immagini generate con AI** e non inventare fotografie, autori o licenze.
 
-Per inserire fotografie autentiche nella copia, aggiornare nella configurazione percorso, testo alternativo e fonte delle immagini di hero e card. Le foto Wikimedia già autorizzate restano collegate direttamente, senza download; altri file locali ottimizzati richiedono diritti di riutilizzo verificati. Impostare `kind: "photo"` soltanto per fotografie autentiche autorizzate; lasciare `kind: "placeholder"` per i segnaposto, evitando etichette fuorvianti. Conservare `source` e i dati di attribuzione anche se nell’anteprima i crediti sono nascosti in tutto il sito su richiesta dell’utente. Registrare anche in `public/images/SOURCES.md` autore, URL della fonte e licenza verificata; prima di pubblicare definire come mostrare le attribuzioni richieste. La foto deve corrispondere a quanto dichiarato, senza presentare un'immagine generica come ripresa di un tour o luogo specifico. Conservare dimensioni e rapporto d'aspetto per prevenire spostamenti del layout. Il segnaposto Open Graph andrà sostituito con una risorsa compatibile prima di una futura pubblicazione, senza ricorrere a immagini AI.
+Per inserire fotografie autentiche nella copia, aggiornare nella configurazione percorso, testo alternativo e fonte dell’immagine di destinazione usata per Open Graph e delle immagini delle card. Le foto Wikimedia già autorizzate restano collegate direttamente, senza download; altri file locali ottimizzati richiedono diritti di riutilizzo verificati. Impostare `kind: "photo"` soltanto per fotografie autentiche autorizzate; lasciare `kind: "placeholder"` per i segnaposto, evitando etichette fuorvianti. Conservare `source` e i dati di attribuzione anche se nell’anteprima i crediti sono nascosti in tutto il sito su richiesta dell’utente. Registrare anche in `public/images/SOURCES.md` autore, URL della fonte e licenza verificata; prima di pubblicare definire come mostrare le attribuzioni richieste. La foto deve corrispondere a quanto dichiarato, senza presentare un'immagine generica come ripresa di un tour o luogo specifico. Conservare dimensioni e rapporto d'aspetto per prevenire spostamenti del layout. Il segnaposto Open Graph andrà sostituito con una risorsa compatibile prima di una futura pubblicazione, senza ricorrere a immagini AI.
 
 ### Promemoria per la prossima generazione
 
 1. Usare questo template e queste regole come base, non una precedente versione multipagina del pilota.
 2. Impostare destinazione, attività, focus keyword, testi e foto pertinenti. Le immagini illustrative Asinara sono un’eccezione autorizzata nella base attuale, non immagini universali da ereditare.
 3. Conservare header senza “Menu”, indice iniziale evidente, barra persistente compatta, “Cosa vedere” a tutta larghezza e card delle partenze compatte. Riutilizzare la checklist con icone per i consigli di preparazione quando pertinente. Allineare sempre indice e pills all’ordine delle sezioni della nuova pagina, senza copiare automaticamente l’elenco Asinara.
-4. Se autorizzata l’affiliazione, configurare separatamente `affiliate.header` e `hero.ctaUrl` per la pagina partner della destinazione, e i link delle singole card per il listing più pertinente. Non ereditare URL, partner o tour Asinara e non attivare il commercio per il solo fatto di generare una copia.
+4. Se autorizzata l’affiliazione, configurare separatamente `affiliate.header` e i link delle singole card per il listing più pertinente. Non esiste una CTA hero; non ereditare URL, partner o tour Asinara e non attivare il commercio per il solo fatto di generare una copia.
 5. Lasciare nascosti i crediti sotto le foto nell’anteprima, senza eliminare i metadati; definire la presentazione conforme alle licenze prima del lancio.
 6. Configurare un’origine propria: l’URL preview attualmente in `seo.siteUrl` appartiene a questa base e non è il dominio del prossimo sito. Non pubblicare né abilitare l’indicizzazione senza approvazione.
 7. Verificare la copia con i comandi e la checklist sotto. Le misure approvate e i controlli automatici non sostituiscono una verifica visiva su mobile.
@@ -272,7 +271,7 @@ pnpm --filter @workspace/affiliate-landing-template run qa
 ### Contenuto e configurazione
 
 - [ ] Una sola landing: nessuna pagina aggiunta per categoria, esperienza o FAQ.
-- [ ] Focus keyword, nome del sito, logo, hero, metadati, esperienze e FAQ sono coerenti con la configurazione unica.
+- [ ] Focus keyword, nome del sito, logo, introduzione del catalogo, metadati, esperienze e FAQ sono coerenti con la configurazione unica.
 - [ ] Nome/logo derivati dalla focus keyword oppure marchio diverso richiesto esplicitamente, configurato nei dati e coerente tra header, footer e nomi accessibili.
 - [ ] Logo completo e CTA leggibili anche a 320 px; nessuna attivazione implicita di dominio, canonical, indicizzazione o pubblicazione.
 - [ ] Rimossi i placeholder nella copia prima dell'eventuale approvazione commerciale.
@@ -286,7 +285,7 @@ pnpm --filter @workspace/affiliate-landing-template run qa
 ### SEO e accessibilità
 
 - [ ] Title e description unici; un solo H1 coerente con il tema della landing.
-- [ ] Blocco «In breve» compilato con sintesi originale della destinazione; `og:image` compatibile (non SVG), `twitter:card` `summary_large_image` e `BreadcrumbList` validi.
+- [ ] Introduzione del catalogo breve e originale; `og:image` compatibile (non SVG), `twitter:card` `summary_large_image` e `BreadcrumbList` validi.
 - [ ] Canonical, Open Graph e sitemap utilizzano la stessa origine e lo stesso percorso.
 - [ ] La sitemap contiene soltanto la landing, senza ancore o URL inesistenti.
 - [ ] Indicizzazione bloccata fino all'approvazione; `robots.txt` non è una misura di riservatezza.
@@ -317,7 +316,7 @@ pnpm --filter @workspace/affiliate-landing-template run qa
 - [ ] Output composto da una sola pagina HTML e risorse statiche.
 - [ ] Esclusi `dist`, `.astro` e `node_modules` dal versionamento.
 
-La checklist manuale è un promemoria per i futuri siti, non una dichiarazione di test browser già svolti sul template. L'attivazione affiliate è volutamente fuori scope della base: `affiliate.header` e `hero.ctaUrl` richiedono configurazione esplicita di URL verificati e restano inattivi per impostazione iniziale; le CTA delle categorie restano disabilitate.
+La checklist manuale è un promemoria per i futuri siti, non una dichiarazione di test browser già svolti sul template. L'attivazione affiliate è volutamente fuori scope della base: `affiliate.header` richiede un URL verificato e resta inattivo per impostazione iniziale; le CTA delle categorie restano disabilitate.
 
 ## Libreria UI condivisa (`@workspace/landing-ui`) e blocchi opzionali
 

@@ -4,7 +4,7 @@ Il template non contiene fotografie locali né immagini generate con IA. I file 
 
 | File | Tipo | Uso | Fonte | Licenza |
 |---|---|---|---|---|
-| destination-placeholder.svg | Segnaposto SVG | Hero (`hero.image`) | Originale del template | Liberamente riutilizzabile e modificabile nel progetto |
+| destination-placeholder.svg | Segnaposto SVG | Anteprima Open Graph e crediti (`hero.image`); non mostrato sopra il catalogo | Originale del template | Liberamente riutilizzabile e modificabile nel progetto |
 | destination-og.webp | Segnaposto WebP 1200×630 | Anteprima Open Graph (`seo.ogImage`) | Originale del template | Liberamente riutilizzabile e modificabile nel progetto |
 | experience-placeholder.svg | Segnaposto SVG | Card esperienze (`cardImage` / `experience.image`) | Originale del template | Liberamente riutilizzabile e modificabile nel progetto |
 | ../favicon.svg | SVG tipografico | Favicon | Originale del template | Liberamente riutilizzabile e modificabile nel progetto |

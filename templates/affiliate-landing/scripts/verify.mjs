@@ -90,11 +90,12 @@ assert.match(baseSource, /from\s+"@workspace\/landing-ui\/SiteHeader\.astro"/, "
 assert.match(baseSource, /from\s+"@workspace\/landing-ui\/SiteFooter\.astro"/, "Base.astro deve importare SiteFooter da @workspace/landing-ui");
 assert.match(baseSource, /"@workspace\/landing-ui\/styles\/site-shell\.css"/, "Base.astro deve importare site-shell.css da @workspace/landing-ui");
 assert.match(baseSource, /<main id="main"><slot \/><\/main>\s*<SiteFooter/, "Base.astro deve posizionare SiteFooter subito dopo main");
-assert.doesNotMatch(landingSource, /GuideNavigation/, "Nessun GuideNavigation sotto l'hero");
-assert.match(landingSource, /slot="media"/, "PortableHero deve includere l'immagine in slot=\"media\"");
+assert.doesNotMatch(landingSource, /GuideNavigation/, "GuideNavigation deve restare fuori da LandingPage");
+assert.doesNotMatch(landingSource, /PortableHero|hero-cta|slot="media"/, "La landing non deve renderizzare una hero separata");
+assert.match(landingSource, /class="catalog-intro"/, "Il catalogo deve aprirsi con una breve introduzione");
 assert.match(landingSource, /d\.finalCta && \(\s*<FinalActivityCta/, "FinalActivityCta deve restare condizionale in fondo");
 
-for (const sharedComponent of ["OperatorLinks", "DestinationSights", "FinalActivityCta", "PortableHero", "PortableSection", "PortableQaList"]) {
+for (const sharedComponent of ["OperatorLinks", "DestinationSights", "FinalActivityCta", "PortableSection", "PortableQaList"]) {
   assert.match(
     landingSource,
     new RegExp(`from\\s+"@workspace/landing-ui/${sharedComponent}\\.astro"`),
@@ -143,13 +144,25 @@ for (const locale of locales) {
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, `Serve un solo H1 (${locale.code})`);
   assert.match(html, /data-site-header/, `SiteHeader mancante (${locale.code})`);
   assert.match(html, /class="site-nav-pill"/, `Menu desktop condiviso mancante (${locale.code})`);
-  assert.match(html, /id="site-menu-dialog"/, `Drawer mobile condiviso mancante (${locale.code})`);
+  assert.match(html, /class="mobile-icon-bar"|id="site-menu-dialog"/, `Navigazione mobile condivisa mancante (${locale.code})`);
   assert.doesNotMatch(html, /href="[^"]*index\.html/i, `Nessun link interno con index.html (${locale.code})`);
   assert.doesNotMatch(html, /data-guide-original|data-guide-fixed/, `Nessuna barra GuideNavigation (${locale.code})`);
+  const introStart = html.indexOf('class="catalog-intro"');
+  const h1Start = html.indexOf("<h1");
+  const cardsStart = html.indexOf('class="pc-grid"');
+  assert.ok(introStart >= 0 && introStart < h1Start && h1Start < cardsStart, `Intro, H1 e categorie devono precedere le card (${locale.code})`);
+  assert.doesNotMatch(html, /class="lp-hero|hero-cta/, `La home non deve contenere una hero separata (${locale.code})`);
 
   const expectedExpId = isEn ? "tours" : "esperienze";
-  const expectedCmpId = isEn ? "comparison" : "confronto";
-  for (const section of [expectedExpId, "itinerari", expectedCmpId, "faq", "partner"]) {
+  const expectedSections = [expectedExpId, "itinerari", "faq", "partner"];
+  if (entry.tourComparison) {
+    const comparisonId = entry.tourComparison.id ?? (isEn ? "comparison" : "confronto");
+    expectedSections.splice(2, 0, comparisonId);
+    assert.match(html, /data-tour-comparison/, `Tabella di confronto configurata mancante (${locale.code})`);
+  } else {
+    assert.doesNotMatch(html, /data-tour-comparison/, `La tabella facoltativa non deve apparire senza configurazione (${locale.code})`);
+  }
+  for (const section of expectedSections) {
     assert.ok(html.includes(`id="${section}"`), `Sezione mancante (${locale.code}): ${section}`);
   }
   if (isEn) {
@@ -240,4 +253,4 @@ try {
   server.close();
 }
 
-console.info(`Template QA OK: ${locales.length} lingue (/ e /en/), SiteHeader/SiteFooter v1.1.76, ancore IT/EN, llms-full.txt, serve.mjs image/webp e ${totalExperiences} categorie verificati.`);
+console.info(`Template QA OK: ${locales.length} lingue (/ e /en/), shell condivisa, navigazione mobile, intro catalogo senza hero, ancore IT/EN, sitemap e ${totalExperiences} categorie verificati.`);

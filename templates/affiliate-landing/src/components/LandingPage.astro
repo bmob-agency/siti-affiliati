@@ -9,9 +9,9 @@ import {
 import Base from "../layouts/Base.astro";
 import AffiliateButton from "./AffiliateButton.astro";
 import PortableCard from "@workspace/landing-ui/PortableCard.astro";
-import PortableHero from "@workspace/landing-ui/PortableHero.astro";
 import PortableQaList from "@workspace/landing-ui/PortableQaList.astro";
 import PortableSection from "@workspace/landing-ui/PortableSection.astro";
+import TourComparisonTable from "@workspace/landing-ui/TourComparisonTable.astro";
 import FinalActivityCta from "@workspace/landing-ui/FinalActivityCta.astro";
 import OperatorLinks from "@workspace/landing-ui/OperatorLinks.astro";
 import DestinationSights from "@workspace/landing-ui/DestinationSights.astro";
@@ -25,13 +25,9 @@ const isEn = lang === "en";
 const d = getDestination(lang);
 const u = d.ui;
 
-if (d.hero.ctaUrl && new URL(d.hero.ctaUrl).protocol !== "https:") {
-  throw new Error("Il link della CTA hero deve essere un URL HTTPS verificato.");
-}
-
 const anchors = isEn
-  ? { experiences: "tours", operators: "operatori", sights: "itinerari", comparison: "comparison", faq: "faq", partner: "partner" }
-  : { experiences: "esperienze", operators: "operatori", sights: "itinerari", comparison: "confronto", faq: "faq", partner: "partner" };
+  ? { experiences: "tours", operators: "operatori", sights: "itinerari", comparison: d.tourComparison?.id ?? "comparison", faq: "faq", partner: "partner" }
+  : { experiences: "esperienze", operators: "operatori", sights: "itinerari", comparison: d.tourComparison?.id ?? "confronto", faq: "faq", partner: "partner" };
 
 const hasOperators = d.operators.items.length > 0;
 const localizedOperators = {
@@ -40,33 +36,12 @@ const localizedOperators = {
 };
 ---
 <Base lang={lang}>
-  <div class="wrap">
-    <PortableHero h1={d.hero.title} answer={d.hero.description} kicker={d.hero.eyebrow}>
-      <a
-        class="hero-cta"
-        href={d.hero.ctaUrl ? withAffiliateLocale(d.hero.ctaUrl, lang) : `#${anchors.experiences}`}
-        target={d.hero.ctaUrl ? "_blank" : undefined}
-        rel={d.hero.ctaUrl ? "sponsored noopener noreferrer" : undefined}
-      >
-        {d.hero.ctaLabel}<span aria-hidden="true">{d.hero.ctaUrl ? "↗" : "↓"}</span>
-      </a>
-      <img
-        slot="media"
-        src={localUrl(d.hero.image.path)}
-        alt={d.hero.image.alt}
-        width="960"
-        height="640"
-        loading="eager"
-        fetchpriority="high"
-        decoding="async"
-      />
-    </PortableHero>
-  </div>
-
   <section id={anchors.experiences} class="wrap lp-offers" aria-labelledby="esperienze-titolo">
-    <PortableSection title={d.experiencesTitle} titleId="esperienze-titolo" titleSize="large" align="split">
-      <a class="text-link" href={`#${anchors.comparison}`}>{d.navigation.comparison}</a>
-    </PortableSection>
+    <header class="catalog-intro">
+      <p class="kicker">{d.hero.eyebrow}</p>
+      <h1 id="esperienze-titolo">{d.hero.title}</h1>
+      <p>{d.hero.description}</p>
+    </header>
     <div class="pc-grid">
       {d.experiences.map((experience) => {
         const image = cardImageFor(experience, d);
@@ -100,32 +75,14 @@ const localizedOperators = {
 
   <DestinationSights name={d.name} sights={d.sights} basePath={d.basePath} labels={u.sightsLabels} />
 
-  <div class="lp-dark lp-section">
-    <section id={anchors.comparison} class="wrap" aria-labelledby="confronto-titolo">
-      <PortableSection kicker={u.comparisonKicker} title={d.comparison.title} titleId="confronto-titolo" titleSize="large" intro={d.comparison.introduction} />
-      <div class="table-scroll" role="region" aria-label={u.tableRegionLabel} tabindex="0">
-        <table>
-          <caption>{u.tableCaption}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{u.columns.category}</th>
-              <th scope="col">{u.columns.suitableFor}</th>
-              <th scope="col">{u.columns.toCheck}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {d.experiences.map((experience) => (
-              <tr>
-                <th scope="row"><a href={`#${experience.id}`}>{experience.title}</a></th>
-                <td data-l={u.columns.suitableFor}>{experience.suitableFor}</td>
-                <td data-l={u.columns.toCheck}>{experience.toCheck}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
+  {d.tourComparison && (
+    <div class="cv-section">
+      <TourComparisonTable
+        {...d.tourComparison}
+        id={d.tourComparison.id ?? anchors.comparison}
+      />
+    </div>
+  )}
 
   <section id={anchors.faq} class="wrap lp-section" aria-labelledby="faq-titolo">
     <PortableSection title={d.faq.title} titleId="faq-titolo" titleSize="large" />
