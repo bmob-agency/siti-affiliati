@@ -51,6 +51,10 @@ const robots = readFileSync(resolve(root, "robots.txt"), "utf8");
 const sitemap = readFileSync(resolve(root, "sitemap.xml"), "utf8");
 const llms = readFileSync(resolve(root, "llms.txt"), "utf8");
 const llmsFull = readFileSync(resolve(root, "llms-full.txt"), "utf8");
+for (const [fileName, content] of [["llms.txt", llms], ["llms-full.txt", llmsFull]]) {
+  assert.match(content, /^#\s+\S/m, `${fileName} deve contenere un H1 Markdown`);
+  assert.match(content, /\[[^\]]+\]\(https?:\/\/[^)\s]+\)/, `${fileName} deve contenere almeno un link Markdown assoluto nel formato [testo](https://...)`);
+}
 const config = readFileSync(resolve(import.meta.dirname, "../src/config/destination.ts"), "utf8");
 const baseSource = readFileSync(resolve(import.meta.dirname, "../src/layouts/Base.astro"), "utf8");
 const landingSource = readFileSync(resolve(import.meta.dirname, "../src/components/LandingPage.astro"), "utf8");
@@ -233,10 +237,12 @@ for (const locale of locales) {
 assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
 for (const locale of locales) {
   assert.ok(sitemap.includes(`<loc>${absoluteUrl(locale.path)}</loc>`));
-  assert.ok(llms.includes(absoluteUrl(locale.path)));
-  assert.ok(llmsFull.includes(absoluteUrl(locale.path)));
+  assert.ok(llms.includes(`](${absoluteUrl(locale.path)})`), `llms.txt deve collegare la pagina ${locale.code}`);
+  assert.ok(llmsFull.includes(`](${absoluteUrl(locale.path)})`), `llms-full.txt deve collegare la pagina ${locale.code}`);
 }
-assert.ok(llms.includes("llms-full.txt"));
+assert.ok(llms.includes(`](${absoluteUrl("llms-full.txt")})`), "llms.txt deve collegare llms-full.txt con un link Markdown");
+assert.ok(llms.includes(`](${absoluteUrl("sitemap.xml")})`), "llms.txt deve collegare la sitemap con un link Markdown");
+assert.ok(llmsFull.includes(`](${absoluteUrl("llms.txt")})`), "llms-full.txt deve collegare llms.txt con un link Markdown");
 
 // Verify static server + WebP MIME type
 const server = createStaticServer(root, "/");
