@@ -7,5 +7,5 @@ export default defineConfig({
   output: "static",
   outDir: "./dist/public",
   trailingSlash: "always",
-  build: { format: "directory" },
+  build: { format: "directory", inlineStylesheets: "always" },
 });
