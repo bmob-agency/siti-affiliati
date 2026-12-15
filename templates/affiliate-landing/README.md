@@ -74,7 +74,7 @@ I componenti `Portable*.astro` sono mantenuti identici a quelli del pilota, ma r
 
 ```text
 affiliate-landing/
-  astro.config.ts                  Configurazione build statica
+  astro.config.ts                  Build statica con CSS incorporato
   routes.mjs                       Rotte bilingui (/ e /en/) e normalizzazione slash
   package.json                     Comandi e dipendenze
   tsconfig.json                    Controlli TypeScript
@@ -264,7 +264,9 @@ pnpm --filter @workspace/affiliate-landing-template run qa
 
 **Risultato verificato:** controllo Astro con 0 errori e 0 avvisi; build completata con **1 pagina HTML**; QA automatico superato con **3 esperienze**, confronto, FAQ, metadati, CTA disattivata e sitemap/robots coerenti.
 
-`qa` legge la build e controlla che ci sia un solo HTML, un solo H1, sezioni/ancore coerenti, 3–6 esperienze, righe del confronto corrispondenti, immagine locale esistente, canonical coerente con la sitemap, JSON-LD valido, `llms.txt` e `llms-full.txt` con H1 e link Markdown assoluti, e nessun widget, form o script remoto.
+`qa` legge la build e controlla che ci sia un solo HTML, un solo H1, sezioni/ancore coerenti, 3–6 esperienze, righe del confronto corrispondenti, immagine locale esistente, canonical coerente con la sitemap, JSON-LD valido, `llms.txt` e `llms-full.txt` con H1 e link Markdown assoluti, assenza di link CSS esterni render-blocking e nessun widget, form o script remoto.
+
+Il template imposta `build.inlineStylesheets: "always"` in `astro.config.ts`: Astro incorpora i fogli CSS generati nell'HTML invece di richiederli con link esterni che bloccano il rendering iniziale. Il controllo `qa` verifica che ogni pagina finale non contenga `<link rel="stylesheet">`. Questa scelta aumenta il peso dell'HTML e non consente di memorizzare il CSS in cache separatamente; dopo la pubblicazione, verificare l'effetto su PageSpeed Insights da mobile.
 
 ## Checklist QA per ogni nuova destinazione
 
@@ -314,6 +316,7 @@ pnpm --filter @workspace/affiliate-landing-template run qa
 ### Verifica tecnica
 
 - [ ] `typecheck`, `build` e `qa` superati sulla copia.
+- [ ] `astro.config.ts` usa `build.inlineStylesheets: "always"` e il QA conferma che le pagine HTML non hanno link CSS esterni render-blocking.
 - [ ] Output composto da una sola pagina HTML e risorse statiche.
 - [ ] Esclusi `dist`, `.astro` e `node_modules` dal versionamento.
 
