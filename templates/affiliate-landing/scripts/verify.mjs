@@ -56,6 +56,7 @@ for (const [fileName, content] of [["llms.txt", llms], ["llms-full.txt", llmsFul
   assert.match(content, /\[[^\]]+\]\(https?:\/\/[^)\s]+\)/, `${fileName} deve contenere almeno un link Markdown assoluto nel formato [testo](https://...)`);
 }
 const config = readFileSync(resolve(import.meta.dirname, "../src/config/destination.ts"), "utf8");
+const astroConfig = readFileSync(resolve(import.meta.dirname, "../astro.config.ts"), "utf8");
 const baseSource = readFileSync(resolve(import.meta.dirname, "../src/layouts/Base.astro"), "utf8");
 const landingSource = readFileSync(resolve(import.meta.dirname, "../src/components/LandingPage.astro"), "utf8");
 const landingCss = readFileSync(resolve(import.meta.dirname, "../src/styles/landing.css"), "utf8");
@@ -89,6 +90,12 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((file) =
 );
 const htmlFiles = walk(root).filter((file) => file.endsWith(".html"));
 assert.equal(htmlFiles.length, locales.length, `Servono esattamente ${locales.length} pagine HTML (IT e EN)`);
+assert.ok(astroConfig.includes('inlineStylesheets: "always"'), "Astro deve incorporare i CSS nel template");
+    for (const htmlPath of htmlFiles) {
+      const html = readFileSync(htmlPath, "utf8");
+      const stylesheetLinks = [...html.matchAll(/<link\b[^>]*>/gi)].filter(([link]) => /\brel=["']stylesheet["']/i.test(link));
+      assert.equal(stylesheetLinks.length, 0, "CSS esterno render-blocking in " + htmlPath);
+    }
 
 // Shared shell & canonical components
 assert.match(baseSource, /from\s+"@workspace\/landing-ui\/SiteHeader\.astro"/, "Base.astro deve importare SiteHeader da @workspace/landing-ui");
