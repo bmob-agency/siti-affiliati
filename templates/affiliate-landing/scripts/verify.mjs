@@ -54,6 +54,7 @@ const llmsFull = readFileSync(resolve(root, "llms-full.txt"), "utf8");
 const config = readFileSync(resolve(import.meta.dirname, "../src/config/destination.ts"), "utf8");
 const baseSource = readFileSync(resolve(import.meta.dirname, "../src/layouts/Base.astro"), "utf8");
 const landingSource = readFileSync(resolve(import.meta.dirname, "../src/components/LandingPage.astro"), "utf8");
+const landingCss = readFileSync(resolve(import.meta.dirname, "../src/styles/landing.css"), "utf8");
 const portableCss = readFileSync(sharedUiFile("styles/portable.css"), "utf8");
 const fontsCss = readFileSync(sharedUiFile("styles/fonts.css"), "utf8");
 const outfitFont = resolve(dirname(sharedUiFile("styles/fonts.css")), "../assets/fonts/outfit-latin.woff2");
@@ -93,6 +94,9 @@ assert.match(baseSource, /<main id="main"><slot \/><\/main>\s*<SiteFooter/, "Bas
 assert.doesNotMatch(landingSource, /GuideNavigation/, "GuideNavigation deve restare fuori da LandingPage");
 assert.doesNotMatch(landingSource, /PortableHero|hero-cta|slot="media"/, "La landing non deve renderizzare una hero separata");
 assert.match(landingSource, /class="catalog-intro"/, "Il catalogo deve aprirsi con una breve introduzione");
+assert.match(landingCss, /\.catalog-intro \{[^}]*max-width:\s*none/, "La introduzione deve usare tutta la larghezza disponibile");
+assert.match(landingCss, /\.catalog-intro h1 \{[^}]*max-width:\s*none/, "L’H1 non deve avere una larghezza massima separata");
+assert.match(landingCss, /\.catalog-intro > p:last-child \{[^}]*max-width:\s*none/, "La descrizione non deve avere una larghezza massima separata");
 assert.match(landingSource, /d\.finalCta && \(\s*<FinalActivityCta/, "FinalActivityCta deve restare condizionale in fondo");
 
 for (const sharedComponent of ["OperatorLinks", "DestinationSights", "FinalActivityCta", "PortableSection", "PortableQaList"]) {
