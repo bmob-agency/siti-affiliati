@@ -87,7 +87,7 @@ affiliate-landing/
     pages/index.astro              Landing italiana (/)
     pages/en/index.astro           Landing inglese (/en/)
     pages/sitemap.xml.ts           Sitemap XML multilingua con xhtml:link hreflang
-    pages/llms.txt.ts              Indice informativo bilingue per LLM/AI
+    pages/llms.txt.ts              Indice bilingue con link Markdown per LLM/AI
     pages/robots.txt.ts            Genera un file di testo statico
     styles/landing.css             Stili responsive locali
   public/images/destination-placeholder.svg
@@ -264,7 +264,7 @@ pnpm --filter @workspace/affiliate-landing-template run qa
 
 **Risultato verificato:** controllo Astro con 0 errori e 0 avvisi; build completata con **1 pagina HTML**; QA automatico superato con **3 esperienze**, confronto, FAQ, metadati, CTA disattivata e sitemap/robots coerenti.
 
-`qa` legge la build e controlla che ci sia un solo HTML, un solo H1, sezioni/ancore coerenti, 3–6 esperienze, righe del confronto corrispondenti, immagine locale esistente, canonical coerente con la sitemap, JSON-LD valido e nessun widget, form o script remoto.
+`qa` legge la build e controlla che ci sia un solo HTML, un solo H1, sezioni/ancore coerenti, 3–6 esperienze, righe del confronto corrispondenti, immagine locale esistente, canonical coerente con la sitemap, JSON-LD valido, `llms.txt` e `llms-full.txt` con H1 e link Markdown assoluti, e nessun widget, form o script remoto.
 
 ## Checklist QA per ogni nuova destinazione
 
@@ -288,6 +288,7 @@ pnpm --filter @workspace/affiliate-landing-template run qa
 - [ ] Introduzione del catalogo breve e originale a tutta larghezza nel contenitore, senza spazi vuoti inutili su desktop o overflow su mobile; `og:image` compatibile (non SVG), `twitter:card` `summary_large_image` e `BreadcrumbList` validi.
 - [ ] Canonical, Open Graph e sitemap utilizzano la stessa origine e lo stesso percorso.
 - [ ] La sitemap contiene soltanto la landing, senza ancore o URL inesistenti.
+- [ ] `llms.txt` e `llms-full.txt` contengono un H1 e link Markdown assoluti nel formato `[testo](https://...)`; il riepilogo collega le home IT/EN, il catalogo completo e la sitemap.
 - [ ] Indicizzazione bloccata fino all'approvazione; `robots.txt` non è una misura di riservatezza.
 - [ ] Nessun `Offer` o `Review` strutturato non verificato.
 - [ ] In una copia con widget autorizzati, tour visibili, testi, FAQ e dati strutturati allineati; nessun conteggio o dossier ereditato da un test differente.
