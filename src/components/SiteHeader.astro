@@ -284,8 +284,10 @@ const copy = en
   const dropdowns = Array.from(document.querySelectorAll("[data-header-dropdown]"));
 
   if (header) {
-    let lastY = window.scrollY;
-    const onScroll = () => {
+    let lastY = 0;
+    let ticking = false;
+    const updateHeader = () => {
+      ticking = false;
       const y = Math.max(0, window.scrollY);
       header.classList.toggle("is-scrolled", y > 8);
       const anyOpen = dropdowns.some((dd) => dd.hasAttribute("open"));
@@ -298,7 +300,13 @@ const copy = en
       }
       lastY = y;
     };
-    onScroll();
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateHeader);
+      }
+    };
+    requestAnimationFrame(updateHeader);
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
