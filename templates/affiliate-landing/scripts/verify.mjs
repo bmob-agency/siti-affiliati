@@ -54,6 +54,10 @@ const llmsFull = readFileSync(resolve(root, "llms-full.txt"), "utf8");
 for (const [fileName, content] of [["llms.txt", llms], ["llms-full.txt", llmsFull]]) {
   assert.match(content, /^#\s+\S/m, `${fileName} deve contenere un H1 Markdown`);
   assert.match(content, /\[[^\]]+\]\(https?:\/\/[^)\s]+\)/, `${fileName} deve contenere almeno un link Markdown assoluto nel formato [testo](https://...)`);
+  const absoluteUrls = content.match(/https?:\/\/[^\s)]+/g) ?? [];
+  const markdownUrls = [...content.matchAll(/\[[^\]]+\]\((https?:\/\/[^)\s]+)\)/g)].map((match) => match[1]);
+  assert.ok(absoluteUrls.length > 0, `${fileName} deve contenere URL assoluti`);
+  assert.deepEqual([...markdownUrls].sort(), [...absoluteUrls].sort(), `${fileName}: ogni URL deve essere un link Markdown nel formato [testo](https://...)`);
 }
 const config = readFileSync(resolve(import.meta.dirname, "../src/config/destination.ts"), "utf8");
 const astroConfig = readFileSync(resolve(import.meta.dirname, "../astro.config.ts"), "utf8");
