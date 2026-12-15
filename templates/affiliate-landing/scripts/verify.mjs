@@ -166,7 +166,11 @@ for (const locale of locales) {
   const h1Start = html.indexOf("<h1");
   const cardsStart = html.indexOf('class="pc-grid"');
   assert.ok(introStart >= 0 && introStart < h1Start && h1Start < cardsStart, `Intro, H1 e categorie devono precedere le card (${locale.code})`);
-  assert.doesNotMatch(html, /class="lp-hero|hero-cta/, `La home non deve contenere una hero separata (${locale.code})`);
+  assert.doesNotMatch(
+    html,
+    /\bclass=["'][^"']*\b(?:lp-hero|hero-cta)\b[^"']*["']/i,
+    "La home non deve contenere una hero separata (" + locale.code + ")",
+  );
 
   const expectedExpId = isEn ? "tours" : "esperienze";
   const expectedSections = [expectedExpId, "itinerari", "faq", "partner"];
