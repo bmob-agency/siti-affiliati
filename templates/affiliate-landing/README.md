@@ -264,7 +264,7 @@ pnpm --filter @workspace/affiliate-landing-template run qa
 
 **Risultato verificato:** controllo Astro con 0 errori e 0 avvisi; build completata con **1 pagina HTML**; QA automatico superato con **3 esperienze**, confronto, FAQ, metadati, CTA disattivata e sitemap/robots coerenti.
 
-`qa` legge la build e controlla che ci sia un solo HTML, un solo H1, sezioni/ancore coerenti, 3–6 esperienze, righe del confronto corrispondenti, immagine locale esistente, canonical coerente con la sitemap, JSON-LD valido, `llms.txt` e `llms-full.txt` con H1 e link Markdown assoluti, assenza di link CSS esterni render-blocking e nessun widget, form o script remoto.
+`qa` legge la build e controlla che ci sia un solo HTML, un solo H1, sezioni/ancore coerenti, il rendering di `DestinationSights.astro` condiviso, 3–6 esperienze, righe del confronto corrispondenti, immagine locale esistente, canonical coerente con la sitemap, JSON-LD valido, `llms.txt` e `llms-full.txt` con H1 e link Markdown assoluti, assenza di link CSS esterni render-blocking e nessun widget, form o script remoto. `LandingPage.astro` deve importare e renderizzare `DestinationSights.astro` da `@workspace/landing-ui`; non sostituirlo con una copia locale.
 
 Il template imposta `build.inlineStylesheets: "always"` in `astro.config.ts`: Astro incorpora i fogli CSS generati nell'HTML invece di richiederli con link esterni che bloccano il rendering iniziale. Il controllo `qa` verifica che ogni pagina finale non contenga `<link rel="stylesheet">`. Questa scelta aumenta il peso dell'HTML e non consente di memorizzare il CSS in cache separatamente; dopo la pubblicazione, verificare l'effetto su PageSpeed Insights da mobile.
 
@@ -281,7 +281,7 @@ Il template imposta `build.inlineStylesheets: "always"` in `astro.config.ts`: As
 - [ ] Nessun prezzo, durata, recensione, disponibilità, dato SEO o commissione inventati.
 - [ ] Norme locali e informazioni logistiche verificate con fonte e data quando applicabili.
 - [ ] Nessuna immagine generata con AI: segnaposto neutri dichiarati oppure foto autentiche con fonte, autore, licenza e testo alternativo.
-- [ ] “Cosa vedere” presente, con titolo e introduzione a tutta larghezza e testi delle card fuori dalle immagini; luoghi non presentati come tappe garantite.
+- [ ] “Cosa vedere” renderizzata con il componente condiviso `DestinationSights.astro` da `@workspace/landing-ui` (non una replica locale), con titolo e introduzione a tutta larghezza, testi delle card fuori dalle immagini e luoghi non presentati come tappe garantite.
 - [ ] Crediti non reinseriti automaticamente nell’anteprima; metadati conservati e attribuzioni conformi organizzate prima della pubblicazione.
 
 ### SEO e accessibilità
