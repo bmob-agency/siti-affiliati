@@ -121,6 +121,11 @@ for (const sharedComponent of ["OperatorLinks", "DestinationSights", "FinalActiv
     `LandingPage.astro deve importare ${sharedComponent} da @workspace/landing-ui`,
   );
 }
+assert.match(
+  landingSource,
+  /<DestinationSights\b[\s\S]*?\bsights=\{d\.sights\}[\s\S]*?\/>/,
+  "LandingPage.astro deve renderizzare DestinationSights.astro con i dati della destinazione",
+);
 for (const removedLocal of ["OperatorLinks", "DestinationSights", "DepartureLocations", "PlanningSections", "PlanningIcon", "GuideNavigation", "HeaderTourLink", "AvailabilityGrid"]) {
   assert.ok(
     !existsSync(resolve(import.meta.dirname, "../src/components", `${removedLocal}.astro`)),
@@ -188,6 +193,8 @@ for (const locale of locales) {
   for (const section of expectedSections) {
     assert.ok(html.includes(`id="${section}"`), `Sezione mancante (${locale.code}): ${section}`);
   }
+  assert.match(html, /data-destination-sights/, `DestinationSights condiviso non renderizzato (${locale.code})`);
+  assert.match(html, /data-carousel-track/, `Carosello condiviso senza track accessibile (${locale.code})`);
   if (isEn) {
     assert.ok(html.includes('href="/en/#tours"'), "Header inglese deve puntare a /en/#tours");
   }
