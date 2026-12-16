@@ -3,10 +3,11 @@ interface Operator { name: string; url: string; logo?: string; reviewCount?: num
 interface Props { title: string; intro: string; items: readonly Operator[] }
 const { title, intro, items } = Astro.props;
 const hasReviewCounts = items.every((item) => typeof item.reviewCount === "number" && Number.isFinite(item.reviewCount));
-// I loghi profilo nel vecchio formato /img/profile_img/<file> vengono rifiutati dal CDN GetYourGuide (HTTP 400):
-// li convertiamo nel formato con trasformazioni /image/.../profile_img/<file>, che il CDN serve correttamente.
+// I percorsi /img/profile_img/<file> vengono rifiutati dal CDN, mentre i JSON possono
+// includere una miniatura valida con il suffisso /8.webp. Rimuoviamo il suffisso
+// prima di usare il formato /image con trasformazioni e srcset.
 function normalizeLogo(url: string): string {
-  const match = /^https:\/\/cdn\.getyourguide\.com\/img\/(profile_img\/[^?#]+)$/.exec(url);
+  const match = /^https:\/\/cdn\.getyourguide\.com\/img\/(profile_img\/[^/?#]+?)(?:\/8\.webp)?$/.exec(url);
   if (!match) return url;
   return `https://cdn.getyourguide.com/image/format=auto,fit=crop,gravity=auto,quality=60,width=80,height=80,dpr=1/${match[1]}`;
 }
