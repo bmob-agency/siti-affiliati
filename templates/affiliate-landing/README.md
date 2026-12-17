@@ -83,6 +83,7 @@ affiliate-landing/
     config/destination.ts          UNICA configurazione destinazione e contenuti (IT e EN)
     layouts/Base.astro             Layout condiviso: meta, hreflang reciproci, header IT/EN, footer
     components/LandingPage.astro   Struttura comune delle sezioni per / e /en/
+    components/HomeTourGrid.astro  Griglia catalogo home: quattro card desktop, con preload iniziale
     components/AffiliateButton.astro
     components/Logo.astro           Nome/logo derivati dalla focus keyword
     pages/index.astro              Landing italiana (/)
@@ -209,7 +210,7 @@ Per inserire fotografie autentiche nella copia, aggiornare nella configurazione 
 
 Conservare la priorità delle esperienze rispetto ai contenuti editoriali lunghi. Su smartphone le card devono essere ampie, con area immagine, titolo e condizioni ben leggibili e una CTA propria facilmente raggiungibile. **Nessuna scheda di tour demo**: il template contiene solo categorie generiche, non prodotti fittizi. Widget, link e tracking restano assenti/disattivati; non copiare i prodotti, il partner ID o le foto della destinazione del pilota. In una futura copia autorizzata, ogni prodotto reale dovrà avere il proprio URL verificato, mai un unico pulsante condiviso tra offerte diverse; durata e prezzo si mostrano solo con fonte e data verificate, senza voti o recensioni. Una selezione priva di offerte pertinenti va nascosta, non riempita con altre attività. Il confronto si adatta ai piccoli schermi senza allargare l'intera pagina.
 
-Quando una nuova copia configura `staticTours`, `StaticExperienceGrid.astro` ordina le card per `reviewCount` decrescente e usa per default quattro card compatte per riga da 1024 px; sotto questa soglia si adatta a tre, due e una colonna in base alla larghezza. Passare `columns={3}` alle griglie desktop quando i titoli richiedono più spazio. `StaticTour.operatorName` può collegare ciascun tour a un fornitore; il template usa il conteggio massimo dei tour associati per ordinare `OperatorLinks.astro`. I pareggi mantengono l’ordine originale e i conteggi devono provenire da fonti verificate.
+Quando una nuova copia configura `staticTours`, usare `HomeTourGrid.astro` per la home: il wrapper applica sempre `columns={4}` da 1024 px e `eagerCount={3}` per dare priorità alle prime immagini. Non impostare `columns={3}` sulla griglia della home; riservare tre colonne ai listing in cui i titoli richiedono più spazio. Sotto 1024 px la griglia condivisa si adatta a tre, due e una colonna secondo la larghezza. `StaticExperienceGrid.astro` ordina le card per `reviewCount` decrescente. `StaticTour.operatorName` può collegare ciascun tour a un fornitore; il template usa il conteggio massimo dei tour associati per ordinare `OperatorLinks.astro`. I pareggi mantengono l’ordine originale e i conteggi devono provenire da fonti verificate.
 
 ## Duplicare per una nuova destinazione
 
@@ -265,7 +266,7 @@ pnpm --filter @workspace/affiliate-landing-template run qa
 
 **Risultato verificato:** controllo Astro con 0 errori e 0 avvisi; build completata con **1 pagina HTML**; QA automatico superato con **3 esperienze**, confronto, FAQ, metadati, CTA disattivata e sitemap/robots coerenti.
 
-`qa` legge la build e controlla che ci sia un solo HTML, un solo H1, sezioni/ancore coerenti, il rendering di `DestinationSights.astro` condiviso, 3–6 esperienze, righe del confronto corrispondenti, immagine locale esistente, canonical coerente con la sitemap, JSON-LD valido, `llms.txt` e `llms-full.txt` con H1 e link Markdown assoluti, assenza di link CSS esterni render-blocking e nessun widget, form o script remoto. `LandingPage.astro` deve importare e renderizzare `DestinationSights.astro` da `@workspace/landing-ui`; non sostituirlo con una copia locale.
+`qa` legge la build e controlla che ci sia un solo HTML, un solo H1, sezioni/ancore coerenti, 3–6 esperienze, righe del confronto corrispondenti, immagine locale esistente, canonical coerente con la sitemap, JSON-LD valido, `llms.txt` e `llms-full.txt` con H1 e link Markdown assoluti, assenza di link CSS esterni render-blocking e nessun widget, form o script remoto.
 
 Il template imposta `build.inlineStylesheets: "always"` in `astro.config.ts`: Astro incorpora i fogli CSS generati nell'HTML invece di richiederli con link esterni che bloccano il rendering iniziale. Il controllo `qa` verifica che ogni pagina finale non contenga `<link rel="stylesheet">`. Questa scelta aumenta il peso dell'HTML e non consente di memorizzare il CSS in cache separatamente; dopo la pubblicazione, verificare l'effetto su PageSpeed Insights da mobile.
 
@@ -282,7 +283,7 @@ Il template imposta `build.inlineStylesheets: "always"` in `astro.config.ts`: As
 - [ ] Nessun prezzo, durata, recensione, disponibilità, dato SEO o commissione inventati.
 - [ ] Norme locali e informazioni logistiche verificate con fonte e data quando applicabili.
 - [ ] Nessuna immagine generata con AI: segnaposto neutri dichiarati oppure foto autentiche con fonte, autore, licenza e testo alternativo.
-- [ ] “Cosa vedere” renderizzata con il componente condiviso `DestinationSights.astro` da `@workspace/landing-ui` (non una replica locale), con titolo e introduzione a tutta larghezza, testi delle card fuori dalle immagini e luoghi non presentati come tappe garantite.
+- [ ] “Cosa vedere” presente, con titolo e introduzione a tutta larghezza e testi delle card fuori dalle immagini; luoghi non presentati come tappe garantite.
 - [ ] Crediti non reinseriti automaticamente nell’anteprima; metadati conservati e attribuzioni conformi organizzate prima della pubblicazione.
 
 ### SEO e accessibilità
