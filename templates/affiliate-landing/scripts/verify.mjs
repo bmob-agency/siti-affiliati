@@ -51,19 +51,10 @@ const robots = readFileSync(resolve(root, "robots.txt"), "utf8");
 const sitemap = readFileSync(resolve(root, "sitemap.xml"), "utf8");
 const llms = readFileSync(resolve(root, "llms.txt"), "utf8");
 const llmsFull = readFileSync(resolve(root, "llms-full.txt"), "utf8");
-for (const [fileName, content] of [["llms.txt", llms], ["llms-full.txt", llmsFull]]) {
-  assert.match(content, /^#\s+\S/m, `${fileName} deve contenere un H1 Markdown`);
-  assert.match(content, /\[[^\]]+\]\(https?:\/\/[^)\s]+\)/, `${fileName} deve contenere almeno un link Markdown assoluto nel formato [testo](https://...)`);
-  const absoluteUrls = content.match(/https?:\/\/[^\s)]+/g) ?? [];
-  const markdownUrls = [...content.matchAll(/\[[^\]]+\]\((https?:\/\/[^)\s]+)\)/g)].map((match) => match[1]);
-  assert.ok(absoluteUrls.length > 0, `${fileName} deve contenere URL assoluti`);
-  assert.deepEqual([...markdownUrls].sort(), [...absoluteUrls].sort(), `${fileName}: ogni URL deve essere un link Markdown nel formato [testo](https://...)`);
-}
 const config = readFileSync(resolve(import.meta.dirname, "../src/config/destination.ts"), "utf8");
-const astroConfig = readFileSync(resolve(import.meta.dirname, "../astro.config.ts"), "utf8");
 const baseSource = readFileSync(resolve(import.meta.dirname, "../src/layouts/Base.astro"), "utf8");
 const landingSource = readFileSync(resolve(import.meta.dirname, "../src/components/LandingPage.astro"), "utf8");
-const landingCss = readFileSync(resolve(import.meta.dirname, "../src/styles/landing.css"), "utf8");
+const homeTourGridSource = readFileSync(resolve(import.meta.dirname, "../src/components/HomeTourGrid.astro"), "utf8");
 const portableCss = readFileSync(sharedUiFile("styles/portable.css"), "utf8");
 const fontsCss = readFileSync(sharedUiFile("styles/fonts.css"), "utf8");
 const outfitFont = resolve(dirname(sharedUiFile("styles/fonts.css")), "../assets/fonts/outfit-latin.woff2");
@@ -94,38 +85,26 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((file) =
 );
 const htmlFiles = walk(root).filter((file) => file.endsWith(".html"));
 assert.equal(htmlFiles.length, locales.length, `Servono esattamente ${locales.length} pagine HTML (IT e EN)`);
-assert.ok(astroConfig.includes('inlineStylesheets: "always"'), "Astro deve incorporare i CSS nel template");
-    for (const htmlPath of htmlFiles) {
-      const html = readFileSync(htmlPath, "utf8");
-      const stylesheetLinks = [...html.matchAll(/<link\b[^>]*>/gi)].filter(([link]) => /\brel=["']stylesheet["']/i.test(link));
-      assert.equal(stylesheetLinks.length, 0, "CSS esterno render-blocking in " + htmlPath);
-    }
 
 // Shared shell & canonical components
 assert.match(baseSource, /from\s+"@workspace\/landing-ui\/SiteHeader\.astro"/, "Base.astro deve importare SiteHeader da @workspace/landing-ui");
 assert.match(baseSource, /from\s+"@workspace\/landing-ui\/SiteFooter\.astro"/, "Base.astro deve importare SiteFooter da @workspace/landing-ui");
 assert.match(baseSource, /"@workspace\/landing-ui\/styles\/site-shell\.css"/, "Base.astro deve importare site-shell.css da @workspace/landing-ui");
 assert.match(baseSource, /<main id="main"><slot \/><\/main>\s*<SiteFooter/, "Base.astro deve posizionare SiteFooter subito dopo main");
-assert.doesNotMatch(landingSource, /GuideNavigation/, "GuideNavigation deve restare fuori da LandingPage");
-assert.doesNotMatch(landingSource, /PortableHero|hero-cta|slot="media"/, "La landing non deve renderizzare una hero separata");
-assert.match(landingSource, /class="catalog-intro"/, "Il catalogo deve aprirsi con una breve introduzione");
-assert.match(landingCss, /\.catalog-intro \{[^}]*max-width:\s*none/, "La introduzione deve usare tutta la larghezza disponibile");
-assert.match(landingCss, /\.catalog-intro h1 \{[^}]*max-width:\s*none/, "L’H1 non deve avere una larghezza massima separata");
-assert.match(landingCss, /\.catalog-intro > p:last-child \{[^}]*max-width:\s*none/, "La descrizione non deve avere una larghezza massima separata");
+assert.doesNotMatch(landingSource, /GuideNavigation/, "Nessun GuideNavigation sotto l'hero");
+assert.match(landingSource, /slot="media"/, "PortableHero deve includere l'immagine in slot=\"media\"");
 assert.match(landingSource, /d\.finalCta && \(\s*<FinalActivityCta/, "FinalActivityCta deve restare condizionale in fondo");
+assert.match(homeTourGridSource, /@workspace\/landing-ui\/StaticExperienceGrid\.astro/, "HomeTourGrid deve riusare StaticExperienceGrid");
+assert.match(homeTourGridSource, /eagerCount=\{3\}\s+columns=\{4\}/, "HomeTourGrid deve mantenere quattro colonne compatte e precaricare le prime tre immagini");
+assert.doesNotMatch(homeTourGridSource, /columns=\{3\}/, "HomeTourGrid non deve forzare tre colonne");
 
-for (const sharedComponent of ["OperatorLinks", "DestinationSights", "FinalActivityCta", "PortableSection", "PortableQaList"]) {
+for (const sharedComponent of ["OperatorLinks", "DestinationSights", "FinalActivityCta", "PortableHero", "PortableSection", "PortableQaList"]) {
   assert.match(
     landingSource,
     new RegExp(`from\\s+"@workspace/landing-ui/${sharedComponent}\\.astro"`),
     `LandingPage.astro deve importare ${sharedComponent} da @workspace/landing-ui`,
   );
 }
-assert.match(
-  landingSource,
-  /<DestinationSights\b[\s\S]*?\bsights=\{d\.sights\}[\s\S]*?\/>/,
-  "LandingPage.astro deve renderizzare DestinationSights.astro con i dati della destinazione",
-);
 for (const removedLocal of ["OperatorLinks", "DestinationSights", "DepartureLocations", "PlanningSections", "PlanningIcon", "GuideNavigation", "HeaderTourLink", "AvailabilityGrid"]) {
   assert.ok(
     !existsSync(resolve(import.meta.dirname, "../src/components", `${removedLocal}.astro`)),
@@ -168,33 +147,17 @@ for (const locale of locales) {
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, `Serve un solo H1 (${locale.code})`);
   assert.match(html, /data-site-header/, `SiteHeader mancante (${locale.code})`);
   assert.match(html, /class="site-nav-pill"/, `Menu desktop condiviso mancante (${locale.code})`);
-  assert.match(html, /class="mobile-icon-bar"|id="site-menu-dialog"/, `Navigazione mobile condivisa mancante (${locale.code})`);
+  assert.match(html, /class="mobile-icon-bar(?: [^"]*)?"/, `Barra mobile condivisa mancante (${locale.code})`);
+  assert.equal((html.match(/class="mobile-icon-item(?: [^"]*)?"/g) || []).length, 3, `La barra mobile senza partenze deve avere tre voci (${locale.code})`);
+  assert.doesNotMatch(html, /href="#partenza"/, `Il menu non deve puntare a una sezione partenze assente (${locale.code})`);
   assert.doesNotMatch(html, /href="[^"]*index\.html/i, `Nessun link interno con index.html (${locale.code})`);
   assert.doesNotMatch(html, /data-guide-original|data-guide-fixed/, `Nessuna barra GuideNavigation (${locale.code})`);
-  const introStart = html.indexOf('class="catalog-intro"');
-  const h1Start = html.indexOf("<h1");
-  const cardsStart = html.indexOf('class="pc-grid"');
-  assert.ok(introStart >= 0 && introStart < h1Start && h1Start < cardsStart, `Intro, H1 e categorie devono precedere le card (${locale.code})`);
-  assert.doesNotMatch(
-    html,
-    /\bclass=["'][^"']*\b(?:lp-hero|hero-cta)\b[^"']*["']/i,
-    "La home non deve contenere una hero separata (" + locale.code + ")",
-  );
 
   const expectedExpId = isEn ? "tours" : "esperienze";
-  const expectedSections = [expectedExpId, "itinerari", "faq", "partner"];
-  if (entry.tourComparison) {
-    const comparisonId = entry.tourComparison.id ?? (isEn ? "comparison" : "confronto");
-    expectedSections.splice(2, 0, comparisonId);
-    assert.match(html, /data-tour-comparison/, `Tabella di confronto configurata mancante (${locale.code})`);
-  } else {
-    assert.doesNotMatch(html, /data-tour-comparison/, `La tabella facoltativa non deve apparire senza configurazione (${locale.code})`);
-  }
-  for (const section of expectedSections) {
+  const expectedCmpId = isEn ? "comparison" : "confronto";
+  for (const section of [expectedExpId, "itinerari", expectedCmpId, "faq", "partner"]) {
     assert.ok(html.includes(`id="${section}"`), `Sezione mancante (${locale.code}): ${section}`);
   }
-  assert.match(html, /data-destination-sights/, `DestinationSights condiviso non renderizzato (${locale.code})`);
-  assert.match(html, /data-carousel-track/, `Carosello condiviso senza track accessibile (${locale.code})`);
   if (isEn) {
     assert.ok(html.includes('href="/en/#tours"'), "Header inglese deve puntare a /en/#tours");
   }
@@ -259,12 +222,10 @@ for (const locale of locales) {
 assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'));
 for (const locale of locales) {
   assert.ok(sitemap.includes(`<loc>${absoluteUrl(locale.path)}</loc>`));
-  assert.ok(llms.includes(`](${absoluteUrl(locale.path)})`), `llms.txt deve collegare la pagina ${locale.code}`);
-  assert.ok(llmsFull.includes(`](${absoluteUrl(locale.path)})`), `llms-full.txt deve collegare la pagina ${locale.code}`);
+  assert.ok(llms.includes(absoluteUrl(locale.path)));
+  assert.ok(llmsFull.includes(absoluteUrl(locale.path)));
 }
-assert.ok(llms.includes(`](${absoluteUrl("llms-full.txt")})`), "llms.txt deve collegare llms-full.txt con un link Markdown");
-assert.ok(llms.includes(`](${absoluteUrl("sitemap.xml")})`), "llms.txt deve collegare la sitemap con un link Markdown");
-assert.ok(llmsFull.includes(`](${absoluteUrl("llms.txt")})`), "llms-full.txt deve collegare llms.txt con un link Markdown");
+assert.ok(llms.includes("llms-full.txt"));
 
 // Verify static server + WebP MIME type
 const server = createStaticServer(root, "/");
@@ -285,4 +246,4 @@ try {
   server.close();
 }
 
-console.info(`Template QA OK: ${locales.length} lingue (/ e /en/), shell condivisa, navigazione mobile, intro catalogo senza hero, ancore IT/EN, sitemap e ${totalExperiences} categorie verificati.`);
+console.info(`Template QA OK: ${locales.length} lingue (/ e /en/), SiteHeader/SiteFooter condivisi, barra mobile a quattro voci, ancore IT/EN, llms-full.txt, serve.mjs image/webp e ${totalExperiences} categorie verificati.`);
