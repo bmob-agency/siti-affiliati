@@ -1,5 +1,6 @@
 ---
 import TourFilterGroup from "./TourFilterGroup.astro";
+import FilterScrollRail from "./FilterScrollRail.astro";
 
 interface FilterOption {
   key: string;
@@ -179,7 +180,7 @@ const dropdownGroups = [
               <span class="mobile-filter-count" data-filter-count hidden></span>
             </button>
           {quickGroup && quickOptions.length > 0 && (
-              <div class="mobile-quick-filters" role="group" aria-label={quickAriaLabel}>
+              <FilterScrollRail className="mobile-quick-filters-rail" trackClass="mobile-quick-filters" ariaLabel={quickAriaLabel} previousLabel={en ? "Scroll filters left" : "Scorri i filtri a sinistra"} nextLabel={en ? "Scroll filters right" : "Scorri i filtri a destra"}>
                 {quickOptions.map((option, index) => (
                   <button
                     type="button"
@@ -192,7 +193,7 @@ const dropdownGroups = [
                     {option.label}
                   </button>
                 ))}
-              </div>
+              </FilterScrollRail>
             )}
           <div class="active-secondary-chips" data-active-secondary-chips hidden></div>
           <button type="button" class="filter-reset-inline" data-filter-reset-inline hidden>
@@ -627,7 +628,8 @@ const dropdownGroups = [
     .has-mobile-sheet .mobile-filter-open:hover, .has-mobile-sheet .mobile-filter-open:focus-visible { border-color: var(--ink); }
     .has-mobile-sheet .mobile-filter-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding-inline: .25rem; border-radius: 999px; background: var(--link); color: #fff; font: 700 .75rem/1 var(--font-body); }
     .has-mobile-sheet .mobile-filter-count[hidden] { display: none; }
-    .has-mobile-sheet .mobile-quick-filters { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: .45rem; min-width: 0; padding-block: 2px; }
+    .has-mobile-sheet :global(.mobile-quick-filters-rail) { flex: 1 1 auto; min-width: 0; }
+    .has-mobile-sheet :global(.mobile-quick-filters) { display: flex; flex: 1 1 auto; flex-wrap: nowrap; align-items: center; gap: .45rem; min-width: 0; padding-block: 2px; }
     .has-mobile-sheet .mobile-quick-pill { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: .45rem .95rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 500 .88rem/1.2 var(--font-body); white-space: nowrap; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
     .has-mobile-sheet .mobile-quick-pill:hover:not(:disabled), .has-mobile-sheet .mobile-quick-pill:focus-visible:not(:disabled) { border-color: var(--ink); }
     .has-mobile-sheet .mobile-quick-pill.is-active { border-color: var(--link); background: rgb(0 113 235 / 8%); color: var(--link); font-weight: 650; }
@@ -652,8 +654,8 @@ const dropdownGroups = [
     .has-mobile-sheet .mobile-filter-apply:hover, .has-mobile-sheet .mobile-filter-apply:focus-visible { border-color: var(--link-hover); background: var(--link-hover); }
     @media (max-width: 719px) {
       .has-mobile-sheet .mobile-filter-bar { gap: .55rem; }
-      .has-mobile-sheet .mobile-quick-filters { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-right: .5rem; }
-      .has-mobile-sheet .mobile-quick-filters::-webkit-scrollbar { display: none; }
+      .has-mobile-sheet :global(.mobile-quick-filters-rail) { flex: 1 1 0; min-width: 0; }
+      .has-mobile-sheet :global(.mobile-quick-filters) { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; padding-right: .5rem; }
       .has-mobile-sheet .mobile-quick-pill.is-active { order: -1; }
       .has-mobile-sheet .active-secondary-chips { flex: 1 1 100%; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; padding-top: .15rem; }
       .has-mobile-sheet .active-secondary-chips[hidden] { display: none; }
