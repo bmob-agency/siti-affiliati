@@ -14,6 +14,7 @@ export interface TourFilterOption {
 
 interface Props {
   ariaLabel: string;
+  lang?: "it" | "en";
   options: readonly TourFilterOption[];
   targetSelector?: string;
   initialVisible?: number;
@@ -25,14 +26,19 @@ interface Props {
 
 const {
   ariaLabel,
+  lang = "it",
   options,
   targetSelector = "#esperienze",
   initialVisible = 6,
   showMoreLabel = "",
   showLessLabel = "",
   previousLabel = "Scorri i filtri a sinistra",
-  nextLabel = "Scorri i filtri a destra",
+  nextLabel,
 } = Astro.props;
+const scrollLabels = {
+  previous: previousLabel ?? (lang === "en" ? "Scroll filters left" : "Scorri i filtri a sinistra"),
+  next: nextLabel ?? (lang === "en" ? "Scroll filters right" : "Scorri i filtri a destra"),
+};
 ---
 {options.length > 1 && (
   <tour-filter-bar
@@ -41,7 +47,7 @@ const {
     data-label-more={showMoreLabel}
     data-label-less={showLessLabel}
   >
-    <FilterScrollRail className="tour-filter-rail" trackClass="tour-filters" ariaLabel={ariaLabel} previousLabel={previousLabel} nextLabel={nextLabel}>
+    <FilterScrollRail className="tour-filter-rail" trackClass="tour-filters" ariaLabel={ariaLabel} previousLabel={scrollLabels.previous} nextLabel={scrollLabels.next}>
       {options.map((opt, index) => (
         <button
           type="button"
