@@ -4,6 +4,8 @@
  * Filtra gli elementi con [data-filter-tags] dentro targetSelector e gestisce anche
  * i collegamenti esterni con [data-tour-filter-trigger="<key>"].
  */
+import FilterScrollRail from "./FilterScrollRail.astro";
+
 export interface TourFilterOption {
   key: string;
   label: string;
@@ -17,6 +19,8 @@ interface Props {
   initialVisible?: number;
   showMoreLabel?: string;
   showLessLabel?: string;
+  previousLabel?: string;
+  nextLabel?: string;
 }
 
 const {
@@ -26,6 +30,8 @@ const {
   initialVisible = 6,
   showMoreLabel = "",
   showLessLabel = "",
+  previousLabel = "Scorri i filtri a sinistra",
+  nextLabel = "Scorri i filtri a destra",
 } = Astro.props;
 ---
 {options.length > 1 && (
@@ -35,7 +41,7 @@ const {
     data-label-more={showMoreLabel}
     data-label-less={showLessLabel}
   >
-    <div class="tour-filters" role="group" aria-label={ariaLabel}>
+    <FilterScrollRail className="tour-filter-rail" trackClass="tour-filters" ariaLabel={ariaLabel} previousLabel={previousLabel} nextLabel={nextLabel}>
       {options.map((opt, index) => (
         <button
           type="button"
@@ -47,7 +53,7 @@ const {
           {typeof opt.count === "number" && <span class="tour-filter-count">{opt.count}</span>}
         </button>
       ))}
-    </div>
+    </FilterScrollRail>
   </tour-filter-bar>
 )}
 
@@ -157,8 +163,8 @@ const {
 
 <style>
   tour-filter-bar { display: block; }
-  .tour-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 1.5rem; }
-  .tour-filter-pill { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: #ffffff; color: var(--ink); font: 500 .9rem/1.2 var(--font-body); cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+  :global(.tour-filters) { margin: 1.25rem 0 1.5rem; }
+  .tour-filter-pill { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .45rem; min-height: 44px; padding: .5rem 1rem; border-radius: 999px; border: 1px solid var(--line); background: #ffffff; color: var(--ink); font: 500 .9rem/1.2 var(--font-body); cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
   .tour-filter-pill:hover { border-color: var(--link); color: var(--link); }
   .tour-filter-pill.is-active { border-color: var(--link); background: rgba(0, 113, 235, 0.08); color: var(--link); font-weight: 600; }
   .tour-filter-count { font-size: .8rem; color: var(--ink-soft); }
