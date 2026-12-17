@@ -78,7 +78,7 @@ const p = Astro.props;
   <dialog id="crediti-foto" class="credits-dialog" aria-labelledby="crediti-foto-h">
     <div class="credits-card">
       <div class="credits-dialog-head">
-        <h2 id="crediti-foto-h">{p.creditsTitle}</h2>
+        <p class="credits-dialog-title" id="crediti-foto-h">{p.creditsTitle}</p>
         <button type="button" class="credits-close" data-credits-close aria-label={p.creditsClose}>✕</button>
       </div>
       <p class="credits-dialog-intro">{p.creditsIntro}</p>
