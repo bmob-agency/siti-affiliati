@@ -81,8 +81,9 @@ const {
 
 <style>
   .filter-scroll-rail { display: flex; align-items: center; gap: .5rem; width: 100%; min-width: 0; }
-  .filter-scroll-rail__track { display: flex; flex: 1 1 auto; align-items: center; gap: .5rem; width: 100%; min-width: 0; overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; }
+  .filter-scroll-rail__track { display: flex; flex: 1 1 auto; align-items: center; gap: .5rem; width: 100%; min-width: 0; overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; }
   .filter-scroll-rail__track::-webkit-scrollbar { display: none; }
+  @media (prefers-reduced-motion: no-preference) { .filter-scroll-rail__track { scroll-behavior: smooth; } }
   .filter-scroll-rail__arrow { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 40px; min-width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); transition: border-color .15s ease, background-color .15s ease; }
   .filter-scroll-rail__arrow[hidden] { display: none; }
   .filter-scroll-rail__arrow:hover, .filter-scroll-rail__arrow:focus-visible { border-color: var(--link); background: var(--paper-2); }
