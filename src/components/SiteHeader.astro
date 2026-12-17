@@ -39,7 +39,7 @@ const {
   departures = [],
   categories = [],
   allToursHref = "#esperienze",
-  departuresHref = "#partenza",
+  departuresHref,
 } = Astro.props;
 
 const en = lang === "en";
@@ -50,6 +50,8 @@ const switchHreflang = en ? "it-IT" : "en-US";
 const hasActiveDeparture = departures.some((item) => item.current);
 const hasActiveCategory = categories.some((item) => item.current);
 const mobileBrandLabel = brandLead ? brandLead.charAt(0).toUpperCase() + brandLead.slice(1) : brandLabel;
+const resolvedDeparturesHref = departuresHref ?? (departures.length > 0 ? "#partenza" : undefined);
+const hasDeparturesNavigation = departures.length > 0 || Boolean(departuresHref);
 
 const copy = en
   ? {
@@ -149,7 +151,7 @@ const copy = en
       </nav>
     </div>
 
-    <nav class="mobile-icon-bar" aria-label={copy.mobileNavLabel}>
+    <nav class:list={["mobile-icon-bar", hasDeparturesNavigation && "mobile-icon-bar--with-departures"]} aria-label={copy.mobileNavLabel}>
       <a class="mobile-icon-item mobile-icon-item--brand" href={homeHref} aria-label={brandLabel}>
         <img class="mobile-brand-icon" src={iconSrc} width="20" height="20" alt="" aria-hidden="true" />
         <span>{mobileBrandLabel}</span>
@@ -169,15 +171,15 @@ const copy = en
           </svg>
           <span>{copy.mobileDepartures}</span>
         </button>
-      ) : (
-        <a class="mobile-icon-item" href={departuresHref}>
+      ) : resolvedDeparturesHref ? (
+        <a class="mobile-icon-item" href={resolvedDeparturesHref}>
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" />
             <circle cx="12" cy="11" r="2.2" />
           </svg>
           <span>{copy.mobileDepartures}</span>
         </a>
-      )}
+      ) : null}
       {categories.length > 0 ? (
         <button
           type="button"
@@ -234,7 +236,7 @@ const copy = en
         {departures.map((item) => (
           <li>
             <a
-              href={item.href ?? departuresHref}
+              href={item.href ?? resolvedDeparturesHref}
               aria-current={item.current ? "page" : undefined}
               data-tour-filter-trigger={item.href ? undefined : item.filter}
             >
@@ -245,7 +247,7 @@ const copy = en
         ))}
       </ul>
       <div class="mobile-nav-sheet-foot">
-        <a class="mobile-nav-sheet-cta" href={departuresHref}>{copy.viewMap} →</a>
+        <a class="mobile-nav-sheet-cta" href={resolvedDeparturesHref}>{copy.viewMap} →</a>
       </div>
     </div>
   </dialog>
