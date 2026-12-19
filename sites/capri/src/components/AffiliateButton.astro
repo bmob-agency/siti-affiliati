@@ -1,0 +1,19 @@
+---
+import { destination } from "../config/destination";
+interface Props {
+  id?: string;
+  label?: string;
+  inactiveNote?: string;
+}
+const {
+  id = "affiliate-inactive",
+  label = destination.affiliate.label,
+  inactiveNote = destination.affiliate.inactiveNote,
+} = Astro.props;
+// Intenzionalmente senza href, widget, script, tracking o opzione di attivazione.
+// L'attivazione commerciale richiede un intervento separato e autorizzato.
+---
+<div class="affiliate-action">
+  <button type="button" disabled aria-describedby={id}>{label}</button>
+  <p id={id}>{inactiveNote}</p>
+</div>

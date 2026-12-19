@@ -1,0 +1,14 @@
+---
+import type { ComponentProps } from "astro/types";
+import StaticExperienceGrid from "@workspace/landing-ui/StaticExperienceGrid.astro";
+
+type TourItems = ComponentProps<typeof StaticExperienceGrid>["items"];
+
+interface Props {
+  items: TourItems;
+}
+
+const { items } = Astro.props;
+---
+
+<StaticExperienceGrid {items} eagerCount={3} columns={4} />

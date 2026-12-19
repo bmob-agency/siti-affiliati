@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Segnaposto grafico neutro, non una fotografia">
+  <rect width="800" height="600" fill="#ece8e2"/>
+  <path d="M0 0L800 600M800 0L0 600" stroke="#c9c2b8" stroke-width="2" opacity=".35"/>
+  <rect x="340" y="210" width="120" height="90" rx="12" fill="none" stroke="#8d857b" stroke-width="5"/>
+  <circle cx="372" cy="240" r="10" fill="none" stroke="#8d857b" stroke-width="5"/>
+  <path d="M346 292l38-30 22 18 22-14 26 26" fill="none" stroke="#8d857b" stroke-width="5" stroke-linejoin="round"/>
+  <text x="400" y="368" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" letter-spacing="3" fill="#6b655e">SEGNAPOSTO · NESSUNA FOTO</text>
+</svg>

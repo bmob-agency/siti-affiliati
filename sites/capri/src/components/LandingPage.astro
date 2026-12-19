@@ -1,0 +1,111 @@
+---
+import {
+  getDestination,
+  localUrl,
+  cardImageFor,
+  withAffiliateLocale,
+  type LocaleCode,
+} from "../config/destination";
+import Base from "../layouts/Base.astro";
+import AffiliateButton from "./AffiliateButton.astro";
+import PortableCard from "@workspace/landing-ui/PortableCard.astro";
+import PortableQaList from "@workspace/landing-ui/PortableQaList.astro";
+import PortableSection from "@workspace/landing-ui/PortableSection.astro";
+import TourComparisonTable from "@workspace/landing-ui/TourComparisonTable.astro";
+import FinalActivityCta from "@workspace/landing-ui/FinalActivityCta.astro";
+import OperatorLinks from "@workspace/landing-ui/OperatorLinks.astro";
+import DestinationSights from "@workspace/landing-ui/DestinationSights.astro";
+
+interface Props {
+  lang?: LocaleCode;
+}
+
+const { lang = "it" } = Astro.props;
+const isEn = lang === "en";
+const d = getDestination(lang);
+const u = d.ui;
+
+const anchors = isEn
+  ? { experiences: "tours", operators: "operatori", sights: "itinerari", comparison: d.tourComparison?.id ?? "comparison", faq: "faq", partner: "partner" }
+  : { experiences: "esperienze", operators: "operatori", sights: "itinerari", comparison: d.tourComparison?.id ?? "confronto", faq: "faq", partner: "partner" };
+
+const hasOperators = d.operators.items.length > 0;
+const localizedOperators = {
+  ...d.operators,
+  items: d.operators.items.map((item) => ({ ...item, url: withAffiliateLocale(item.url, lang) })),
+};
+---
+<Base lang={lang}>
+  <section id={anchors.experiences} class="wrap lp-offers" aria-labelledby="esperienze-titolo">
+    <header class="catalog-intro">
+      <p class="kicker">{d.hero.eyebrow}</p>
+      <h1 id="esperienze-titolo">{d.hero.title}</h1>
+      <p>{d.hero.description}</p>
+    </header>
+    <div class="pc-grid">
+      {d.experiences.map((experience) => {
+        const image = cardImageFor(experience, d);
+        return (
+          <PortableCard
+            id={experience.id}
+            title={experience.title}
+            description={experience.description}
+            image={{
+              src: /^https:\/\//.test(image.path) ? image.path : localUrl(image.path),
+              alt: image.alt,
+              width: image.attribution?.width ?? 800,
+              height: image.attribution?.height ?? 600,
+              chip: image.kind === "placeholder" ? u.placeholderChip : undefined,
+              credit: image.attribution ? undefined : image.source,
+            }}
+            facts={[
+              { label: u.suitableForLabel, value: experience.suitableFor },
+              { label: u.toCheckLabel, value: experience.toCheck },
+            ]}
+            attrs={{ "data-content-type": "category" }}
+          >
+            <AffiliateButton id={`affiliate-inactive-${experience.id}`} label={d.affiliate.label} inactiveNote={d.affiliate.inactiveNote} />
+          </PortableCard>
+        );
+      })}
+    </div>
+  </section>
+
+  {hasOperators && <OperatorLinks {...localizedOperators} />}
+
+  <DestinationSights name={d.name} sights={d.sights} basePath={d.basePath} labels={u.sightsLabels} />
+
+  {d.tourComparison && (
+    <div class="cv-section">
+      <TourComparisonTable
+        {...d.tourComparison}
+        id={d.tourComparison.id ?? anchors.comparison}
+      />
+    </div>
+  )}
+
+  <section id={anchors.faq} class="wrap lp-section" aria-labelledby="faq-titolo">
+    <PortableSection title={d.faq.title} titleId="faq-titolo" titleSize="large" />
+    <PortableQaList groups={[{ items: d.faq.items.map((f) => ({ q: f.question, a: f.answer })) }]} mode="details" />
+  </section>
+
+  <section id={anchors.partner} class="wrap partner" aria-labelledby="partner-titolo">
+    <div>
+      <p class="kicker">{u.partnerKicker}</p>
+      <h2 id="partner-titolo">{d.affiliate.title}</h2>
+      <p>{d.affiliate.description}</p>
+    </div>
+    <AffiliateButton label={d.affiliate.label} inactiveNote={d.affiliate.inactiveNote} />
+  </section>
+
+  {d.finalCta && (
+    <FinalActivityCta
+      {...d.finalCta}
+      href={withAffiliateLocale(d.finalCta.href, lang)}
+      image={{
+        ...d.finalCta.image,
+        src: /^https:\/\//.test(d.finalCta.image.src) ? d.finalCta.image.src : localUrl(d.finalCta.image.src),
+      }}
+    />
+  )}
+</Base>

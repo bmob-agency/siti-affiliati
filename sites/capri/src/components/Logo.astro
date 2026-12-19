@@ -1,0 +1,23 @@
+---
+/**
+ * Logo sostituibile guidato da src/config/destination.ts.
+ * logo.type "text": monogramma + nome derivati da focusKeyword.
+ * logo.type "svg": file in public/ indicato da logo.svgPath (alt = nome sito).
+ */
+import { destination, siteName as defaultSiteName, logoInitials as defaultLogoInitials, localUrl } from "../config/destination";
+
+interface Props {
+  name?: string;
+  initials?: string;
+}
+
+const { name = defaultSiteName, initials = defaultLogoInitials } = Astro.props;
+---
+{destination.logo.type === "svg" ? (
+  <img class="logo-svg" src={localUrl(destination.logo.svgPath)} alt={name} height="34" width="160" />
+) : (
+  <span class="logo-text">
+    <span class="logo-badge" aria-hidden="true">{initials}</span>
+    <span class="logo-word">{name}</span>
+  </span>
+)}

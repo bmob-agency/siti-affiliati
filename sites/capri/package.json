@@ -1,0 +1,23 @@
+{
+  "name": "@workspace/affiliate-landing-template",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build",
+    "serve": "node scripts/serve.mjs",
+    "typecheck": "astro check",
+    "qa": "node scripts/verify.mjs",
+    "generate-og": "node scripts/generate-og.mjs",
+    "optimize-images": "node scripts/optimize-images.mjs"
+  },
+  "dependencies": {
+    "@workspace/landing-ui": "github:bmob-agency/siti-affiliati"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.0.0",
+    "astro": "^7.4.14",
+    "typescript": "~5.9.3"
+  }
+}

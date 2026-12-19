@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" role="img" aria-label="Immagine segnaposto, non rappresenta un luogo reale">
+  <rect width="960" height="640" fill="#ece8e2"/>
+  <path d="M0 0L960 640M960 0L0 640" stroke="#c9c2b8" stroke-width="2" opacity=".35"/>
+  <text x="480" y="320" text-anchor="middle" font-family="system-ui, sans-serif" font-size="34" font-weight="700" fill="#5e574f">Immagine destinazione</text>
+  <text x="480" y="368" text-anchor="middle" font-family="ui-monospace, monospace" font-size="20" letter-spacing="3" fill="#8d857b">SEGNAPOSTO · NESSUNA FOTO</text>
+</svg>
