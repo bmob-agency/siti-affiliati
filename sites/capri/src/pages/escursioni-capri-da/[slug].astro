@@ -1,7 +1,8 @@
 ---
 import Page from "../../layouts/Page.astro";
 import Listing from "../../components/Listing.astro";
-import Sections from "../../components/Sections.astro";
+import Operators from "../../components/Operators.astro";
+import Bottom from "../../components/Bottom.astro";
 import { departures, departureTours } from "../../data/capri";
 import { path } from "../../data/copy";
 
@@ -19,5 +20,6 @@ const description = `${d.count} escursioni in barca a Capri che partono da ${d.i
     <p class="answer">Partenza da {d.itLabel}: {d.count} tour, da {d.minPrice} € a persona.</p>
   </section>
   <Listing lang="it" list={list} showFilters={false} id="esperienze" heading={`Tour che partono da ${d.itLabel}`} intro="Ordinati per numero di recensioni." />
-  <Sections lang="it" showDepartures={false} />
+  <Operators lang="it" list={list} title={`I migliori fornitori di escursioni a Capri da ${d.itLabel}`} />
+  <Bottom lang="it" list={list} />
 </Page>

@@ -1,0 +1,10 @@
+---
+import OperatorLinks from "@workspace/landing-ui/OperatorLinks.astro";
+import { operatorsFor, type Lang, type Tour } from "../data/capri";
+
+interface Props { lang: Lang; list: Tour[]; title: string }
+const { lang, list, title } = Astro.props;
+const items = operatorsFor(list, lang);
+const intro = lang === "en" ? "Providers with the most reviewed tours in this list." : "Fornitori con più recensioni sui tour di questa lista.";
+---
+{items.length > 0 && <OperatorLinks title={title} intro={intro} items={items} />}

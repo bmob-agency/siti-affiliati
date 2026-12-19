@@ -24,6 +24,7 @@ export interface Tour {
   photo: string;
   sourceUrl: string;
   operator: string;
+  operatorId: number;
 }
 
 const rows = raw.rows as Tour[];
@@ -165,3 +166,20 @@ export function cardsFor(list: Tour[], lang: Lang) {
 
 export const minPrice = Math.min(...tours.map((t) => t.price));
 export const maxPrice = Math.max(...tours.map((t) => t.price));
+
+export interface OperatorEntry { name: string; url: string; reviewCount: number }
+
+/** Fornitori della lista, ordinati per recensioni dei loro tour nel catalogo. Link: scheda del loro tour più recensito, tracciata. */
+export function operatorsFor(list: Tour[], lang: Lang, limit = 8): OperatorEntry[] {
+  const m = new Map<number, { name: string; reviews: number; best: Tour }>();
+  for (const t of list) {
+    const cur = m.get(t.operatorId) ?? { name: t.operator, reviews: 0, best: t };
+    cur.reviews += t.reviewCount;
+    if (t.reviewCount > cur.best.reviewCount) cur.best = t;
+    m.set(t.operatorId, cur);
+  }
+  return [...m.values()]
+    .sort((a, b) => b.reviews - a.reviews)
+    .slice(0, limit)
+    .map((o) => ({ name: o.name, url: trackedUrl(o.best.sourceUrl, lang), reviewCount: o.reviews }));
+}

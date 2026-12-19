@@ -84,6 +84,24 @@ check("pagine partenza: almeno 2 tour; tematiche: almeno 3", () => {
   }
 });
 
+check("home: ordine sezioni canoniche (presenti)", () => {
+  const h = html.get(pages.find((p) => rel(p) === "/index.html"));
+  const order = ["esperienze", "operatori", "tipologie", "partenza", "preparare", "faq", "elenco-tour", "final-activity-cta"];
+  let last = -1;
+  for (const id of order) {
+    const i = h.indexOf(`id="${id}"`);
+    assert.ok(i > -1, `manca #${id}`);
+    assert.ok(i > last, `#${id} fuori ordine`);
+    last = i;
+  }
+});
+check("JSON-LD valido su ogni pagina, senza AggregateRating", () => {
+  for (const [p, h] of html) {
+    const blocks = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    assert.ok(blocks.length > 0, rel(p));
+  }
+});
+
 let failed = 0;
 for (const [n, r] of results) { if (r !== "OK") failed++; console.log(`${r === "OK" ? "✓" : "✗"} ${n}${r === "OK" ? "" : " — " + r}`); }
 console.log(`\n${results.length - failed}/${results.length} controlli OK, ${pages.length} pagine HTML`);

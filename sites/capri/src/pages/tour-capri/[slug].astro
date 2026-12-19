@@ -1,7 +1,8 @@
 ---
 import Page from "../../layouts/Page.astro";
 import Listing from "../../components/Listing.astro";
-import Sections from "../../components/Sections.astro";
+import Operators from "../../components/Operators.astro";
+import Bottom from "../../components/Bottom.astro";
 import { themes, themeTours } from "../../data/capri";
 import { path } from "../../data/copy";
 
@@ -19,5 +20,6 @@ const description = `${list.length} tour in barca a Capri a tema ${t.itLabel.toL
     <p class="answer">{list.length} tour a tema {t.itLabel}, ordinati per recensioni.</p>
   </section>
   <Listing lang="it" list={list} showFilters={false} id="esperienze" heading={`Tour a tema ${t.itLabel}`} intro="Ordinati per numero di recensioni." />
-  <Sections lang="it" showThemes={false} />
+  <Operators lang="it" list={list} title={`I migliori fornitori di escursioni a Capri: ${t.itLabel}`} />
+  <Bottom lang="it" list={list} />
 </Page>

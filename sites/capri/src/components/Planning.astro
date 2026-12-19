@@ -1,0 +1,17 @@
+---
+import PlanningSections from "@workspace/landing-ui/PlanningSections.astro";
+import type { Lang } from "../data/capri";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const it = [{
+  id: "preparare", title: "Cosa portare per l'escursione in barca", intro: "Consigli generali per le escursioni in barca. Ogni fornitore indica nella scheda le proprie regole.",
+  blocks: [{ title: "Pronti a salire in barca", paragraphs: ["Portare acqua, crema solare, cappello e un cambio leggero per il bagno."], items: ["Costume e telo mare", "Crema solare e occhiali da sole", "Scarpe con suola antiscivolo", "Documento d'identità, se richiesto dal fornitore"] }],
+}];
+const en = [{
+  id: "preparation", title: "What to bring on a boat trip", intro: "General advice for boat trips. Each provider lists its own rules on the tour page.",
+  blocks: [{ title: "Ready to board", paragraphs: ["Bring water, sun cream, a hat and a light change of clothes for swimming."], items: ["Swimwear and a towel", "Sun cream and sunglasses", "Non-slip shoes", "ID, if the provider asks for it"] }],
+}];
+const sections = lang === "en" ? en : it;
+---
+<PlanningSections sections={sections} />

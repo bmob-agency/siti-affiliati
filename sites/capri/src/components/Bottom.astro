@@ -1,0 +1,38 @@
+---
+import PortableQaList from "@workspace/landing-ui/PortableQaList.astro";
+import SourceLinks from "@workspace/landing-ui/SourceLinks.astro";
+import FinalActivityCta from "@workspace/landing-ui/FinalActivityCta.astro";
+import StickyTourCta from "@workspace/landing-ui/StickyTourCta.astro";
+import { faq } from "../data/copy";
+import { copy } from "../data/copy";
+import { trackedUrl, type Lang, type Tour, titleFor } from "../data/capri";
+
+interface Props { lang: Lang; list: Tour[] }
+const { lang, list } = Astro.props;
+const c = copy[lang];
+const isEn = lang === "en";
+const first = list[0];
+const linkItems = list.slice(0, 50).map((t) => ({ title: titleFor(t, lang), url: trackedUrl(t.sourceUrl, lang) }));
+---
+<section class="wrap pg-block" id="faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">{c.faqTitle}</h2>
+  <PortableQaList groups={[{ label: "", items: faq(lang) }]} mode="details" />
+</section>
+<SourceLinks title={isEn ? "Boat tours in this list" : "Tour in barca di questa lista"} items={linkItems} />
+<FinalActivityCta
+  title={c.finalTitle}
+  text={c.finalText}
+  button={c.finalButton}
+  href={trackedUrl(first.sourceUrl, lang)}
+  image={{ src: first.photo, alt: titleFor(first, lang), width: 800, height: 600 }}
+/>
+<StickyTourCta
+  title={titleFor(first, lang)}
+  photo={first.photo}
+  price={isEn ? `from €${first.price}` : `da ${first.price} €`}
+  href={trackedUrl(first.sourceUrl, lang)}
+  badgeLabel={isEn ? "Boat tour" : "Tour in barca"}
+  ctaLabel={c.sticky}
+  catalogSelector={isEn ? "#tours" : "#esperienze"}
+  revealOffset={900}
+/>

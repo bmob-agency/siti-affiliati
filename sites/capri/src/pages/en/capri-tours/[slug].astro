@@ -1,7 +1,8 @@
 ---
 import Page from "../../../layouts/Page.astro";
 import Listing from "../../../components/Listing.astro";
-import Sections from "../../../components/Sections.astro";
+import Operators from "../../../components/Operators.astro";
+import Bottom from "../../../components/Bottom.astro";
 import { themes, themeTours } from "../../../data/capri";
 import { path } from "../../../data/copy";
 
@@ -19,5 +20,6 @@ const description = `${list.length} boat tours to Capri focused on ${t.enLabel.t
     <p class="answer">{list.length} tours focused on {t.enLabel}, sorted by reviews.</p>
   </section>
   <Listing lang="en" list={list} showFilters={false} id="tours" heading={`${t.enLabel} tours`} intro="Sorted by number of reviews." />
-  <Sections lang="en" showThemes={false} />
+  <Operators lang="en" list={list} title={`Top providers for ${t.enLabel} boat trips in Capri`} />
+  <Bottom lang="en" list={list} />
 </Page>
