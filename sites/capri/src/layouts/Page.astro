@@ -4,7 +4,9 @@ import "@workspace/landing-ui/styles/site-shell.css";
 import "../styles/landing.css";
 import { SITE, type Lang } from "../data/capri";
 import { copy, faq, path, sameSiteUrl } from "../data/copy";
-import { departures, themes } from "../data/capri";
+import { departures, themes, tours, SITE } from "../data/capri";
+import SiteHeader from "@workspace/landing-ui/SiteHeader.astro";
+import SiteFooter from "@workspace/landing-ui/SiteFooter.astro";
 
 interface Props {
   lang: Lang;
@@ -58,34 +60,51 @@ const base = jsonLd ?? {
   </head>
   <body>
     <a class="skip-link" href="#main">{c.skip}</a>
-    <header class="site-top">
-      <div class="wrap site-top-in">
-        <a class="site-brand" href={lang === "it" ? "/" : "/en/"}>{SITE.name}</a>
-        <nav aria-label={lang === "it" ? "Principale" : "Main"}>
-          <a href={lang === "it" ? "/#esperienze" : "/en/#tours"}>{lang === "it" ? "Tour" : "Tours"}</a>
-          <a href={lang === "it" ? "/#partenza" : "/en/#departure"}>{lang === "it" ? "Partenze" : "Departures"}</a>
-          <a href={lang === "it" ? "/#faq" : "/en/#faq"}>FAQ</a>
-        </nav>
-        <a class="lang-switch" href={otherPath} hreflang={lang === "it" ? "en-US" : "it-IT"}>{lang === "it" ? "English" : "Italiano"}</a>
-      </div>
-    </header>
+    <SiteHeader
+      lang={lang}
+      brandLabel={SITE.name}
+      brandLead="Capri"
+      brandTail="in barca"
+      iconSrc="/favicon.svg"
+      homeHref={lang === "it" ? "/" : "/en/"}
+      itHref="/"
+      enHref="/en/"
+      langLabel={lang === "it" ? "Lingua" : "Language"}
+      ctaLabel={c.sticky}
+      ctaHref={lang === "it" ? "#esperienze" : "#tours"}
+      departures={departures.map((d) => ({ href: lang === "it" ? path.departure.it(d.slugIt) : path.departure.en(d.slugEn), label: lang === "it" ? d.itLabel : d.enLabel }))}
+      categories={themes.map((t) => ({ href: lang === "it" ? path.theme.it(t.slugIt) : path.theme.en(t.slugEn), label: lang === "it" ? t.itLabel : t.enLabel }))}
+      allToursHref={lang === "it" ? "/#esperienze" : "/en/#tours"}
+      departuresHref={lang === "it" ? "/#partenza" : "/en/#departure"}
+      totalTours={tours.length}
+    />
     <main id="main">
       <slot />
     </main>
-    <footer class="site-foot">
-      <div class="wrap">
-        <p>{c.footerNote}</p>
-        <p>{c.affiliate}</p>
-        <nav aria-label={lang === "it" ? "Partenze" : "Departures"}>
-          <ul class="dep-chips">
-            {departures.map((d) => <li><a href={lang === "it" ? path.departure.it(d.slugIt) : path.departure.en(d.slugEn)}>{lang === "it" ? d.itLabel : d.enLabel}</a></li>)}
-          </ul>
-          <ul class="dep-chips">
-            {themes.map((t) => <li><a href={lang === "it" ? path.theme.it(t.slugIt) : path.theme.en(t.slugEn)}>{lang === "it" ? t.itLabel : t.enLabel}</a></li>)}
-          </ul>
-        </nav>
-        <p><a href={lang === "it" ? "/" : "/en/"}>{c.home}</a> · {c.builtFor}</p>
-      </div>
-    </footer>
+    <SiteFooter
+      lang={lang}
+      brandLabel={SITE.name}
+      brandLead="Capri"
+      brandTail="in barca"
+      iconSrc="/favicon.svg"
+      homeHref={lang === "it" ? "/" : "/en/"}
+      note={c.footerNote + " " + c.affiliate}
+      col1Title={lang === "it" ? "Partenze" : "Departures"}
+      col1Links={departures.map((d) => ({ href: lang === "it" ? path.departure.it(d.slugIt) : path.departure.en(d.slugEn), label: lang === "it" ? d.itLabel : d.enLabel }))}
+      col2Title={lang === "it" ? "Tipi di giro" : "Types of trip"}
+      col2Links={themes.map((t) => ({ href: lang === "it" ? path.theme.it(t.slugIt) : path.theme.en(t.slugEn), label: lang === "it" ? t.itLabel : t.enLabel }))}
+      creditsLinkLabel={lang === "it" ? "Crediti" : "Credits"}
+      switchHref={lang === "it" ? "/en/" : "/"}
+      switchLabel={lang === "it" ? "English" : "Italiano"}
+      switchLang={lang === "it" ? "en" : "it"}
+      switchHreflang={lang === "it" ? "en-US" : "it-IT"}
+      backToTopLabel={lang === "it" ? "Torna su" : "Back to top"}
+      creditsTitle={lang === "it" ? "Crediti" : "Credits"}
+      creditsIntro={lang === "it" ? "Le foto dei tour sono di GetYourGuide." : "Tour photos are from GetYourGuide."}
+      creditsPhotoBy={lang === "it" ? "Foto" : "Photo"}
+      creditsLicense={lang === "it" ? "Licenza" : "License"}
+      creditsClose={lang === "it" ? "Chiudi" : "Close"}
+      photos={[]}
+    />
   </body>
 </html>
