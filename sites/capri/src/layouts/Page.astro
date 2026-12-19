@@ -1,0 +1,63 @@
+---
+import "@workspace/landing-ui/styles/portable.css";
+import "@workspace/landing-ui/styles/site-shell.css";
+import "../styles/landing.css";
+import { SITE, type Lang } from "../data/capri";
+import { copy, sameSiteUrl } from "../data/copy";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  canonical: string;
+  itPath: string;
+  enPath: string;
+  jsonLd?: object;
+}
+const { lang, title, description, canonical, itPath, enPath, jsonLd } = Astro.props;
+const c = copy[lang];
+const otherPath = lang === "it" ? enPath : itPath;
+---
+<!doctype html>
+<html lang={lang === "it" ? "it-IT" : "en-US"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={sameSiteUrl(canonical)} />
+    <link rel="alternate" hreflang="it-IT" href={sameSiteUrl(itPath)} />
+    <link rel="alternate" hreflang="en-US" href={sameSiteUrl(enPath)} />
+    <link rel="alternate" hreflang="x-default" href={sameSiteUrl(itPath)} />
+    <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+    <link rel="alternate" type="text/plain" title="llms-full.txt" href="/llms-full.txt" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://cdn.getyourguide.com" crossorigin />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{c.skip}</a>
+    <header class="site-top">
+      <div class="wrap site-top-in">
+        <a class="site-brand" href={lang === "it" ? "/" : "/en/"}>{SITE.name}</a>
+        <nav aria-label={lang === "it" ? "Principale" : "Main"}>
+          <a href={lang === "it" ? "/#esperienze" : "/en/#tours"}>{lang === "it" ? "Tour" : "Tours"}</a>
+          <a href={lang === "it" ? "/#partenza" : "/en/#departure"}>{lang === "it" ? "Partenze" : "Departures"}</a>
+          <a href={lang === "it" ? "/#faq" : "/en/#faq"}>FAQ</a>
+        </nav>
+        <a class="lang-switch" href={otherPath} hreflang={lang === "it" ? "en-US" : "it-IT"}>{lang === "it" ? "English" : "Italiano"}</a>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-foot">
+      <div class="wrap">
+        <p>{c.footerNote}</p>
+        <p>{c.affiliate}</p>
+        <p><a href={lang === "it" ? "/" : "/en/"}>{c.home}</a> · {c.builtFor}</p>
+      </div>
+    </footer>
+  </body>
+</html>

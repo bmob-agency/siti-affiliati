@@ -1,0 +1,32 @@
+---
+import StaticExperienceGrid from "@workspace/landing-ui/StaticExperienceGrid.astro";
+import TourFilterControls from "@workspace/landing-ui/TourFilterControls.astro";
+import { cardsFor, departures, themes, durationOptions, type Lang, type Tour } from "../data/capri";
+
+interface Props { lang: Lang; list: Tour[]; showFilters?: boolean; id: string; heading: string; intro: string }
+const { lang, list, showFilters = true, id, heading, intro } = Astro.props;
+const isEn = lang === "en";
+const usedDeps = new Set(list.map((t) => t.departureKey));
+const departureOptions = departures.filter((d) => usedDeps.has(d.key)).map((d) => ({ key: `departure-${d.key}`, label: isEn ? d.enLabel : d.itLabel }));
+const categoryOptions = themes.filter((th) => list.some((t) => th.ids.includes(t.id))).map((th) => ({ key: `category-${th.key}`, label: isEn ? th.enLabel : th.itLabel }));
+const cards = cardsFor(list, lang);
+---
+<section class="wrap pg-block" id={id} aria-labelledby={`${id}-h`}>
+  <h2 id={`${id}-h`}>{heading}</h2>
+  <p class="pg-hint">{intro}</p>
+  {showFilters && (
+    <TourFilterControls
+      lang={lang}
+      departureHeading={isEn ? "Departure" : "Partenza"}
+      departureOptions={departureOptions}
+      categoryHeading={isEn ? "Type of trip" : "Tipo di giro"}
+      categoryOptions={categoryOptions}
+      durationHeading={isEn ? "Duration" : "Durata"}
+      durationOptions={durationOptions(lang)}
+      initialVisible={24}
+      showMoreLabel={isEn ? "Show more tours" : "Mostra altri tour"}
+      showLessLabel={isEn ? "Show fewer" : "Mostra meno"}
+    />
+  )}
+  <StaticExperienceGrid items={cards} eagerCount={4} columns={4} />
+</section>

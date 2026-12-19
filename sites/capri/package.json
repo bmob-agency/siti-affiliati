@@ -5,11 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "astro build",
-    "serve": "node scripts/serve.mjs",
+    "serve": "astro preview",
     "typecheck": "astro check",
-    "qa": "node scripts/verify.mjs",
-    "generate-og": "node scripts/generate-og.mjs",
-    "optimize-images": "node scripts/optimize-images.mjs"
+    "qa": "node scripts/qa.mjs"
   },
   "dependencies": {
     "@workspace/landing-ui": "github:bmob-agency/siti-affiliati"

@@ -1,0 +1,23 @@
+---
+import Page from "../../../layouts/Page.astro";
+import Listing from "../../../components/Listing.astro";
+import Sections from "../../../components/Sections.astro";
+import { departures, departureTours } from "../../../data/capri";
+import { path } from "../../../data/copy";
+
+export function getStaticPaths() {
+  return departures.map((d) => ({ params: { slug: d.slugEn }, props: { d } }));
+}
+const { d } = Astro.props;
+const list = departureTours(d.key);
+const title = `Boat tours to Capri from ${d.enLabel}: ${d.count} trips`;
+const description = `${d.count} boat tours to Capri departing from ${d.enLabel}, from €${d.minPrice} per person, with reviews and duration.`;
+---
+<Page lang="en" title={title} description={description} canonical={path.departure.en(d.slugEn)} itPath={path.departure.it(d.slugIt)} enPath={path.departure.en(d.slugEn)}>
+  <section class="wrap hero-capri">
+    <h1>{title}</h1>
+    <p class="answer">Departing from {d.enLabel}: {d.count} tours, from €{d.minPrice} per person.</p>
+  </section>
+  <Listing lang="en" list={list} showFilters={false} id="tours" heading={`Tours departing from ${d.enLabel}`} intro="Sorted by number of reviews." />
+  <Sections lang="en" showDepartures={false} />
+</Page>

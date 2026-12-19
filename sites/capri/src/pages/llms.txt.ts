@@ -1,48 +1,25 @@
-import type { APIRoute } from "astro";
-import { absoluteUrl, destination as d, destinationEn as en, siteName, siteNameFor } from "../config/destination";
+import { routes, abs } from "../data/routes";
+import { tours, minPrice, maxPrice } from "../data/capri";
+export const prerender = true;
 
-export const GET: APIRoute = () => {
-  const sectionsIt = [
-    `- #esperienze: ${d.experiencesTitle}`,
-    ...(d.operators.items.length > 0 ? [`- #operatori: ${d.operators.title}`] : []),
-    `- #itinerari: ${d.sights.titleTemplate.replaceAll("{destinazione}", d.name)}`,
-    ...(d.tourComparison ? [`- #${d.tourComparison.id ?? "confronto"}: ${d.tourComparison.title}`] : []),
-    `- #faq: ${d.faq.title} (${d.faq.items.length} domande e risposte visibili nell’HTML iniziale)`,
-  ].join("\n");
+export function GET() {
+  const body = `# Capri in barca
 
-  const sectionsEn = [
-    `- #tours: ${en.experiencesTitle}`,
-    ...(en.operators.items.length > 0 ? [`- #operatori: ${en.operators.title}`] : []),
-    `- #itinerari: ${en.sights.titleTemplate.replaceAll("{destinazione}", en.name)}`,
-    ...(en.tourComparison ? [`- #${en.tourComparison.id ?? "comparison"}: ${en.tourComparison.title}`] : []),
-    `- #faq: ${en.faq.title} (${en.faq.items.length} visible Q&A items in initial HTML)`,
-  ].join("\n");
+> Confronto di ${tours.length} escursioni in barca a Capri, da ${minPrice} € a ${maxPrice} € a persona, con partenze da Sorrento, Napoli, Positano, Amalfi e altri punti della Costiera.
 
-  return new Response(
-    `# ${siteName}
+Lingue: italiano (/), inglese (/en/).
 
-> ${d.seo.organizationIdentity}
+## Pagine principali
+- [Tour in barca a Capri](${abs("/")}): catalogo completo
+- [Boat tours to Capri](${abs("/en/")}): full catalogue in English
 
-## Pagine / Pages
+## Partenze
+${routes.slice(1).filter((r) => r.it.startsWith("/escursioni")).map((r) => `- [${r.it}](${abs(r.it)})`).join("\n")}
 
-- [${siteName} (Italiano)](${absoluteUrl("/")}): ${d.seo.description}
-- [${siteNameFor(en)} (English)](${absoluteUrl("/en/")}): ${en.seo.description}
-- [Versione estesa / Full reference](${absoluteUrl("llms-full.txt")})
-- [Mappa del sito / XML sitemap](${absoluteUrl("sitemap.xml")})
+## Temi
+${routes.filter((r) => r.it.startsWith("/tour-capri")).map((r) => `- [${r.it}](${abs(r.it)})`).join("\n")}
 
-## Sezioni (IT)
-
-${sectionsIt}
-
-## Sections (EN)
-
-${sectionsEn}
-
-## Stato
-
-${d.seo.indexing ? "Indicizzazione abilitata nella configurazione." : "Anteprima non indicizzabile: verificare dominio e contenuti prima della pubblicazione."}
-Questo indice informativo opzionale non sostituisce robots.txt, sitemap.xml o i contenuti HTML e non garantisce citazioni nei motori AI.
-`,
-    { headers: { "Content-Type": "text/plain; charset=utf-8" } },
-  );
-};
+Versione completa: /llms-full.txt
+`;
+  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}

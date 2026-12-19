@@ -1,0 +1,23 @@
+---
+import Page from "../../../layouts/Page.astro";
+import Listing from "../../../components/Listing.astro";
+import Sections from "../../../components/Sections.astro";
+import { themes, themeTours } from "../../../data/capri";
+import { path } from "../../../data/copy";
+
+export function getStaticPaths() {
+  return themes.map((t) => ({ params: { slug: t.slugEn }, props: { t } }));
+}
+const { t } = Astro.props;
+const list = themeTours(t);
+const title = `${t.enLabel} boat tours in Capri: ${list.length} trips`;
+const description = `${list.length} boat tours to Capri focused on ${t.enLabel.toLowerCase()}, compared by price, duration and reviews.`;
+---
+<Page lang="en" title={title} description={description} canonical={path.theme.en(t.slugEn)} itPath={path.theme.it(t.slugIt)} enPath={path.theme.en(t.slugEn)}>
+  <section class="wrap hero-capri">
+    <h1>{title}</h1>
+    <p class="answer">{list.length} tours focused on {t.enLabel}, sorted by reviews.</p>
+  </section>
+  <Listing lang="en" list={list} showFilters={false} id="tours" heading={`${t.enLabel} tours`} intro="Sorted by number of reviews." />
+  <Sections lang="en" showThemes={false} />
+</Page>

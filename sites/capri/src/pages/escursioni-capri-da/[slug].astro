@@ -1,0 +1,23 @@
+---
+import Page from "../../layouts/Page.astro";
+import Listing from "../../components/Listing.astro";
+import Sections from "../../components/Sections.astro";
+import { departures, departureTours } from "../../data/capri";
+import { path } from "../../data/copy";
+
+export function getStaticPaths() {
+  return departures.map((d) => ({ params: { slug: d.slugIt }, props: { d } }));
+}
+const { d } = Astro.props;
+const list = departureTours(d.key);
+const title = `Tour in barca a Capri da ${d.itLabel}: ${d.count} tour`;
+const description = `${d.count} escursioni in barca a Capri che partono da ${d.itLabel}, da ${d.minPrice} € a persona, con recensioni e durata.`;
+---
+<Page lang="it" title={title} description={description} canonical={path.departure.it(d.slugIt)} itPath={path.departure.it(d.slugIt)} enPath={path.departure.en(d.slugEn)}>
+  <section class="wrap hero-capri">
+    <h1>{title}</h1>
+    <p class="answer">Partenza da {d.itLabel}: {d.count} tour, da {d.minPrice} € a persona.</p>
+  </section>
+  <Listing lang="it" list={list} showFilters={false} id="esperienze" heading={`Tour che partono da ${d.itLabel}`} intro="Ordinati per numero di recensioni." />
+  <Sections lang="it" showDepartures={false} />
+</Page>

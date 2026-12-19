@@ -1,33 +1,15 @@
-import type { APIRoute } from "astro";
-import { absoluteUrl, destination as d, destinationEn as en, siteName } from "../config/destination";
+import { tours, durationText, priceText, trackedUrl } from "../data/capri";
+import { abs } from "../data/routes";
+export const prerender = true;
 
-export const GET: APIRoute = () => {
-  const faqIt = d.faq.items.map((item) => `### ${item.question}\n${item.answer}`).join("\n\n");
-  const faqEn = en.faq.items.map((item) => `### ${item.question}\n${item.answer}`).join("\n\n");
+export function GET() {
+  const lines = tours.map((t) => `- ${t.titleIt} | EN: ${t.titleEn} | ${durationText(t.duration, "it")} | ${t.departure} | ${priceText(t.price, "it")} | ${trackedUrl(t.sourceUrl, "it")}`);
+  const body = `# Capri in barca: catalogo completo
 
-  return new Response(
-    `# ${siteName} — Full Reference (IT / EN)
+Pagine: ${abs("/")} (IT), ${abs("/en/")} (EN). Pre-lancio: il sito non è indicizzato.
 
-> ${d.seo.organizationIdentity}
-
-## Pages
-- [${siteName} (Italiano)](${absoluteUrl("/")}) — ${d.seo.title}
-- [${siteName} (English)](${absoluteUrl("/en/")}) — ${en.seo.title}
-- [Summary index / Indice](${absoluteUrl("llms.txt")})
-- [XML sitemap / Mappa del sito](${absoluteUrl("sitemap.xml")})
-
-## Categorie (IT)
-${d.experiences.map((e) => `- ${e.title}: ${e.description} (Adatta a: ${e.suitableFor}; Da controllare: ${e.toCheck})`).join("\n")}
-
-## Categories (EN)
-${en.experiences.map((e) => `- ${e.title}: ${e.description} (Best for: ${e.suitableFor}; What to check: ${e.toCheck})`).join("\n")}
-
-## FAQ (IT)
-${faqIt}
-
-## FAQ (EN)
-${faqEn}
-`,
-    { headers: { "Content-Type": "text/plain; charset=utf-8" } },
-  );
-};
+## Tour (${tours.length})
+${lines.join("\n")}
+`;
+  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}

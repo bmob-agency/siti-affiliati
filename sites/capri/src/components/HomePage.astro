@@ -1,0 +1,22 @@
+---
+import Page from "../layouts/Page.astro";
+import Listing from "./Listing.astro";
+import Sections from "./Sections.astro";
+import { tours, type Lang } from "../data/capri";
+import { copy, path } from "../data/copy";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = copy[lang];
+const isEn = lang === "en";
+const title = isEn ? `Boat tours to Capri: ${tours.length} trips | Capri by boat` : `Tour in barca a Capri: ${tours.length} escursioni | Capri in barca`;
+const description = isEn ? `Compare ${tours.length} boat tours to Capri from Sorrento, Naples, Positano and Amalfi, with real prices and reviews.` : `Confronta ${tours.length} escursioni in barca a Capri da Sorrento, Napoli, Positano e Amalfi, con prezzi e recensioni reali.`;
+---
+<Page lang={lang} title={title} description={description} canonical={isEn ? path.home.en : path.home.it} itPath={path.home.it} enPath={path.home.en}>
+  <section class="wrap hero-capri">
+    <h1>{c.h1}</h1>
+    <p class="answer">{c.answer}</p>
+  </section>
+  <Listing lang={lang} list={tours} id={isEn ? "tours" : "esperienze"} heading={c.catalogTitle} intro={c.catalogIntro} />
+  <Sections lang={lang} />
+</Page>

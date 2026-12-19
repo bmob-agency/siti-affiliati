@@ -1,11 +1,11 @@
 import { defineConfig } from "astro/config";
-import { canonicalSiteUrl, destination } from "./src/config/destination";
 
+// Pre-lancio: il dominio è quello di test; cambiare solo al go-live confermato.
 export default defineConfig({
-  site: canonicalSiteUrl.href,
-  base: destination.basePath,
+  site: "https://capritestclaude.com",
   output: "static",
   outDir: "./dist/public",
   trailingSlash: "always",
   build: { format: "directory", inlineStylesheets: "always" },
+  scopedStyleStrategy: "class",
 });
