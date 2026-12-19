@@ -21,5 +21,9 @@ const description = `${d.count} escursioni in barca a Capri che partono da ${d.i
   </section>
   <Listing lang="it" list={list} showFilters={false} id="esperienze" heading={`Tour che partono da ${d.itLabel}`} intro="Ordinati per numero di recensioni." />
   <Operators lang="it" list={list} title={`I migliori fornitori di escursioni a Capri da ${d.itLabel}`} />
+  <section class="wrap pg-block" id="come-arrivare" aria-labelledby="come-arrivare-h">
+    <h2 id="come-arrivare-h">Come arrivare al punto d'imbarco</h2>
+    <p class="pg-hint">I tour partono da {d.itLabel}. Il punto esatto d'imbarco e l'orario sono indicati nella scheda di ogni tour, perché cambiano da fornitore a fornitore.</p>
+  </section>
   <Bottom lang="it" list={list} />
 </Page>

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "astro build",
+    "build": "astro build && node scripts/optimize-html.mjs",
     "serve": "astro preview",
     "typecheck": "astro check",
     "qa": "node scripts/qa.mjs"

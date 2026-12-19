@@ -102,6 +102,15 @@ check("JSON-LD valido su ogni pagina, senza AggregateRating", () => {
   }
 });
 
+check("font outfit-latin precaricato su ogni pagina e presente in dist", () => {
+  const f = readdirSync(join(root, "_astro")).find((x) => /^outfit-latin\..*\.woff2$/.test(x));
+  assert.ok(f, "font non in dist");
+  for (const [p, h] of html) assert.ok(h.includes(`rel="preload" href="/_astro/${f}"`), rel(p));
+});
+check("og:image presente e JPEG", () => {
+  for (const [p, h] of html) assert.match(h, /og:image" content="[^"]+\.jpg"/, rel(p));
+});
+
 let failed = 0;
 for (const [n, r] of results) { if (r !== "OK") failed++; console.log(`${r === "OK" ? "✓" : "✗"} ${n}${r === "OK" ? "" : " — " + r}`); }
 console.log(`\n${results.length - failed}/${results.length} controlli OK, ${pages.length} pagine HTML`);

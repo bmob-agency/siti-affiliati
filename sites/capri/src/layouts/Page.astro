@@ -3,7 +3,8 @@ import "@workspace/landing-ui/styles/portable.css";
 import "@workspace/landing-ui/styles/site-shell.css";
 import "../styles/landing.css";
 import { SITE, type Lang } from "../data/capri";
-import { copy, faq, sameSiteUrl } from "../data/copy";
+import { copy, faq, path, sameSiteUrl } from "../data/copy";
+import { departures, themes } from "../data/capri";
 
 interface Props {
   lang: Lang;
@@ -46,6 +47,13 @@ const base = jsonLd ?? {
     <link rel="alternate" type="text/plain" title="llms-full.txt" href="/llms-full.txt" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://cdn.getyourguide.com" crossorigin />
+    <link rel="dns-prefetch" href="https://cdn.getyourguide.com" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={sameSiteUrl(canonical)} />
+    <meta property="og:image" content={sameSiteUrl("/images/destination-og.jpg")} />
+    <meta property="og:locale" content={lang === "it" ? "it_IT" : "en_US"} />
     <script type="application/ld+json" set:html={JSON.stringify(base)} />
   </head>
   <body>
@@ -68,6 +76,14 @@ const base = jsonLd ?? {
       <div class="wrap">
         <p>{c.footerNote}</p>
         <p>{c.affiliate}</p>
+        <nav aria-label={lang === "it" ? "Partenze" : "Departures"}>
+          <ul class="dep-chips">
+            {departures.map((d) => <li><a href={lang === "it" ? path.departure.it(d.slugIt) : path.departure.en(d.slugEn)}>{lang === "it" ? d.itLabel : d.enLabel}</a></li>)}
+          </ul>
+          <ul class="dep-chips">
+            {themes.map((t) => <li><a href={lang === "it" ? path.theme.it(t.slugIt) : path.theme.en(t.slugEn)}>{lang === "it" ? t.itLabel : t.enLabel}</a></li>)}
+          </ul>
+        </nav>
         <p><a href={lang === "it" ? "/" : "/en/"}>{c.home}</a> · {c.builtFor}</p>
       </div>
     </footer>

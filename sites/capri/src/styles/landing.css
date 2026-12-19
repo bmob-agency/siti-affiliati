@@ -13,3 +13,4 @@
 .pg-block{padding:1.5rem 0}
 .pg-block h2{margin:0 0 .5rem}
 .pg-hint{color:#4b5563}
+.pg-block,.hero-capri{content-visibility:auto;contain-intrinsic-size:auto 600px}
