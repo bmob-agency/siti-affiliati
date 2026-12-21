@@ -1,0 +1,396 @@
+---
+interface Props {
+  lang: "it" | "en";
+  measurementId?: string;
+  privacyPolicyUrl?: string;
+}
+
+const { lang, measurementId = "", privacyPolicyUrl = "" } = Astro.props;
+const isEn = lang === "en";
+const validPrivacyPolicyUrl = (() => {
+  if (!privacyPolicyUrl.trim()) return "";
+  try {
+    const url = new URL(privacyPolicyUrl);
+    return url.protocol === "https:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+})();
+---
+
+<div
+  class="cookie-consent"
+  data-cookie-consent
+  data-ga-id={measurementId}
+  data-language={lang}
+>
+  <button
+    class="cookie-consent__reopen"
+    type="button"
+    data-cookie-open
+    hidden
+    aria-label={isEn ? "Open cookie preferences" : "Apri le preferenze cookie"}
+  >
+    {isEn ? "Cookie settings" : "Preferenze cookie"}
+  </button>
+
+  <section
+    class="cookie-consent__panel"
+    data-cookie-panel
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="cookie-consent-title"
+    aria-describedby="cookie-consent-description"
+    hidden
+  >
+    <div class="cookie-consent__copy">
+      <p class="cookie-consent__eyebrow">
+        {isEn ? "Privacy preferences" : "Preferenze privacy"}
+      </p>
+      <h2 id="cookie-consent-title">
+        {isEn ? "Choose your cookie preferences" : "Scegli le preferenze cookie"}
+      </h2>
+      <p id="cookie-consent-description">
+        {
+          isEn
+            ? "Essential storage keeps this site working. Google Analytics is optional and loads only if you allow it. You can change your choice at any time."
+            : "La memoria tecnica necessaria mantiene attivo il sito. Google Analytics è facoltativo e si carica solo se lo consenti. Puoi cambiare scelta in qualsiasi momento."
+        }
+      </p>
+      {
+        validPrivacyPolicyUrl && (
+          <a class="cookie-consent__privacy" href={validPrivacyPolicyUrl}>
+            {isEn ? "Privacy policy" : "Informativa sulla privacy"}
+          </a>
+        )
+      }
+    </div>
+
+    <div class="cookie-consent__actions" data-cookie-actions>
+      <button class="cookie-consent__button cookie-consent__button--primary" type="button" data-cookie-accept>
+        {isEn ? "Allow Analytics" : "Consenti Analytics"}
+      </button>
+      <button class="cookie-consent__button" type="button" data-cookie-reject>
+        {isEn ? "Reject optional" : "Rifiuta facoltativi"}
+      </button>
+      <button class="cookie-consent__button" type="button" data-cookie-customize>
+        {isEn ? "Customize" : "Personalizza"}
+      </button>
+    </div>
+
+    <div class="cookie-consent__preferences" data-cookie-preferences hidden>
+      <div class="cookie-consent__setting">
+        <div>
+          <strong>{isEn ? "Essential storage" : "Memoria necessaria"}</strong>
+          <p>
+            {
+              isEn
+                ? "Always active. It stores your choice and supports essential site functions."
+                : "Sempre attiva. Salva la tua scelta e supporta le funzioni essenziali del sito."
+            }
+          </p>
+        </div>
+        <span class="cookie-consent__always-on">
+          {isEn ? "Always active" : "Sempre attiva"}
+        </span>
+      </div>
+
+      <label class="cookie-consent__setting cookie-consent__setting--toggle">
+        <span>
+          <strong>Google Analytics</strong>
+          <p>
+            {
+              isEn
+                ? "Optional measurement to understand how visitors use the site."
+                : "Misurazione facoltativa per capire come viene usato il sito."
+            }
+          </p>
+        </span>
+        <input type="checkbox" data-cookie-analytics />
+      </label>
+
+      <div class="cookie-consent__actions">
+        <button class="cookie-consent__button cookie-consent__button--primary" type="button" data-cookie-save>
+          {isEn ? "Save preferences" : "Salva preferenze"}
+        </button>
+        <button class="cookie-consent__button" type="button" data-cookie-cancel>
+          {isEn ? "Back" : "Indietro"}
+        </button>
+      </div>
+    </div>
+
+    <p class="cookie-consent__status" data-cookie-status role="status" aria-live="polite"></p>
+  </section>
+</div>
+
+<script>
+  type ConsentRecord = {
+    version: 1;
+    analytics: boolean;
+    savedAt: string;
+  };
+
+  declare global {
+    interface Window {
+      dataLayer?: unknown[];
+      gtag?: (...args: unknown[]) => void;
+    }
+  }
+
+  const root = document.querySelector<HTMLElement>("[data-cookie-consent]");
+  const storageKey = "affiliate-cookie-consent-v1";
+
+  if (root) {
+    const panel = root.querySelector<HTMLElement>("[data-cookie-panel]");
+    const reopenButton = root.querySelector<HTMLButtonElement>("[data-cookie-open]");
+    const actions = root.querySelector<HTMLElement>("[data-cookie-actions]");
+    const preferences = root.querySelector<HTMLElement>("[data-cookie-preferences]");
+    const analyticsCheckbox = root.querySelector<HTMLInputElement>("[data-cookie-analytics]");
+    const status = root.querySelector<HTMLElement>("[data-cookie-status]");
+    const language = root.dataset.language === "en" ? "en" : "it";
+    const measurementId = root.dataset.gaId?.trim().toUpperCase() ?? "";
+    let pageViewSent = false;
+
+    if (panel && reopenButton && actions && preferences && analyticsCheckbox) {
+      const gtag =
+        window.gtag ??
+        ((...args: unknown[]) => {
+          window.dataLayer ??= [];
+          window.dataLayer.push(args);
+        });
+      window.gtag = gtag;
+
+      const setGoogleConsent = (analytics: boolean) => {
+        gtag("consent", "update", {
+          analytics_storage: analytics ? "granted" : "denied",
+          ad_storage: "denied",
+          ad_user_data: "denied",
+          ad_personalization: "denied",
+        });
+      };
+
+      const loadAnalytics = () => {
+        if (pageViewSent || !/^G-[A-Z0-9]+$/.test(measurementId)) return;
+        const existingScript = document.querySelector<HTMLScriptElement>(
+          `script[data-google-analytics="${measurementId}"]`,
+        );
+        if (!existingScript) {
+          const script = document.createElement("script");
+          script.async = true;
+          script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+          script.dataset.googleAnalytics = measurementId;
+          document.head.append(script);
+        }
+        gtag("js", new Date());
+        gtag("config", measurementId, { send_page_view: false });
+        gtag("event", "page_view", {
+          page_title: document.title,
+          page_location: `${window.location.origin}${window.location.pathname}`,
+        });
+        pageViewSent = true;
+      };
+
+      const readSavedChoice = (): ConsentRecord | null => {
+        for (const getStorage of [() => localStorage, () => sessionStorage]) {
+          try {
+            const storage = getStorage();
+            const record = JSON.parse(storage.getItem(storageKey) ?? "null") as ConsentRecord | null;
+            if (record?.version === 1 && typeof record.analytics === "boolean") return record;
+          } catch {
+            continue;
+          }
+        }
+        return null;
+      };
+
+      const saveChoice = (analytics: boolean) => {
+        const record: ConsentRecord = { version: 1, analytics, savedAt: new Date().toISOString() };
+        setGoogleConsent(analytics);
+        if (status) status.textContent = "";
+        let saved = false;
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(record));
+          saved = true;
+        } catch {
+          try {
+            sessionStorage.setItem(storageKey, JSON.stringify(record));
+            saved = true;
+          } catch {
+            if (status) {
+              status.textContent =
+                language === "en"
+                  ? "Your choice applies for this visit, but could not be saved on this device."
+                  : "La scelta vale per questa visita, ma non è stato possibile salvarla su questo dispositivo.";
+            }
+          }
+        }
+
+        if (analytics) loadAnalytics();
+        preferences.hidden = true;
+        actions.hidden = false;
+        const storageError = !saved && Boolean(status?.textContent);
+        panel.hidden = !storageError;
+        reopenButton.hidden = storageError;
+      };
+
+      const showPreferences = (show: boolean) => {
+        preferences.hidden = !show;
+        actions.hidden = show;
+      };
+
+      root.querySelector<HTMLButtonElement>("[data-cookie-accept]")?.addEventListener("click", () => saveChoice(true));
+      root.querySelector<HTMLButtonElement>("[data-cookie-reject]")?.addEventListener("click", () => saveChoice(false));
+      root.querySelector<HTMLButtonElement>("[data-cookie-customize]")?.addEventListener("click", () => {
+        analyticsCheckbox.checked = false;
+        showPreferences(true);
+      });
+      root.querySelector<HTMLButtonElement>("[data-cookie-save]")?.addEventListener("click", () => saveChoice(analyticsCheckbox.checked));
+      root.querySelector<HTMLButtonElement>("[data-cookie-cancel]")?.addEventListener("click", () => showPreferences(false));
+      reopenButton.addEventListener("click", () => {
+        analyticsCheckbox.checked = readSavedChoice()?.analytics ?? false;
+        showPreferences(true);
+        panel.hidden = false;
+        reopenButton.hidden = true;
+      });
+
+      const stored = readSavedChoice();
+      if (stored) {
+        setGoogleConsent(stored.analytics);
+        if (stored.analytics) loadAnalytics();
+        reopenButton.hidden = false;
+      } else {
+        panel.hidden = false;
+      }
+
+      window.addEventListener("storage", (event) => {
+        if (event.key !== storageKey) return;
+        try {
+          const next = JSON.parse(event.newValue ?? "null") as ConsentRecord | null;
+          if (next?.version === 1 && typeof next.analytics === "boolean") {
+            analyticsCheckbox.checked = next.analytics;
+            setGoogleConsent(next.analytics);
+            if (next.analytics) loadAnalytics();
+            showPreferences(false);
+            panel.hidden = true;
+            reopenButton.hidden = false;
+          } else {
+            analyticsCheckbox.checked = false;
+            showPreferences(false);
+            panel.hidden = false;
+            reopenButton.hidden = true;
+          }
+        } catch {
+          analyticsCheckbox.checked = false;
+          showPreferences(false);
+          panel.hidden = false;
+          reopenButton.hidden = true;
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  .cookie-consent [hidden] { display: none !important; }
+  .cookie-consent__panel {
+    position: fixed;
+    z-index: 1000;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    left: max(1rem, env(safe-area-inset-left));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem);
+    align-items: center;
+    gap: 1.1rem 2rem;
+    width: min(1040px, calc(100vw - 2rem));
+    max-height: min(80dvh, 620px);
+    overflow: auto;
+    margin-inline: auto;
+    padding: 1.25rem;
+    border: 1px solid #d2dbe1;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 16px 48px rgb(13 37 56 / 24%);
+    color: #172b3a;
+    font: 400 0.95rem/1.45 "Outfit", "Segoe UI", system-ui, sans-serif;
+  }
+  .cookie-consent__copy { min-width: 0; }
+  .cookie-consent__eyebrow {
+    margin: 0 0 0.2rem;
+    color: #0071eb;
+    font-size: 0.75rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .cookie-consent__panel h2 {
+    margin: 0 0 0.4rem;
+    color: #172b3a;
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    line-height: 1.2;
+  }
+  .cookie-consent__panel p { margin: 0; color: #4c5e6b; }
+  .cookie-consent__privacy {
+    display: inline-block;
+    margin-top: 0.5rem;
+    color: #005fc6;
+    text-underline-offset: 0.15em;
+  }
+  .cookie-consent__actions { display: grid; gap: 0.5rem; }
+  .cookie-consent__button,
+  .cookie-consent__reopen {
+    min-height: 44px;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #aab8c4;
+    border-radius: 999px;
+    background: #fff;
+    color: #172b3a;
+    font: 650 0.9rem/1.2 "Outfit", "Segoe UI", system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .cookie-consent__button:hover,
+  .cookie-consent__reopen:hover { border-color: #0071eb; background: #f2f7fc; }
+  .cookie-consent__button--primary { border-color: #005fc6; background: #005fc6; color: #fff; }
+  .cookie-consent__button--primary:hover { border-color: #004fa8; background: #004fa8; color: #fff; }
+  .cookie-consent__preferences { grid-column: 1 / -1; display: grid; gap: 0.65rem; }
+  .cookie-consent__setting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-top: 1px solid #e4e9ee;
+  }
+  .cookie-consent__setting strong { display: block; margin-bottom: 0.15rem; color: #172b3a; }
+  .cookie-consent__setting p { font-size: 0.88rem; }
+  .cookie-consent__always-on { flex: none; color: #4c5e6b; font-size: 0.82rem; font-weight: 650; }
+  .cookie-consent__setting--toggle { cursor: pointer; }
+  .cookie-consent__setting--toggle input { width: 1.25rem; height: 1.25rem; flex: none; accent-color: #0071eb; }
+  .cookie-consent__status { grid-column: 1 / -1; color: #8a341d !important; font-size: 0.85rem; }
+  .cookie-consent__reopen {
+    position: fixed;
+    z-index: 999;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    box-shadow: 0 4px 16px rgb(13 37 56 / 18%);
+  }
+  .cookie-consent :focus-visible { outline: 3px solid #e58b22; outline-offset: 3px; }
+  @media (max-width: 680px) {
+    .cookie-consent__panel {
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+      width: min(560px, calc(100vw - 1rem));
+      right: max(0.5rem, env(safe-area-inset-right));
+      bottom: max(0.5rem, env(safe-area-inset-bottom));
+      left: max(0.5rem, env(safe-area-inset-left));
+      padding: 1rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cookie-consent *, .cookie-consent *::before, .cookie-consent *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
