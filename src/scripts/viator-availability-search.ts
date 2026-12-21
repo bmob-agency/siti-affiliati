@@ -150,6 +150,8 @@ function initialize(root: HTMLElement): void {
   const apiBase = (root.dataset.apiBase || "").replace(/\/+$/, "");
   const destinationId = root.dataset.destinationId || "";
   const tagId = root.dataset.tagId || "";
+  const configuredDestinationName = root.dataset.destinationName || "";
+  const configuredCategoryName = root.dataset.categoryName || "";
   const pageSize = Math.min(50, Math.max(1, Number(root.dataset.pageSize) || 30));
 
   const destinationNode = root.querySelector<HTMLElement>("[data-viator-destination]");
@@ -400,8 +402,10 @@ function initialize(root: HTMLElement): void {
         setStatus(text.filterError, true);
         return;
       }
-      destinationNode.textContent = destination.name;
-      if (categoryNode && category) categoryNode.textContent = category.name;
+      destinationNode.textContent = configuredDestinationName || destination.name;
+      if (categoryNode && category) {
+        categoryNode.textContent = configuredCategoryName || category.name;
+      }
       submitButton.disabled = false;
       await loadProducts();
     } catch (error) {
