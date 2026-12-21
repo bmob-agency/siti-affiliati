@@ -1,0 +1,336 @@
+---
+interface Props {
+  lang: "it" | "en";
+  destinationId: string;
+  tagId?: number | string;
+  destinationName?: string;
+  categoryName?: string;
+  apiBase: string;
+  title: string;
+  intro: string;
+  id?: string;
+  pageSize?: number;
+}
+
+const {
+  lang,
+  destinationId,
+  tagId,
+  destinationName,
+  categoryName,
+  apiBase,
+  title,
+  intro,
+  id = "viator-search",
+  pageSize = 30,
+} = Astro.props;
+const copy =
+  lang === "it"
+    ? {
+        eyebrow: "Viator",
+        destination: "Località",
+        category: "Categoria",
+        date: "Data",
+        adults: "Adulti",
+        children: "Bambini",
+        submit: "Verifica disponibilità",
+        selectPage: "Seleziona i tour visibili",
+        deselectPage: "Deseleziona i tour visibili",
+        clearSelection: "Deseleziona tutti",
+        selected: "selezionati",
+        selectionLimit: "Puoi verificare al massimo 50 tour per volta.",
+        loading: "Caricamento dei tour...",
+        optionsLoading: "Caricamento dei filtri Viator...",
+        noProducts: "Nessun tour trovato per questi filtri.",
+        loadError: "Non riusciamo a caricare i tour. Riprova.",
+        filterError: "I filtri configurati non sono disponibili nel catalogo Viator.",
+        chooseProducts: "Seleziona almeno un tour per verificarne la disponibilità.",
+        checking: "Verifica della disponibilità...",
+        available: "Disponibile",
+        unavailable: "Questo tour non è disponibile per la selezione.",
+        productError: "Non è stato possibile verificare questo tour.",
+        price: "Totale",
+        perPerson: "a persona",
+        options: "Varianti e orari",
+        chooseOption: "Scegli una variante o un orario",
+        optionAvailable: "disponibile",
+        optionUnavailable: "non disponibile",
+        openProduct: "Vedi il tour",
+        previous: "Precedente",
+        next: "Successiva",
+        productCode: "Codice prodotto",
+        resultRange: (start: number, end: number, total: number) =>
+          `${start}–${end} di ${total} tour`,
+      }
+    : {
+        eyebrow: "Viator",
+        destination: "Location",
+        category: "Category",
+        date: "Date",
+        adults: "Adults",
+        children: "Children",
+        submit: "Check availability",
+        selectPage: "Select visible tours",
+        deselectPage: "Deselect visible tours",
+        clearSelection: "Clear selection",
+        selected: "selected",
+        selectionLimit: "You can check up to 50 tours at a time.",
+        loading: "Loading tours...",
+        optionsLoading: "Loading Viator filters...",
+        noProducts: "No tours found for these filters.",
+        loadError: "We couldn’t load the tours. Try again.",
+        filterError: "The configured filters aren’t available in the Viator catalog.",
+        chooseProducts: "Select at least one tour to check availability.",
+        checking: "Checking availability...",
+        available: "Available",
+        unavailable: "This tour isn’t available for your selection.",
+        productError: "We couldn’t verify this tour.",
+        price: "Total",
+        perPerson: "per person",
+        options: "Options and times",
+        chooseOption: "Choose an option or time",
+        optionAvailable: "available",
+        optionUnavailable: "unavailable",
+        openProduct: "View tour",
+        previous: "Previous",
+        next: "Next",
+        productCode: "Product code",
+        resultRange: (start: number, end: number, total: number) =>
+          `${start}–${end} of ${total} tours`,
+      };
+---
+
+<section
+  id={id}
+  class="viator-search"
+  data-viator-search
+  data-lang={lang}
+  data-api-base={apiBase}
+  data-destination-id={destinationId}
+  data-tag-id={tagId}
+  data-destination-name={destinationName}
+  data-category-name={categoryName}
+  data-page-size={Math.min(50, Math.max(1, Math.floor(pageSize)))}
+  aria-labelledby={`${id}-heading`}
+>
+  <header class="viator-search__heading">
+    <p class="viator-search__eyebrow">{copy.eyebrow}</p>
+    <h2 id={`${id}-heading`}>{title}</h2>
+    <p>{intro}</p>
+  </header>
+
+  <div class="viator-search__filters" aria-label={lang === "it" ? "Filtri del catalogo" : "Catalog filters"}>
+    <div><span>{copy.destination}</span><strong data-viator-destination>{destinationId}</strong></div>
+    {tagId != null && <div><span>{copy.category}</span><strong data-viator-category>{tagId}</strong></div>}
+  </div>
+
+  <form class="viator-search__form" data-viator-form>
+    <label>
+      <span>{copy.date}</span>
+      <input type="date" name="travelDate" required data-viator-date />
+    </label>
+    <label>
+      <span>{copy.adults}</span>
+      <input type="number" name="adults" min="1" step="1" value="2" required inputmode="numeric" data-viator-adults />
+    </label>
+    <label>
+      <span>{copy.children}</span>
+      <input type="number" name="children" min="0" step="1" value="0" inputmode="numeric" data-viator-children />
+    </label>
+    <button type="submit" data-viator-submit disabled>{copy.submit}</button>
+  </form>
+
+  <div class="viator-search__selection">
+    <button type="button" data-viator-select-visible disabled>{copy.selectPage}</button>
+    <button type="button" data-viator-clear-selection disabled>{copy.clearSelection}</button>
+    <span data-viator-selection-count aria-live="polite">0 {copy.selected}</span>
+    <span class="viator-search__limit">{copy.selectionLimit}</span>
+  </div>
+
+  <p class="viator-search__status" data-viator-status role="status" aria-live="polite">
+    {copy.optionsLoading}
+  </p>
+  <div class="viator-search__products" data-viator-products></div>
+  <nav class="viator-search__pagination" data-viator-pagination hidden aria-label={lang === "it" ? "Pagine dei tour" : "Tour pages"}>
+    <span data-viator-range></span>
+    <div>
+      <button type="button" data-viator-previous disabled>{copy.previous}</button>
+      <button type="button" data-viator-next disabled>{copy.next}</button>
+    </div>
+  </nav>
+</section>
+
+<script>
+  import "../scripts/viator-availability-search";
+</script>
+
+<style is:global>
+  .viator-search {
+    --viator-ink: #153b3b;
+    --viator-muted: #476260;
+    --viator-border: #dce7e5;
+    --viator-accent: #167c78;
+    width: min(100% - 2rem, 1120px);
+    margin: 3rem auto;
+    padding: clamp(1.1rem, 3vw, 2.5rem);
+    border: 1px solid var(--viator-border);
+    border-radius: 1.5rem;
+    background: #f4f8f7;
+    color: var(--viator-ink);
+  }
+
+  .viator-search__heading { max-width: 720px; }
+  .viator-search__eyebrow {
+    margin: 0 0 .5rem;
+    color: var(--viator-accent);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .viator-search__heading h2 {
+    margin: 0;
+    color: #123b3b;
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    line-height: 1.15;
+  }
+  .viator-search__heading > p:last-child {
+    margin: .75rem 0 0;
+    color: var(--viator-muted);
+    line-height: 1.6;
+  }
+  .viator-search__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: 1.25rem;
+  }
+  .viator-search__filters > div {
+    display: grid;
+    gap: .2rem;
+    min-width: 10rem;
+    padding: .65rem .8rem;
+    border: 1px solid #c5d6d3;
+    border-radius: .75rem;
+    background: #fff;
+  }
+  .viator-search__filters span,
+  .viator-search__form label > span { color: #214b49; font-size: .82rem; font-weight: 650; }
+  .viator-search__filters strong { font-size: .95rem; }
+  .viator-search__form {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1.5fr) repeat(2, minmax(6rem, .7fr)) auto;
+    align-items: end;
+    gap: .65rem;
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--viator-border);
+    border-radius: 1rem;
+    background: #fff;
+  }
+  .viator-search__form label { display: grid; min-width: 0; gap: .35rem; }
+  .viator-search__form input,
+  .viator-search__option select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.7rem;
+    padding: .55rem;
+    border: 1px solid #c5d6d3;
+    border-radius: .65rem;
+    background: #fff;
+    color: #173f3d;
+    font: inherit;
+  }
+  .viator-search button {
+    min-height: 2.65rem;
+    padding: .58rem .9rem;
+    border: 1px solid var(--viator-accent);
+    border-radius: .7rem;
+    background: var(--viator-accent);
+    color: #fff;
+    font: inherit;
+    font-size: .88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .viator-search button:hover:not(:disabled) { background: #105f5c; }
+  .viator-search button:disabled { opacity: .55; cursor: not-allowed; }
+  .viator-search__selection {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem .8rem;
+    margin-top: .75rem;
+  }
+  .viator-search__selection button {
+    min-height: 2.25rem;
+    padding: .4rem .7rem;
+    border-color: #c5d6d3;
+    background: #fff;
+    color: #214b49;
+    font-size: .8rem;
+  }
+  .viator-search__selection span { color: var(--viator-muted); font-size: .82rem; }
+  .viator-search__limit { flex-basis: 100%; }
+  .viator-search__status { min-height: 1.5rem; margin: 1rem 0; color: var(--viator-muted); }
+  .viator-search__status[data-error="true"] { color: #9a332d; }
+  .viator-search__products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    gap: 1rem;
+  }
+  .viator-search__product {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .75rem;
+    padding: 1.1rem;
+    border: 1px solid var(--viator-border);
+    border-radius: 1rem;
+    background: #fff;
+  }
+  .viator-search__product h3 { margin: 0; color: #173f3d; font-size: 1.02rem; line-height: 1.4; }
+  .viator-search__product small { color: #687c79; font-size: .75rem; }
+  .viator-search__product > label { display: flex; align-items: center; gap: .5rem; color: #214b49; font-size: .84rem; }
+  .viator-search__product input[type="checkbox"],
+  .viator-search__option input { width: 1.15rem; height: 1.15rem; accent-color: var(--viator-accent); }
+  .viator-search__availability { display: grid; gap: .3rem; color: var(--viator-muted); font-size: .86rem; }
+  .viator-search__availability strong { font-size: .92rem; }
+  .viator-search__availability[data-state="available"] strong { color: #176b45; }
+  .viator-search__availability[data-state="unavailable"] strong,
+  .viator-search__availability[data-state="error"] strong { color: #9a332d; }
+  .viator-search__options { display: grid; width: 100%; gap: .45rem; }
+  .viator-search__options h4 { margin: 0; color: #214b49; font-size: .82rem; }
+  .viator-search__option { display: flex; align-items: flex-start; gap: .45rem; color: var(--viator-muted); font-size: .8rem; }
+  .viator-search__product > a {
+    display: inline-flex;
+    min-height: 2.55rem;
+    align-items: center;
+    justify-content: center;
+    margin-top: auto;
+    padding: .55rem .8rem;
+    border-radius: .7rem;
+    background: var(--viator-accent);
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .viator-search__pagination { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; color: var(--viator-muted); font-size: .9rem; }
+  .viator-search__pagination[hidden] { display: none; }
+  .viator-search__pagination > div { display: flex; gap: .5rem; }
+
+  @media (max-width: 640px) {
+    .viator-search { width: min(100% - 1rem, 1120px); margin: 2rem auto; padding: 1rem; }
+    .viator-search__form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .viator-search__form label:first-child,
+    .viator-search__form button { grid-column: 1 / -1; }
+    .viator-search__selection { align-items: stretch; }
+    .viator-search__selection button { flex: 1 1 8rem; }
+    .viator-search__pagination { align-items: flex-start; flex-direction: column; }
+    .viator-search__pagination > div { width: 100%; }
+    .viator-search__pagination button { flex: 1; }
+  }
+</style>
