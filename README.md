@@ -46,6 +46,8 @@ import ViatorAvailabilitySearch from "@workspace/landing-ui/ViatorAvailabilitySe
 ```
 
 
+**Stili condivisi per le card GetYourGuide e Viator:** `StaticExperienceCard.astro` e `ViatorAvailabilitySearch.astro` caricano `styles/experience-cards.css`. Il foglio è globale apposta, così le card Viator create dopo il caricamento possono riusare lo stesso aspetto. Il renderer assegna `static-experience-card` e `viator-experience-card` all’articolo e riutilizza le classi dei figli della card statica; nelle griglie a quattro colonne aggiunge anche `static-experience-card--compact`. In questo modo titolo, bordo, angoli, durata, valutazione, prezzo e layout responsive restano coerenti senza CSS duplicato nel sito.
+
 - `SourceLinks.astro` (elenco "Tutti i tour" con link GYG, prima del footer)
 - `PortableHero.astro` (H1 SEO, risposta diretta, slot CTA)
 - `DestinationContext.astro` (mappa geografica neutra SVG, fascia 4 dati chiave SEO/LLM, fotografia e card con icone)
