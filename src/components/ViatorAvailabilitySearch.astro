@@ -3,6 +3,8 @@ interface Props {
   lang: "it" | "en";
   destinationId: string;
   tagId?: number | string;
+  destinationName?: string;
+  categoryName?: string;
   apiBase: string;
   title: string;
   intro: string;
@@ -14,6 +16,8 @@ const {
   lang,
   destinationId,
   tagId,
+  destinationName,
+  categoryName,
   apiBase,
   title,
   intro,
@@ -102,6 +106,8 @@ const copy =
   data-api-base={apiBase}
   data-destination-id={destinationId}
   data-tag-id={tagId}
+  data-destination-name={destinationName}
+  data-category-name={categoryName}
   data-page-size={Math.min(50, Math.max(1, Math.floor(pageSize)))}
   aria-labelledby={`${id}-heading`}
 >
