@@ -48,6 +48,7 @@ const copy = {
     selected: "selezionati",
     limit: "Puoi verificare al massimo 50 tour per volta.",
     selectVisible: "Seleziona i tour visibili",
+    deselectVisible: "Deseleziona i tour visibili",
     clearSelection: "Deseleziona tutti",
     checking: "Verifica della disponibilità...",
     available: "Disponibile",
@@ -79,6 +80,7 @@ const copy = {
     selected: "selected",
     limit: "You can check up to 50 tours at a time.",
     selectVisible: "Select visible tours",
+    deselectVisible: "Deselect visible tours",
     clearSelection: "Clear selection",
     checking: "Checking availability...",
     available: "Available",
@@ -220,7 +222,7 @@ function initialize(root: HTMLElement): void {
     const checked = visible.filter((checkbox) => checkbox.checked).length;
     const newCodes = visible.filter((checkbox) => !checkbox.checked).map((checkbox) => checkbox.value);
     selectVisibleButton.textContent =
-      visible.length > 0 && checked === visible.length ? text.clearSelection : text.selectVisible;
+      visible.length > 0 && checked === visible.length ? text.deselectVisible : text.selectVisible;
     selectVisibleButton.disabled =
       visible.length === 0 ||
       (checked !== visible.length && selectedCodes.size + newCodes.length > 50);
