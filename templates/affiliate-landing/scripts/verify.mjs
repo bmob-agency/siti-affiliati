@@ -53,6 +53,7 @@ const llms = readFileSync(resolve(root, "llms.txt"), "utf8");
 const llmsFull = readFileSync(resolve(root, "llms-full.txt"), "utf8");
 const config = readFileSync(resolve(import.meta.dirname, "../src/config/destination.ts"), "utf8");
 const baseSource = readFileSync(resolve(import.meta.dirname, "../src/layouts/Base.astro"), "utf8");
+const cookieConsentSource = readFileSync(resolve(import.meta.dirname, "../src/components/CookieConsent.astro"), "utf8");
 const landingSource = readFileSync(resolve(import.meta.dirname, "../src/components/LandingPage.astro"), "utf8");
 const homeTourGridSource = readFileSync(resolve(import.meta.dirname, "../src/components/HomeTourGrid.astro"), "utf8");
 const portableCss = readFileSync(sharedUiFile("styles/portable.css"), "utf8");
@@ -91,14 +92,24 @@ assert.match(baseSource, /from\s+"@workspace\/landing-ui\/SiteHeader\.astro"/, "
 assert.match(baseSource, /from\s+"@workspace\/landing-ui\/SiteFooter\.astro"/, "Base.astro deve importare SiteFooter da @workspace/landing-ui");
 assert.match(baseSource, /"@workspace\/landing-ui\/styles\/site-shell\.css"/, "Base.astro deve importare site-shell.css da @workspace/landing-ui");
 assert.match(baseSource, /<main id="main"><slot \/><\/main>\s*<SiteFooter/, "Base.astro deve posizionare SiteFooter subito dopo main");
+assert.match(baseSource, /from "\.\.\/components\/CookieConsent\.astro"/, "Base.astro deve montare il banner cookie del template");
+assert.match(baseSource, /PUBLIC_GA_MEASUREMENT_ID/, "Base.astro deve leggere l'ID GA4 dalla variabile pubblica opzionale");
+assert.match(baseSource, /PUBLIC_PRIVACY_POLICY_URL/, "Base.astro deve leggere l'URL privacy opzionale");
+assert.match(baseSource, /"consent", "default"[\s\S]*analytics_storage: "denied"[\s\S]*ad_storage: "denied"[\s\S]*ad_user_data: "denied"[\s\S]*ad_personalization: "denied"/, "Consent Mode v2 deve negare analytics e pubblicità prima degli script di tracking");
+assert.match(cookieConsentSource, /data-cookie-accept[\s\S]*data-cookie-reject[\s\S]*data-cookie-customize/, "Il banner deve offrire accettazione, rifiuto e personalizzazione");
+assert.match(cookieConsentSource, /script\.src = `https:\/\/www\.googletagmanager\.com\/gtag\/js/, "GA4 deve essere caricato solo dal flusso di consenso");
+assert.match(cookieConsentSource, /analytics_storage: analytics \? "granted" : "denied"/, "La scelta aggiorna analytics_storage");
+assert.match(cookieConsentSource, /ad_storage: "denied"[\s\S]*ad_user_data: "denied"[\s\S]*ad_personalization: "denied"/, "I segnali pubblicitari restano negati anche dopo il consenso Analytics");
+assert.match(cookieConsentSource, /url\.protocol === "https:"/, "Il link all'informativa deve essere limitato a HTTPS");
+assert.doesNotMatch(baseSource, /<script[^>]+src=["']https:\/\/www\.googletagmanager\.com\/gtag\/js/i, "Base.astro non deve caricare GA4 prima del consenso");
 assert.doesNotMatch(landingSource, /GuideNavigation/, "Nessun GuideNavigation sotto l'hero");
-assert.match(landingSource, /slot="media"/, "PortableHero deve includere l'immagine in slot=\"media\"");
+assert.doesNotMatch(landingSource, /PortableHero|slot="media"/, "La landing catalog-first non deve renderizzare una hero separata");
 assert.match(landingSource, /d\.finalCta && \(\s*<FinalActivityCta/, "FinalActivityCta deve restare condizionale in fondo");
 assert.match(homeTourGridSource, /@workspace\/landing-ui\/StaticExperienceGrid\.astro/, "HomeTourGrid deve riusare StaticExperienceGrid");
 assert.match(homeTourGridSource, /eagerCount=\{3\}\s+columns=\{4\}/, "HomeTourGrid deve mantenere quattro colonne compatte e precaricare le prime tre immagini");
 assert.doesNotMatch(homeTourGridSource, /columns=\{3\}/, "HomeTourGrid non deve forzare tre colonne");
 
-for (const sharedComponent of ["OperatorLinks", "DestinationSights", "FinalActivityCta", "PortableHero", "PortableSection", "PortableQaList"]) {
+for (const sharedComponent of ["OperatorLinks", "DestinationSights", "FinalActivityCta", "PortableSection", "PortableQaList"]) {
   assert.match(
     landingSource,
     new RegExp(`from\\s+"@workspace/landing-ui/${sharedComponent}\\.astro"`),
@@ -148,6 +159,12 @@ for (const locale of locales) {
   assert.match(html, /data-site-header/, `SiteHeader mancante (${locale.code})`);
   assert.match(html, /class="site-nav-pill"/, `Menu desktop condiviso mancante (${locale.code})`);
   assert.match(html, /class="mobile-icon-bar(?: [^"]*)?"/, `Barra mobile condivisa mancante (${locale.code})`);
+  assert.match(html, /class="cookie-consent"/, `Banner cookie mancante (${locale.code})`);
+  assert.match(html, isEn ? /Allow Analytics/ : /Consenti Analytics/, `Consenso Analytics mancante (${locale.code})`);
+  assert.match(html, isEn ? /Reject optional/ : /Rifiuta facoltativi/, `Rifiuto opzionali mancante (${locale.code})`);
+  assert.match(html, isEn ? /Customize/ : /Personalizza/, `Personalizzazione consenso mancante (${locale.code})`);
+  assert.match(html, /analytics_storage: "denied"/, `Consent Mode deve partire negato (${locale.code})`);
+  assert.doesNotMatch(html, /<script[^>]+src=["']https:\/\/www\.googletagmanager\.com\/gtag\/js/i, `GA4 non deve essere caricato prima del consenso (${locale.code})`);
   assert.equal((html.match(/class="mobile-icon-item(?: [^"]*)?"/g) || []).length, 3, `La barra mobile senza partenze deve avere tre voci (${locale.code})`);
   assert.doesNotMatch(html, /href="#partenza"/, `Il menu non deve puntare a una sezione partenze assente (${locale.code})`);
   assert.doesNotMatch(html, /href="[^"]*index\.html/i, `Nessun link interno con index.html (${locale.code})`);
@@ -155,7 +172,9 @@ for (const locale of locales) {
 
   const expectedExpId = isEn ? "tours" : "esperienze";
   const expectedCmpId = isEn ? "comparison" : "confronto";
-  for (const section of [expectedExpId, "itinerari", expectedCmpId, "faq", "partner"]) {
+  const requiredSections = [expectedExpId, "itinerari", "faq", "partner"];
+  if (entry.tourComparison) requiredSections.splice(2, 0, expectedCmpId);
+  for (const section of requiredSections) {
     assert.ok(html.includes(`id="${section}"`), `Sezione mancante (${locale.code}): ${section}`);
   }
   if (isEn) {
@@ -246,4 +265,4 @@ try {
   server.close();
 }
 
-console.info(`Template QA OK: ${locales.length} lingue (/ e /en/), SiteHeader/SiteFooter condivisi, barra mobile a quattro voci, ancore IT/EN, llms-full.txt, serve.mjs image/webp e ${totalExperiences} categorie verificati.`);
+console.info(`Template QA OK: ${locales.length} lingue (/ e /en/), consenso cookie/Consent Mode v2, SiteHeader/SiteFooter condivisi, barra mobile a quattro voci, ancore IT/EN, llms-full.txt, serve.mjs image/webp e ${totalExperiences} categorie verificati.`);

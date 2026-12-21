@@ -28,6 +28,7 @@ La direzione visiva segue la landing aggiornata: **sfondi bianchi, testo scuro, 
 - Nei blocchi con card fotografiche, il titolo della sezione usa tutta la larghezza sopra la griglia, senza un limite di colonna o bilanciamento artificiale delle righe. Mantenere dimensioni e ritorni a capo naturali, anche per il confronto tra tipi di attività.
 - Apertura del catalogo con occhiello geografico, un solo H1, descrizione breve e subito dopo le esperienze. Non renderizzare una hero separata, una CTA hero o un’immagine introduttiva; `hero.image` resta disponibile per Open Graph e crediti fotografici. Gli elementi della `.catalog-intro` usano tutta la larghezza del contenitore: non applicare limiti massimi separati a introduzione, H1 o descrizione.
 - Metadati social e dati strutturati di base: `og:image` (usa la foto configurata in `hero.image` senza mostrarla sopra il catalogo, oppure la prima fotografia di `sights` se è un segnaposto), `og:image:alt`, `twitter:card` impostato su `summary_large_image` e JSON-LD con `WebPage` e `BreadcrumbList`.
+- Il banner cookie bilingue mostra consenso, rifiuto e personalizzazione per Google Analytics. Consent Mode v2 parte con `analytics_storage`, `ad_storage`, `ad_user_data` e `ad_personalization` negati; il tag GA4 non viene scaricato né inizializzato prima del consenso Analytics. Il template non include un Measurement ID. Per attivare GA4 in una copia, impostare `PUBLIC_GA_MEASUREMENT_ID` su un ID `G-...`; l’URL facoltativo `PUBLIC_PRIVACY_POLICY_URL` deve essere HTTPS. Il QA controlla il default negato e l’assenza del tag statico, ma non determina se testi, conservazione e trattamento dati soddisfino gli obblighi legali della destinazione.
 - Se si attiva un widget esterno in un futuro progetto, prevedere caricamento, errore e link affiliato alternativo verificato, senza riservare un grande spazio vuoto. `src/lib/widget-load-state.ts` offre la logica di stato riutilizzabile; il template resta senza widget o partner attivi. La sola presenza dell’iframe non dimostra che le offerte siano caricate.
 - `PlanningSections.astro` supporta `layout: "cards"` per consigli visivi: foto accreditata, etichetta breve, titolo e testo per ogni blocco. Le card si impilano su mobile; niente contatori o interazioni social fittizie.
 - Copy SEO orientato al cliente: rispondere alle domande su scelta e preparazione dell’attività con consigli diretti, titoli descrittivi e parole chiave naturali. Non elencare ciò che dichiarano i fornitori; conservare le verifiche nei dati editoriali, senza promettere servizi non confermati.
@@ -130,6 +131,15 @@ Personalizzare **`src/config/destination.ts`**:
 | `faq.items` | Domande e risposte originali della destinazione, utili su accesso, punto d’incontro, preparazione e condizioni |
 | `affiliate` | Testi della CTA inattiva e disclosure; `header` e `topBar` restano `null` finché non sono approvati etichetta e URL HTTPS affiliato |
 | `templateNotice` | Avviso coerente con lo stato effettivo della base da personalizzare |
+
+### Consenso cookie e Google Analytics
+
+Il template mostra il banner in italiano e inglese, consente di accettare o rifiutare l’Analytics facoltativa e di modificare la scelta in seguito. Le preferenze si salvano nel browser; se `localStorage` non è disponibile viene usata la sessione corrente quando possibile. L’assenza di una scelta mantiene il pannello visibile e tutti i segnali Analytics/pubblicitari negati.
+
+- Per usare GA4, configurare `PUBLIC_GA_MEASUREMENT_ID=G-...` nell’ambiente di build della copia. Lasciarlo vuoto mantiene spento il tracciamento anche se l’utente accetta.
+- Il tag `gtag.js` si scarica solo dopo un consenso Analytics salvato o appena espresso. La pagina invia un solo `page_view` per caricamento e non include query string nell’URL inviato.
+- `PUBLIC_PRIVACY_POLICY_URL` è facoltativo e, se impostato a un URL HTTPS, mostra il collegamento all’informativa nel banner.
+- Prima del rilascio, personalizzare l’informativa e verificare finalità, durata, fornitori, trasferimenti e strumenti effettivamente attivi. Il banner e Consent Mode v2 non equivalgono a una valutazione di conformità legale.
 
 `SITE_URL` deve contenere soltanto l’origine HTTPS del sito, senza percorso, query o frammento. Se non è impostata, viene usato l’URL preview configurato in `seo.siteUrl`. Il percorso della landing viene aggiunto da `basePath`, così canonical, Open Graph, sitemap e configurazione Astro condividono la stessa origine e lo stesso percorso. Prima di pubblicare, impostare `SITE_URL` sul dominio definitivo.
 
@@ -294,6 +304,7 @@ Il template imposta `build.inlineStylesheets: "always"` in `astro.config.ts`: As
 - [ ] La sitemap contiene soltanto la landing, senza ancore o URL inesistenti.
 - [ ] `llms.txt` e `llms-full.txt` contengono un H1 e link Markdown assoluti nel formato `[testo](https://...)`; il riepilogo collega le home IT/EN, il catalogo completo e la sitemap.
 - [ ] Indicizzazione bloccata fino all'approvazione; `robots.txt` non è una misura di riservatezza.
+- [ ] Banner cookie presente in IT e EN; Consent Mode v2 nega per default i segnali Analytics e pubblicitari e il tag GA4 viene caricato solo dopo il consenso.
 - [ ] Nessun `Offer` o `Review` strutturato non verificato.
 - [ ] In una copia con widget autorizzati, tour visibili, testi, FAQ e dati strutturati allineati; nessun conteggio o dossier ereditato da un test differente.
 - [ ] Navigazione interna, FAQ e contenuti utilizzabili anche senza JavaScript.

@@ -11,6 +11,7 @@ import {
 } from "../config/destination";
 import SiteHeader from "@workspace/landing-ui/SiteHeader.astro";
 import SiteFooter from "@workspace/landing-ui/SiteFooter.astro";
+import CookieConsent from "../components/CookieConsent.astro";
 import "@workspace/landing-ui/styles/portable.css";
 import "../styles/landing.css";
 import "@workspace/landing-ui/styles/site-shell.css";
@@ -21,6 +22,8 @@ interface Props {
 
 const { lang = "it" } = Astro.props;
 const isEn = lang === "en";
+const measurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? "";
+const privacyPolicyUrl = import.meta.env.PUBLIC_PRIVACY_POLICY_URL ?? "";
 const d = getDestination(lang);
 const locale = getLocaleConfig(lang);
 const defaultLocale = locales.find((item) => item.default) ?? locales[0];
@@ -198,6 +201,20 @@ const switchTarget = isEn ? itLocale : enLocale;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{d.seo.title}</title>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      window.gtag("consent", "default", {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+        functionality_storage: "granted",
+        security_storage: "granted",
+        wait_for_update: 500
+      });
+      window.gtag("set", "ads_data_redaction", true);
+    </script>
     <meta name="description" content={d.seo.description} />
     <meta name="robots" content={d.seo.indexing ? "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" : "noindex, nofollow"} />
     <link rel="canonical" href={canonical} />
@@ -277,6 +294,11 @@ const switchTarget = isEn ? itLocale : enLocale;
       creditsLicense={d.footer.creditsLicenseLabel}
       creditsClose={d.footer.creditsCloseLabel}
       photos={photoCredits}
+    />
+    <CookieConsent
+      lang={lang}
+      measurementId={measurementId}
+      privacyPolicyUrl={privacyPolicyUrl}
     />
   </body>
 </html>
