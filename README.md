@@ -28,7 +28,7 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 
 `ViatorAvailabilitySearch.astro` carica i prodotti del catalogo per destinazione e tag, consente di selezionare fino a 50 productCode e invia una singola ricerca per data e viaggiatori a `POST /availability/search`. I risultati distinguono disponibilità, indisponibilità ed errori e conservano codici variante, orari e prezzi restituiti dal servizio. Non richiede chiavi nel browser.
 
-`apiBase` deve puntare alla base `/api/viator` del Viator Hub; `destinationId` e `tagId` identificano i filtri specifici del sito.
+`apiBase` deve puntare alla base `/api/viator` del Viator Hub; `destinationId` e `tagId` identificano i filtri specifici del sito. Passa anche `destinationName` e `categoryName` per mostrare nomi tradotti quando il Hub restituisce una sola lingua.
 
 ```astro
 import ViatorAvailabilitySearch from "@workspace/landing-ui/ViatorAvailabilitySearch.astro";
@@ -37,6 +37,8 @@ import ViatorAvailabilitySearch from "@workspace/landing-ui/ViatorAvailabilitySe
   lang="it"
   destinationId="26113"
   tagId={11932}
+  destinationName="Lago di Como"
+  categoryName="Noleggi barche"
   apiBase="https://viator-api-hub.replit.app/api/viator"
   title="Tour sul Lago di Como"
   intro="Seleziona i tour, la data e i viaggiatori per controllarne la disponibilità."
