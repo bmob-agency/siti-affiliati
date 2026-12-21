@@ -46,6 +46,8 @@ import ViatorAvailabilitySearch from "@workspace/landing-ui/ViatorAvailabilitySe
 ```
 
 
+**Stili e link condivisi per le card GetYourGuide e Viator:** StaticExperienceCard.astro e ViatorAvailabilitySearch.astro caricano styles/experience-cards.css. Il widget Viator genera un link sull’intera card usando l’URL HTTPS del prodotto restituito dal catalogo e ne conserva i parametri di tracciamento; il pulsante visibile resta disponibile. Checkbox e opzioni di disponibilità rimangono interattivi sopra il link. I renderer personalizzati che ricostruiscono la card devono spostare con essa l’anchor viator-search__product-link-overlay. Il foglio condiviso mantiene coerenti bordo, angoli, titoli e layout responsive.
+
 - `SourceLinks.astro` (elenco "Tutti i tour" con link GYG, prima del footer)
 - `PortableHero.astro` (H1 SEO, risposta diretta, slot CTA)
 - `DestinationContext.astro` (mappa geografica neutra SVG, fascia 4 dati chiave SEO/LLM, fotografia e card con icone)

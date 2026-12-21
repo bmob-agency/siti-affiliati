@@ -1,4 +1,6 @@
 ---
+import "../styles/experience-cards.css";
+
 interface Props {
   lang: "it" | "en";
   destinationId: string;
@@ -281,6 +283,7 @@ const copy =
     gap: 1rem;
   }
   .viator-search__product {
+    position: relative;
     display: flex;
     min-width: 0;
     flex-direction: column;
@@ -291,9 +294,20 @@ const copy =
     border-radius: 1rem;
     background: #fff;
   }
+  .viator-search__product-link-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    border-radius: inherit;
+  }
+  .viator-search__product-link-overlay:focus-visible {
+    outline: 2px solid var(--viator-accent);
+    outline-offset: -3px;
+  }
   .viator-search__product h3 { margin: 0; color: #173f3d; font-size: 1.02rem; line-height: 1.4; }
   .viator-search__product small { color: #687c79; font-size: .75rem; }
-  .viator-search__product > label { display: flex; align-items: center; gap: .5rem; color: #214b49; font-size: .84rem; }
+  .viator-search__product > label { position: relative; z-index: 2; display: flex; align-items: center; gap: .5rem; color: #214b49; font-size: .84rem; }
   .viator-search__product input[type="checkbox"],
   .viator-search__option input { width: 1.15rem; height: 1.15rem; accent-color: var(--viator-accent); }
   .viator-search__availability { display: grid; gap: .3rem; color: var(--viator-muted); font-size: .86rem; }
@@ -301,10 +315,12 @@ const copy =
   .viator-search__availability[data-state="available"] strong { color: #176b45; }
   .viator-search__availability[data-state="unavailable"] strong,
   .viator-search__availability[data-state="error"] strong { color: #9a332d; }
-  .viator-search__options { display: grid; width: 100%; gap: .45rem; }
+  .viator-search__options { position: relative; z-index: 2; display: grid; width: 100%; gap: .45rem; }
   .viator-search__options h4 { margin: 0; color: #214b49; font-size: .82rem; }
   .viator-search__option { display: flex; align-items: flex-start; gap: .45rem; color: var(--viator-muted); font-size: .8rem; }
-  .viator-search__product > a {
+  .viator-search__product > a.viator-search__product-link {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
     min-height: 2.55rem;
     align-items: center;
