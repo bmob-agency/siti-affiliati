@@ -333,7 +333,14 @@ function initialize(root: HTMLElement): void {
       try {
         const url = new URL(product.productUrl);
         if (url.protocol === "https:" && (url.hostname === "viator.com" || url.hostname.endsWith(".viator.com"))) {
-          const link = element("a", undefined, text.openProduct);
+          const cardLink = element("a", "viator-search__product-link-overlay");
+          cardLink.href = url.toString();
+          cardLink.target = "_blank";
+          cardLink.rel = "sponsored nofollow noreferrer";
+          cardLink.setAttribute("aria-label", text.openProduct + ": " + product.title);
+          card.append(cardLink);
+
+          const link = element("a", "viator-search__product-link", text.openProduct);
           link.href = url.toString();
           link.target = "_blank";
           link.rel = "sponsored nofollow noreferrer";
