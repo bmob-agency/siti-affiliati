@@ -15,7 +15,7 @@ interface Props {
   updated: { date: string; label: string };
   photo?: { src: string; srcSet?: string; alt: string; width: number; height: number };
   toc: { title: string; items: readonly { id: string; title: string }[] };
-  faq: { id: string; title: string; items: readonly (readonly [string, string])[] };
+  faq: { id: string; title: string; items: readonly (readonly string[])[] };
   /** Altre guide, senza l'articolo corrente */
   related: { id: string; title: string; ctaLabel: string; items: readonly GuideMagazineItem[] };
   cta: { title: string; text: string; button: string; href: string; image: { src: string; srcSet?: string; alt: string; width: number; height: number } };
