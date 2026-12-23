@@ -229,6 +229,18 @@ import GuideMagazine from "@workspace/landing-ui/GuideMagazine.astro";
 <GuideMagazine items={guides} title="Guide" ctaLabel="Leggi la guida" />
 ```
 
+## Struttura di un articolo (obbligatoria)
+
+Vale per ogni guida o articolo, in IT e EN. Usare i componenti condivisi: niente riquadri, elenchi o FAQ disegnati dal singolo sito.
+
+1. **Titolo (un solo H1), risposta breve e indice** numerato con ancore descrittive.
+2. **Testo**, con le fonti collegate dentro il paragrafo che sostengono (al massimo un link esterno per paragrafo, nessuna sezione «Fonti» a parte).
+3. **Domande frequenti** con `PortableQaList.astro` (`mode="details"`, risposte aperte), coerenti con il JSON-LD `FAQPage`.
+4. **Altre guide** con `GuideMagazine.astro`, con foto e senza l’articolo corrente.
+5. **Banner CTA** con `FinalActivityCta.astro`, ultimo contenuto prima del footer. Il link è HTTPS e tracciato e porta al tour più recensito tra quelli pertinenti all’articolo; nessun nome di piattaforma o partner nel testo.
+
+Controlli QA: ordine FAQ → altre guide → banner, tutte le domande aperte, link del banner tracciato.
+
 ## Ordine canonico delle sezioni di pagina
 
 Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (omettendo solo i blocchi opzionali non configurati per la destinazione):
