@@ -26,7 +26,7 @@ Seguire i passi nell’ordine, un sito alla volta. Prima di aggiornare i testi, 
 
 ```bash
 pnpm update @workspace/landing-ui
-grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.7 o successiva
+grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.8 o successiva
 ```
 
 In un monorepo eseguire i comandi nella cartella del sito. Se la versione non cambia, rieseguire `pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati`. Salvare anche il lockfile.
