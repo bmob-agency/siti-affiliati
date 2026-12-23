@@ -163,7 +163,7 @@ export interface DestinationContextConfig {
     width: number;
     height: number;
   };
-  items: readonly { title: string; text: string; icon?: "pin" | "unesco" | "compass" | "waves" | "shield"; image?: { src: string; srcSet?: string }; big?: string; label?: string }[];
+  items: readonly { title: string; text: string; icon?: "pin" | "unesco" | "compass" | "waves" | "shield"; image?: { src: string; srcSet?: string; alt?: string }; big?: string; link?: { href: string; label: string } }[];
 }
 
 export interface DepartureLocationsConfig {
@@ -284,7 +284,7 @@ export interface Destination {
   sights: {
     titleTemplate: string;
     intro: string;
-    items: { title: string; text: string; image: SightImage; source: { name: string; url: string } }[];
+    items: { title: string; text: string; image: SightImage; source: { name: string; url: string }; link?: { href: string; label: string }; }[];
   };
   faq: { title: string; items: { question: string; answer: string }[] };
   /** Facoltativo: schema visivo della rotta costiera / porti di imbarco. */

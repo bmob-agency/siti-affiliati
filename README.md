@@ -14,7 +14,7 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
-## Aggiornare un sito affiliato alla 1.2.0
+## Aggiornare un sito affiliato alla 1.2.1
 
 Seguire i passi nell’ordine, un sito alla volta. L’aggiornamento cambia l’aspetto della home: controllare il risultato prima di pubblicare.
 
@@ -22,7 +22,7 @@ Seguire i passi nell’ordine, un sito alla volta. L’aggiornamento cambia l’
 
 ```bash
 pnpm update @workspace/landing-ui
-grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.0 o successiva
+grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.1 o successiva
 ```
 
 In un monorepo eseguire i comandi nella cartella del sito. Se la versione non cambia, rieseguire `pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati`. Salvare anche il lockfile.
@@ -33,7 +33,7 @@ In un monorepo eseguire i comandi nella cartella del sito. Se la versione non ca
 |---|---|---|
 | Tipologie (`TourTypeCards`) | Diventa una griglia di foto, automaticamente | Usare foto **tutte diverse** e pertinenti, con URL ridimensionabile (`width=`) |
 | Cosa vedere (`DestinationSights`) | Il carosello diventa una griglia, automaticamente | Controllare che titoli e foto verticali funzionino; 8 voci = due righe da 4 |
-| Dove si trova (`DestinationContext`) | Resta com’è finché non si aggiungono le foto | Aggiungere `image`, `big`, `label` a **tutti** gli items |
+| Dove si trova (`DestinationContext`) | Resta com’è finché non si aggiungono le foto | Aggiungere `image` e `big` a **tutti** gli items |
 | Guide (`GuideMagazine`) | Componente nuovo, facoltativo | Usarlo solo se esistono pagine guida reali |
 
 ### 3. Attivare le card storia in «Dove si trova»
@@ -45,8 +45,8 @@ Per ogni lingua, negli `items`:
   title: "Traversata rapida da …",
   text: "Testo completo verificato…",      // compare con «Scopri di più»
   big: "25–35 min",                        // dato breve e verificato (facoltativo)
-  label: "Da … in barca",                  // titolo breve sulla foto
-  image: { src: "/images/foto-1280.webp", srcSet: "/images/foto-640.webp 640w, /images/foto-1280.webp 1280w" },
+  image: { src: "/images/foto-1280.webp", srcSet: "/images/foto-640.webp 640w, /images/foto-1280.webp 1280w", alt: "Cosa mostra la foto" },
+  link: { href: "/pagina-pertinente/", label: "Escursioni da …" },
 }
 ```
 
@@ -55,6 +55,13 @@ Se manca `image` anche in un solo item, la sezione resta nel formato precedente.
 ### 4. Testi nelle due lingue
 
 «Scopri di più» / «Find out more» viene scelto in automatico (`/en/` nel percorso = inglese). Per altre lingue passare `moreLabel` a `DestinationContext` e `labels.moreLabel` a `DestinationSights`.
+
+### SEO: titoli, link, foto e ancore
+
+- **Titoli:** la card mostra sempre `title` completo come H3; scriverlo descrittivo. Il dato `big` non lo sostituisce.
+- **Link interni:** in `DestinationContext` e `DestinationSights` aggiungere `link: { href, label }` solo verso pagine esistenti e pertinenti, nella lingua corrente, con testo che descrive la destinazione (mai «Scopri di più» o «Clicca qui»).
+- **Foto:** `image.alt` descrive ciò che si vede.
+- **Ancore:** il layout deve avere `<main id="main">` («Torna su» punta a `#main`). `OperatorLinks` ha già `id="operatori"`: non avvolgerlo in un contenitore con lo stesso id.
 
 ### 5. Pulizia delle copie locali
 
@@ -70,11 +77,12 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 - [ ] Nessuna foto ripetuta, sfocata o non pertinente.
 - [ ] «Scopri di più» si apre e il testo è nella lingua giusta.
 - [ ] Nessuno scorrimento orizzontale della pagina.
+- [ ] Nessun id ripetuto, nessuna ancora `#…` senza destinazione, nessun link interno a pagine inesistenti.
 - [ ] Pagine tematiche con la griglia delle altre tipologie.
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92 e 1.2.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0 e 1.2.1 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
@@ -146,7 +154,7 @@ Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (ome
 4. **Tipologie di tour** (`#tipologie`, `TourTypeCards.astro`, facoltativa) — posizionata subito dopo i migliori fornitori e prima delle partenze; **griglia di foto** con nome e conteggio reale scritti sulla foto: tre colonne (quattro se le voci sono multiple di 4), due su mobile con l’eventuale ultima card dispari a tutta larghezza. Usare **foto reali e tutte diverse** prese dai tour verificati della categoria o foto locali accreditate pertinenti.
 5. **Partenze e mappa costiera** (`#partenza`, `DepartureLocations.astro` + `CoastalRouteMap.astro`) — sulla home mostrare gli entry point aggregati delle città (es. `Stintino · 26 tour`, `Porto Torres · 3 tour`), seguiti dalla rotta costiera. Quando esistono pagine dedicate per le località di partenza, lasciare la mappa dettagliata dei punti d’imbarco (`TourMeetingPointMap.astro`) nelle pagine di città e tipologie. **Eccezione destinazione mono-città**: se c’è una sola città principale di partenza che coincide sostanzialmente con la home (quindi senza pagina località dedicata per evitare cannibalizzazione), **non mostrare le card di `DepartureLocations` sopra la mappa** (sarebbero ridondanti rispetto all’elenco dei moli); renderizzare direttamente `TourMeetingPointMap.astro` con `headingLevel={2}` e gli indirizzi dei punti d’imbarco dentro `#partenza` sulla home, seguito da `CoastalRouteMap.astro`.
 6. **Cosa vedere** (`#itinerari`, `DestinationSights.astro`) — usare obbligatoriamente il componente condiviso: **griglia** di card fotografiche verticali con nome sulla foto e descrizione apribile, con punti di interesse, foto accreditate e fonti. Nessun carosello; non ricreare localmente card o griglie equivalenti.
-7. **Dove si trova e perché visitare** (`#territorio`, `DestinationContext.astro`) — 4 dati chiave SEO/LLM, mappa geografica neutra, foto verificata e **4 card in formato storia** (foto, dato in grande, titolo breve, testo apribile).
+7. **Dove si trova e perché visitare** (`#territorio`, `DestinationContext.astro`) — 4 dati chiave SEO/LLM, mappa geografica neutra, foto verificata e **4 card in formato storia** (foto, dato in grande, titolo completo, testo apribile e link interno pertinente).
 8. **Informazioni pratiche / Cosa portare** (`#preparare`, `PlanningSections.astro`) — checklist con icone SVG e note utili.
 9. **Confronto tour** (`#confronta-tour`, `TourComparisonTable.astro`) — tabella orizzontale accessibile con partenza, imbarcazione, durata e aree nominate; nessuna colonna per attività, prezzi o valutazioni.
 10. **Domande frequenti** (`#faq`, `PortableQaList.astro`) — FAQ aperte nell’HTML iniziale e coerenti con JSON-LD `FAQPage`.

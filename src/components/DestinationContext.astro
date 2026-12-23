@@ -6,10 +6,12 @@ export interface ContextItem {
   text: string;
   icon?: ContextIcon;
   /** Card in formato storia: attive quando tutti gli items hanno `image` */
-  image?: { src: string; srcSet?: string };
+  image?: { src: string; srcSet?: string; alt?: string };
+  /** Link interno pertinente, sempre visibile sotto la card (testo descrittivo, non «Scopri di più») */
+  link?: { href: string; label: string };
   /** Dato in grande sulla foto, es. "25–35 min" */
   big?: string;
-  /** Titolo breve sulla foto; se manca si usa `title` */
+  /** @deprecated non usato: la card mostra sempre `title` completo, utile ai motori di ricerca */
   label?: string;
 }
 
@@ -81,7 +83,7 @@ const resolveUrl = (src: string) =>
 const resolveSrcSet = (srcSet?: string) =>
   srcSet
     ? srcSet
-        .split(",")
+        .split(/(?<=\s\d+[wx])\s*,\s*/)
         .map((entry) => {
           const parts = entry.trim().split(/\s+/);
           return parts.length ? [resolveUrl(parts[0]), ...parts.slice(1)].join(" ") : "";
@@ -218,7 +220,7 @@ const resolveSrcSet = (srcSet?: string) =>
               src={resolveUrl(item.image!.src)}
               srcset={resolveSrcSet(item.image!.srcSet)}
               sizes={item.image!.srcSet ? "(max-width: 900px) 50vw, 290px" : undefined}
-              alt=""
+              alt={item.image!.alt ?? item.title}
               width="600"
               height="800"
               loading="lazy"
@@ -226,13 +228,14 @@ const resolveSrcSet = (srcSet?: string) =>
             />
             <div class="story-text">
               {item.big && <p class="story-big">{item.big}</p>}
-              <h3>{item.label ?? item.title}</h3>
+              <h3>{item.title}</h3>
             </div>
           </div>
           <details>
-            <summary>{moreLabel}<span class="story-sr">: {item.label ?? item.title}</span></summary>
+            <summary>{moreLabel}<span class="story-sr">: {item.title}</span></summary>
             <p>{item.text}</p>
           </details>
+          {item.link && <a class="story-link" href={item.link.href}>{item.link.label} →</a>}
         </li>
       ))}
     </ul>
@@ -335,4 +338,5 @@ const resolveSrcSet = (srcSet?: string) =>
     .story-text .story-big { font-size: 1.35rem; }
     .dest-context-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+  .story-link { display: flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 600; font-size: .92rem; line-height: 1.3; }
 </style>

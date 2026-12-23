@@ -1,6 +1,6 @@
 ---
 interface SightImage { src: string; srcSet?: string; alt: string; width: number; height: number; author: string; sourceName: string; sourceUrl: string; license: string; licenseUrl: string }
-interface SightItem { title: string; text: string; image: SightImage; source: { name: string; url: string } }
+interface SightItem { title: string; text: string; image: SightImage; source: { name: string; url: string }; link?: { href: string; label: string } }
 interface Sights { titleTemplate: string; intro: string; items: readonly SightItem[] }
 /** Le etichette del vecchio carosello restano accettate per compatibilità, ma non sono più usate. */
 interface Labels {
@@ -47,6 +47,7 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
             <summary>{moreLabel}<span class="ds-sr">: {item.title}</span></summary>
             <p>{item.text}</p>
           </details>
+          {item.link && <a class="ds-link" href={item.link.href}>{item.link.label} →</a>}
         </li>
       ))}
     </ol>
@@ -71,4 +72,5 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
   .ds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (max-width: 900px) { .ds-grid, .ds-grid--three { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } }
   @media (max-width: 560px) { .ds-card h3 { padding: 3rem .7rem .7rem; font-size: 1rem; } }
+  .ds-link { display: flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 600; font-size: .92rem; line-height: 1.3; }
 </style>
