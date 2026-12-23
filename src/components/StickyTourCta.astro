@@ -12,6 +12,7 @@ export interface Props {
   badgeLabel: string;
   ctaLabel: string;
   catalogSelector?: string;
+  preferredProvider?: "getyourguide" | "viator" | "any";
   revealOffset?: number;
 }
 
@@ -23,6 +24,7 @@ const {
   badgeLabel,
   ctaLabel,
   catalogSelector = "#esperienze",
+  preferredProvider = "any",
   revealOffset = 320,
 } = Astro.props;
 
@@ -37,6 +39,7 @@ const thumbPhoto = toThumbUrl(photo);
   class="sticky-bottom-cta"
   data-sticky-bottom-cta
   data-catalog-selector={catalogSelector}
+  data-preferred-provider={preferredProvider}
   data-reveal-offset={String(revealOffset)}
 >
   <a
@@ -85,6 +88,10 @@ const thumbPhoto = toThumbUrl(photo);
     const stickyPrice = stickyBar.querySelector<HTMLElement>("[data-sticky-price]");
     const revealOffset = Number(stickyBar.dataset.revealOffset || "320");
     const catalogSelector = stickyBar.dataset.catalogSelector || "#esperienze";
+    const preferredProvider = stickyBar.dataset.preferredProvider || "any";
+    const providerSelector = ["getyourguide", "viator"].includes(preferredProvider)
+      ? `[data-provider="${preferredProvider}"]`
+      : "";
 
     const updateStickyVisibility = () => {
       stickyBar.classList.toggle("is-visible", window.scrollY > revealOffset);
@@ -95,7 +102,7 @@ const thumbPhoto = toThumbUrl(photo);
     const syncStickyToCatalog = () => {
       if (!stickyLink) return;
       const firstVisible = document.querySelector<HTMLAnchorElement>(
-        `${catalogSelector} .static-experience-card:not([hidden]):not(.is-collapsed)`,
+        `${catalogSelector} .static-experience-card${providerSelector}:not([hidden]):not(.is-collapsed)`,
       );
       const nextHref = firstVisible?.href || stickyLink.dataset.defaultHref || "";
       const nextTitle = firstVisible?.dataset.tourTitle || stickyLink.dataset.defaultTitle || "";

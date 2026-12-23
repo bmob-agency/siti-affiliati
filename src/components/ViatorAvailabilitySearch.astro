@@ -12,6 +12,13 @@ interface Props {
   intro: string;
   id?: string;
   pageSize?: number;
+  fastProducts?: boolean;
+  displayMode?: "standalone" | "mixed";
+  gridSelector?: string;
+  currency?: string;
+  initialAdults?: number;
+  initialChildren?: number;
+  autoCheckAvailability?: boolean;
 }
 
 const {
@@ -25,7 +32,20 @@ const {
   intro,
   id = "viator-search",
   pageSize = 30,
+  fastProducts,
+  displayMode = "standalone",
+  gridSelector,
+  currency = "EUR",
+  initialAdults = 2,
+  initialChildren = 0,
+  autoCheckAvailability,
 } = Astro.props;
+const isMixed = displayMode === "mixed";
+const useFastProducts = fastProducts ?? isMixed;
+const useAutoCheck = autoCheckAvailability ?? isMixed;
+const safePageSize = Number.isFinite(pageSize) ? Math.min(50, Math.max(1, Math.floor(pageSize))) : 30;
+const startingAdults = Number.isInteger(initialAdults) && initialAdults >= 1 ? initialAdults : 2;
+const startingChildren = Number.isInteger(initialChildren) && initialChildren >= 0 ? initialChildren : 0;
 const copy =
   lang === "it"
     ? {
@@ -104,55 +124,81 @@ const copy =
 
 <section
   id={id}
-  class="viator-search"
+  class:list={["viator-search", isMixed && "viator-search--mixed"]}
   data-viator-search
   data-lang={lang}
   data-api-base={apiBase}
+  data-currency={currency}
   data-destination-id={destinationId}
   data-tag-id={tagId}
   data-destination-name={destinationName}
   data-category-name={categoryName}
-  data-page-size={Math.min(50, Math.max(1, Math.floor(pageSize)))}
-  aria-labelledby={`${id}-heading`}
+  data-page-size={safePageSize}
+  data-fast-products={String(useFastProducts)}
+  data-display-mode={displayMode}
+  data-grid-selector={gridSelector}
+  data-auto-check={String(useAutoCheck)}
+  data-initial-adults={startingAdults}
+  data-initial-children={startingChildren}
+  aria-label={isMixed ? title : undefined}
+  aria-labelledby={!isMixed ? `${id}-heading` : undefined}
 >
-  <header class="viator-search__heading">
-    <p class="viator-search__eyebrow">{copy.eyebrow}</p>
-    <h2 id={`${id}-heading`}>{title}</h2>
-    <p>{intro}</p>
-  </header>
+  {!isMixed && (
+    <header class="viator-search__heading">
+      <p class="viator-search__eyebrow">{copy.eyebrow}</p>
+      <h2 id={`${id}-heading`}>{title}</h2>
+      <p>{intro}</p>
+    </header>
+  )}
 
-  <div class="viator-search__filters" aria-label={lang === "it" ? "Filtri del catalogo" : "Catalog filters"}>
+  <div
+    class="viator-search__filters"
+    hidden={isMixed}
+    aria-label={lang === "it" ? "Filtri del catalogo" : "Catalog filters"}
+  >
     <div><span>{copy.destination}</span><strong data-viator-destination>{destinationId}</strong></div>
     {tagId != null && <div><span>{copy.category}</span><strong data-viator-category>{tagId}</strong></div>}
   </div>
 
-  <form class="viator-search__form" data-viator-form>
+  <form class:list={["viator-search__form", isMixed && "viator-search__form--mixed"]} data-viator-form>
     <label>
       <span>{copy.date}</span>
       <input type="date" name="travelDate" required data-viator-date />
     </label>
     <label>
       <span>{copy.adults}</span>
-      <input type="number" name="adults" min="1" step="1" value="2" required inputmode="numeric" data-viator-adults />
+      <input type="number" name="adults" min="1" step="1" value={startingAdults} required inputmode="numeric" data-viator-adults />
     </label>
     <label>
       <span>{copy.children}</span>
-      <input type="number" name="children" min="0" step="1" value="0" inputmode="numeric" data-viator-children />
+      <input type="number" name="children" min="0" step="1" value={startingChildren} inputmode="numeric" data-viator-children />
     </label>
-    <button type="submit" data-viator-submit disabled>{copy.submit}</button>
+    <button type="submit" data-viator-submit disabled hidden={useAutoCheck}>{copy.submit}</button>
   </form>
 
-  <div class="viator-search__selection">
+  <div class="viator-search__selection" hidden={isMixed}>
     <button type="button" data-viator-select-visible disabled>{copy.selectPage}</button>
     <button type="button" data-viator-clear-selection disabled>{copy.clearSelection}</button>
     <span data-viator-selection-count aria-live="polite">0 {copy.selected}</span>
     <span class="viator-search__limit">{copy.selectionLimit}</span>
   </div>
 
-  <p class="viator-search__status" data-viator-status role="status" aria-live="polite">
-    {copy.optionsLoading}
+  <div class="viator-catalog-loading" data-catalog-loading hidden>
+    <span>{copy.loading}</span>
+    <span class="viator-catalog-loading__track" aria-hidden="true">
+      <span class="viator-catalog-loading__fill" data-catalog-progress-fill></span>
+    </span>
+  </div>
+  <p
+    class="viator-search__status"
+    data-viator-status
+    role="status"
+    aria-live="polite"
+    hidden={useFastProducts}
+  >
+    {!useFastProducts && copy.optionsLoading}
   </p>
-  <div class="viator-search__products" data-viator-products></div>
+  <div class:list={["viator-search__products", isMixed && "viator-search__products--mixed"]} data-viator-products></div>
   <nav class="viator-search__pagination" data-viator-pagination hidden aria-label={lang === "it" ? "Pagine dei tour" : "Tour pages"}>
     <span data-viator-range></span>
     <div>
@@ -337,9 +383,165 @@ const copy =
   .viator-search__pagination { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; color: var(--viator-muted); font-size: .9rem; }
   .viator-search__pagination[hidden] { display: none; }
   .viator-search__pagination > div { display: flex; gap: .5rem; }
+  .viator-search__status[hidden],
+  .viator-catalog-loading[hidden],
+  .viator-search__filters[hidden],
+  .viator-search__selection[hidden],
+  .viator-search__form button[hidden] { display: none; }
+  .viator-catalog-loading {
+    display: grid;
+    gap: .5rem;
+    margin: 1rem 0;
+    color: var(--viator-muted);
+    font-size: .9rem;
+    font-weight: 650;
+  }
+  .viator-catalog-loading__track {
+    display: block;
+    width: 100%;
+    height: .42rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #dce7e5;
+  }
+  .viator-catalog-loading__fill {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #168675, #31ad91);
+    transition: width 1.8s cubic-bezier(.2, .72, .25, 1);
+  }
+  .viator-catalog-loading[data-complete="true"] .viator-catalog-loading__fill { transition-duration: .24s; }
+  .viator-catalog-skeleton {
+    display: flex;
+    min-width: 0;
+    min-height: 280px;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--line, var(--viator-border));
+    border-radius: var(--r, 14px);
+    background: var(--card, #fff);
+  }
+  .viator-catalog-skeleton__image,
+  .viator-catalog-skeleton__line {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: #edf1f0;
+  }
+  .viator-catalog-skeleton__image { width: 100%; aspect-ratio: 3 / 2; }
+  .viator-catalog-skeleton__body { display: flex; flex: 1; flex-direction: column; gap: .7rem; padding: .85rem; }
+  .viator-catalog-skeleton__line { width: 88%; height: .72rem; border-radius: 999px; }
+  .viator-catalog-skeleton__line--title { width: 100%; height: 1rem; margin-top: .1rem; }
+  .viator-catalog-skeleton__line--subtitle { width: 62%; }
+  .viator-catalog-skeleton__line--footer { width: 46%; margin-top: auto; }
+  .viator-catalog-skeleton__line::after,
+  .viator-catalog-skeleton__image::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 75%), transparent);
+    animation: viator-catalog-shimmer 1.25s ease-in-out infinite;
+  }
+  @keyframes viator-catalog-shimmer { to { transform: translateX(100%); } }
+  .viator-search__product.viator-experience-card {
+    padding: 0;
+    border: 1px solid var(--line, var(--viator-border));
+    border-radius: var(--r, 14px);
+    background: var(--card, #fff);
+  }
+  .viator-experience-card .viator-search__product-code,
+  .viator-experience-card > label { display: none; }
+  .viator-experience-card .static-experience-card-image-wrap { position: relative; }
+  .viator-experience-card__image-placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #dce7e5, #edf1f0);
+  }
+  .viator-experience-card .viator-search__availability { display: none; }
+  .viator-experience-card .viator-search__options { padding: 0 .85rem .65rem; }
+  .viator-promo-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .45rem; }
+  .viator-promo-original { color: var(--ink-soft, #687c79); font-size: .78rem; font-weight: 500; }
+  .viator-promo-current { color: var(--ink, #173f3d); font-weight: 750; }
+  .viator-promo-badge { color: #8c2f28; font-size: .72rem; font-weight: 700; }
+  .viator-price-basis { display: block; color: var(--ink-soft, #687c79); font-size: .68rem; font-weight: 500; }
+  .viator-price-context { display: block; color: var(--ink-soft, #687c79); font-size: .68rem; font-weight: 500; }
+  .viator-availability-option { position: relative; z-index: 2; display: flex; align-items: flex-start; gap: .4rem; padding: .35rem 0; color: var(--ink-soft, #476260); font-size: .76rem; }
+  .viator-availability-option input { accent-color: var(--link, #167c78); }
+  .viator-search--mixed {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+  }
+  .viator-search--mixed .viator-search__form--mixed {
+    grid-template-columns: minmax(10rem, 1.5fr) repeat(2, minmax(5rem, .7fr));
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .viator-search--mixed .viator-search__products--mixed { display: contents; }
+  .viator-search--mixed [hidden] { display: none !important; }
+  .viator-search--mixed .viator-search__pagination { grid-column: 1 / -1; }
+  .viator-search--mixed .viator-search__product h3 {
+    margin: 0;
+    padding: .7rem .75rem 0;
+    color: var(--ink, #173f3d);
+    font-size: .88rem;
+    line-height: 1.3;
+  }
+  .viator-search--mixed .viator-search__product > .static-experience-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 118px;
+    gap: .32rem;
+    padding: 0 0 .75rem;
+  }
+  .viator-search--mixed .viator-search__product > .static-experience-card-body > .static-experience-card-meta,
+  .viator-search--mixed .viator-search__product > .static-experience-card-body > .static-experience-card-rating {
+    margin: 0;
+    padding: 0 .75rem;
+  }
+  .viator-search--mixed .viator-search__product > .static-experience-card-body > .static-experience-card-rating {
+    display: flex;
+    align-items: center;
+    gap: .24rem;
+    color: var(--ink, #173f3d);
+    font-size: .76rem;
+  }
+  .viator-search--mixed .viator-search__product > .static-experience-card-body > .static-experience-card-footer {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .35rem;
+    margin-top: auto;
+    padding: .35rem .75rem 0;
+  }
+  .viator-search--mixed .viator-search__product-link {
+    position: absolute;
+    z-index: 2;
+    right: .6rem;
+    bottom: .65rem;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 
   @media (max-width: 640px) {
     .viator-search { width: min(100% - 1rem, 1120px); margin: 2rem auto; padding: 1rem; }
+    .viator-catalog-skeleton { min-height: 152px; flex-direction: row; }
+    .viator-catalog-skeleton__image { flex: 0 0 36%; width: 36%; min-width: 118px; max-width: 148px; aspect-ratio: auto; }
+    .viator-catalog-skeleton__body { min-width: 0; justify-content: flex-start; gap: .55rem; padding: .85rem; }
     .viator-search__form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .viator-search__form label:first-child,
     .viator-search__form button { grid-column: 1 / -1; }
@@ -348,5 +550,38 @@ const copy =
     .viator-search__pagination { align-items: flex-start; flex-direction: column; }
     .viator-search__pagination > div { width: 100%; }
     .viator-search__pagination button { flex: 1; }
+    .viator-search--mixed { width: 100%; margin: 0; padding: 0; }
+    .viator-search--mixed .viator-search__form--mixed { grid-template-columns: 1fr 1fr; }
+    .viator-search--mixed .viator-search__form--mixed label:first-child { grid-column: 1 / -1; }
+    .viator-search--mixed .viator-search__product {
+      flex-direction: row;
+      align-items: stretch;
+      min-height: 152px;
+      overflow: hidden;
+    }
+    .viator-search--mixed .viator-search__product > .static-experience-card-image-wrap {
+      flex: 0 0 36%;
+      width: 36%;
+      min-width: 118px;
+      max-width: 148px;
+      aspect-ratio: auto;
+    }
+    .viator-search--mixed .viator-search__product > .static-experience-card-body {
+      min-height: 0;
+      gap: .32rem;
+      padding: .72rem 0;
+    }
+    .viator-search--mixed .viator-search__product h3 { padding: 0 .75rem; font-size: .92rem; }
+    .viator-search--mixed .viator-search__product > .static-experience-card-body > .static-experience-card-footer {
+      flex-direction: column-reverse;
+      align-items: flex-end;
+      gap: .05rem;
+      padding-top: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .viator-catalog-skeleton__line::after,
+    .viator-catalog-skeleton__image::after { animation: none; transform: none; opacity: .3; }
+    .viator-catalog-loading__fill { transition: none; }
   }
 </style>

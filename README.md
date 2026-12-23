@@ -26,25 +26,34 @@ Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dr
 
 ### Ricerca Viator per disponibilità
 
-`ViatorAvailabilitySearch.astro` carica i prodotti del catalogo per destinazione e tag, consente di selezionare fino a 50 productCode e invia una singola ricerca per data e viaggiatori a `POST /availability/search`. I risultati distinguono disponibilità, indisponibilità ed errori e conservano codici variante, orari e prezzi restituiti dal servizio. Non richiede chiavi nel browser.
+`ViatorAvailabilitySearch.astro` carica i prodotti del catalogo per destinazione e tag e interroga `POST /prices` per prezzo, valuta e offerte promozionali. In modalità mista inserisce le card Viator nella griglia esistente, senza creare una sezione o un filtro separato per fornitore. Le card condividono bordo, angoli e struttura con `StaticExperienceCard.astro`; l’ordine alterna fino a due card GetYourGuide e una Viator, conservando l’ordine interno di ciascun fornitore.
 
-`apiBase` deve puntare alla base `/api/viator` del Viator Hub; `destinationId` e `tagId` identificano i filtri specifici del sito. Passa anche `destinationName` e `categoryName` per mostrare nomi tradotti quando il Hub restituisce una sola lingua.
+Senza una data selezionata mostra il prezzo normale ricevuto dal catalogo; applica il prezzo barrato solo se una singola offerta Viator corrisponde a prodotto, opzione, valuta, data/stagione, giorno, orario, fascia d’età e numero di viaggiatori. La percentuale compare soltanto se Viator la restituisce. Condizioni sconosciute o ambigue fanno scartare l’offerta: non vengono calcolati sconti da `fromPrice`.
+
+Quando l’utente sceglie data e viaggiatori, invia al Hub i codici prodotto originali a `POST /availability/search`. In modalità mista il controllo parte automaticamente; in ogni modalità mostra soltanto tour con disponibilità confermata, senza avvisi verdi o card di errore. Il prezzo di disponibilità viene mostrato come prezzo per quella richiesta e non come promozione, a meno che il servizio non confermi esplicitamente una promozione. Codici opzione e orari restano selezionabili. Il componente non crea, modifica o espone chiavi del Viator Hub.
+
+`apiBase` deve puntare alla base `/api/viator` del Viator Hub; `destinationId` e `tagId` identificano i filtri specifici del sito. Passa anche `destinationName` e `categoryName` per mostrare nomi tradotti quando il Hub restituisce una sola lingua. `displayMode="mixed"` richiede `gridSelector` con la griglia esistente e non viene abilitato automaticamente dal template `affiliate-landing`.
 
 ```astro
 import ViatorAvailabilitySearch from "@workspace/landing-ui/ViatorAvailabilitySearch.astro";
 
 <ViatorAvailabilitySearch
-  lang="it"
-  destinationId="26113"
-  tagId={11932}
-  destinationName="Lago di Como"
-  categoryName="Noleggi barche"
-  apiBase="https://viator-api-hub.replit.app/api/viator"
-  title="Tour sul Lago di Como"
-  intro="Seleziona i tour, la data e i viaggiatori per controllarne la disponibilità."
+  lang={lang}
+  destinationId={viator.destinationId}
+  tagId={viator.tagId}
+  destinationName={destinationName}
+  categoryName={categoryName}
+  apiBase={viator.apiBase}
+  displayMode="mixed"
+  gridSelector={viator.gridSelector}
+  pageSize={50}
+  currency={viator.currency}
+  title={viator.title}
+  intro={viator.intro}
 />
 ```
 
+Posiziona il componente accanto ai controlli data e alla griglia della destinazione. Quando usi `StickyTourCta.astro` in un catalogo misto, passa `preferredProvider="getyourguide"` e assegna `provider="getyourguide"` alle card GetYourGuide, così la CTA non sceglie una card Viator. Le modalità standalone e il flusso di selezione manuale restano disponibili per gli usi esistenti.
 
 **Stili e link condivisi per le card GetYourGuide e Viator:** StaticExperienceCard.astro e ViatorAvailabilitySearch.astro caricano styles/experience-cards.css. Il widget Viator genera un link sull’intera card usando l’URL HTTPS del prodotto restituito dal catalogo e ne conserva i parametri di tracciamento; il pulsante visibile resta disponibile. Checkbox e opzioni di disponibilità rimangono interattivi sopra il link. I renderer personalizzati che ricostruiscono la card devono spostare con essa l’anchor viator-search__product-link-overlay. Il foglio condiviso mantiene coerenti bordo, angoli, titoli e layout responsive.
 
