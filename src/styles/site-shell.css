@@ -617,6 +617,7 @@
     .site-header .brand, .site-header .site-nav-pill, .site-header .header-actions { display: none; }
     .mobile-icon-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 0.15rem; width: 100%; }
     .mobile-icon-bar--with-departures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .mobile-icon-bar.mobile-icon-bar--with-guides { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
     .mobile-icon-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.14rem; min-height: 44px; padding: 0.2rem 0.1rem; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font-family: inherit; text-decoration: none; font-size: 0.66rem; font-weight: 550; letter-spacing: 0.01em; line-height: 1.08; white-space: nowrap; cursor: pointer; transition: color 0.15s ease, background-color 0.15s ease; }
     .mobile-icon-item:hover, .mobile-icon-item:focus-visible, .mobile-icon-item.is-active { color: var(--link); background: var(--paper-2); }
     .mobile-icon-item--brand { color: var(--link); font-weight: 650; }

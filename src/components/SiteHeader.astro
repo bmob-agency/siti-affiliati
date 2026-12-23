@@ -24,6 +24,8 @@ interface Props {
   allToursHref?: string;
   departuresHref?: string;
   totalTours?: number;
+  /** Pagina che raccoglie le guide: se presente compare la voce «Guide» nel menu. */
+  guidesHref?: string;
 }
 
 const {
@@ -40,6 +42,7 @@ const {
   categories = [],
   allToursHref = "#esperienze",
   departuresHref,
+  guidesHref,
 } = Astro.props;
 
 const en = lang === "en";
@@ -141,6 +144,9 @@ const copy = en
         </details>
       )}
 
+      {guidesHref && (
+        <a class="site-nav-item" href={guidesHref} aria-current={Astro.url.pathname === guidesHref ? "page" : undefined}>{en ? "Guides" : "Guide"}</a>
+      )}
       <a class="site-nav-item" href={allToursHref}>{copy.allTours}</a>
     </nav>
 
@@ -151,7 +157,7 @@ const copy = en
       </nav>
     </div>
 
-    <nav class:list={["mobile-icon-bar", hasDeparturesNavigation && "mobile-icon-bar--with-departures"]} aria-label={copy.mobileNavLabel}>
+    <nav class:list={["mobile-icon-bar", hasDeparturesNavigation && "mobile-icon-bar--with-departures", guidesHref && "mobile-icon-bar--with-guides"]} aria-label={copy.mobileNavLabel}>
       <a class="mobile-icon-item mobile-icon-item--brand" href={homeHref} aria-label={brandLabel}>
         <img class="mobile-brand-icon" src={iconSrc} width="20" height="20" alt="" aria-hidden="true" />
         <span>{mobileBrandLabel}</span>
@@ -206,6 +212,14 @@ const copy = en
             <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
           </svg>
           <span>{copy.mobileTypes}</span>
+        </a>
+      )}
+      {guidesHref && (
+        <a class:list={["mobile-icon-item", Astro.url.pathname === guidesHref && "is-active"]} href={guidesHref} aria-current={Astro.url.pathname === guidesHref ? "page" : undefined}>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2zM12 6v14" />
+          </svg>
+          <span>{en ? "Guides" : "Guide"}</span>
         </a>
       )}
       <a

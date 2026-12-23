@@ -13,7 +13,7 @@ La direzione visiva segue la landing aggiornata: **sfondi bianchi, testo scuro, 
 - Un wordmark minimale può usare il nome o il dominio scelto per il nuovo sito al posto del monogramma, mantenendo leggibilità mobile e priorità della CTA. Il nome nel logo non autorizza a configurare il canonical, attivare l’indicizzazione o pubblicare. Non ereditare il marchio `asinara-escursioni.com` del pilota.
 - Il titolo delle FAQ usa tutta la larghezza disponibile nella sua area, senza limiti in caratteri o bilanciamento artificiale delle righe; la larghezza delle risposte resta indipendente e orientata alla leggibilità.
 - L’header mostra logo e CTA commerciale, senza duplicare il menu delle ancore. Configurare `affiliate.header` con `label`, `href` HTTPS verificato e `partnerRef` opzionale; nel template è `null` e non eredita link del pilota.
-- In `SiteHeader`, la voce mobile Partenze appare solo se sono configurate partenze o `departuresHref`; senza dati la voce viene omessa e le altre tre si distribuiscono su tre colonne, senza link a `#partenza` inesistenti.
+- In `SiteHeader`, la voce mobile Partenze appare solo se sono configurate partenze o `departuresHref`; senza dati la voce viene omessa e le altre tre si distribuiscono su tre colonne, senza link a `#partenza` inesistenti. Con `guidesHref` compare anche la voce «Guide» e le colonne si adattano al numero di voci.
 - `GuideNavigation` mantiene l’indice iniziale leggibile e mostra una barra fissa soltanto dopo averlo superato: link su desktop, pills scorrevoli lateralmente su mobile. `headerSelector` individua l’intestazione fissa; il componente misura le altezze e lascia scoperti i titoli quando si naviga alle ancore, anche da un link diretto.
 - Le voci dell’indice e delle pills seguono sempre l’ordine delle sezioni renderizzate. Se presenti, gli operatori vengono subito dopo le esperienze anche nel menu; spostando una sezione, aggiornare la navigazione. Il QA confronta entrambi i menu con le posizioni effettive nell’HTML.
 - Anche su desktop l’ancora attiva resta secondaria rispetto alla CTA commerciale: testo blu sottolineato e fondo azzurro tenue arrotondato, mai un pulsante blu pieno con testo bianco. Conservare `aria-current` e focus visibile.
@@ -59,7 +59,7 @@ La procedura completa, anche per i siti esistenti, è nel README della libreria,
 - **Dove si trova** (`destinationContext.items`): per le card storia aggiungere a **tutti** gli items `image` (con `alt`) e, se sostenuto dal testo, `big`; `title` resta completo e descrittivo.
 - **Link interni:** `link: { href, label }` negli items di «Dove si trova» e «Cosa vedere», solo verso pagine esistenti, pertinenti e nella stessa lingua.
 - **Tipologie:** foto tutte diverse e pertinenti.
-- **Guide** (`GuideMagazine`): solo se esistono pagine guida reali.
+- **Guide** (`GuideMagazine`): solo se esistono pagine guida reali; in quel caso creare l’indice delle guide e passare `guidesHref` a `SiteHeader` (vedi «Novità 1.4.0» nel README principale).
 
 ## Struttura della landing
 

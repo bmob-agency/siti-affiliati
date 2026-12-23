@@ -14,6 +14,22 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.4.0: voce «Guide» nel menu
+
+Solo per i siti con pagine guida reali:
+
+1. Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`) e rimuovi l’eventuale patch locale di `SiteHeader`.
+2. Crea l’indice delle guide in IT e EN (per esempio `/guide/` e `/en/guides/`) con un H1 allineato a `.wrap` e `<GuideMagazine hub …>`; aggiungilo a sitemap, `llms.txt` e `llms-full.txt`, con canonical e hreflang.
+3. Passa `guidesHref` a `SiteHeader` in **tutte** le pagine: la voce «Guide» (“Guides”) compare nel menu desktop e nella barra mobile. Senza `guidesHref` l’header resta come prima.
+4. In home collega l’indice con `allHref`/`allLabel` di `GuideMagazine`.
+5. Controlla a 320–390 px che le cinque voci mobile stiano su una riga.
+
+Regole per guide e home:
+
+- Nelle guide le ancore sono descrittive nella lingua della pagina (`#poetto`, mai `#idea-9`); quando cambiano, aggiorna i link in entrata e verifica che ogni ancora abbia una destinazione.
+- Nelle card storia di «Dove si trova», se una card ha il titolo grande (`big`) lo hanno tutte.
+- Sulle card dei tour un prezzo per gruppo va indicato come tale («per gruppo», “per group”).
+
 ## Aggiornare un sito affiliato alla 1.3.0
 
 Seguire i passi nell’ordine, un sito alla volta. Prima di aggiornare i testi, verificare la destinazione effettiva dei listing e ricalcolare tutti i dati derivati dal catalogo. Controllare il risultato su desktop e mobile prima di pubblicare.
@@ -133,7 +149,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11 e 1.3.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0 e 1.4.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
@@ -206,7 +222,7 @@ import ViatorAvailabilitySearch from "@workspace/landing-ui/ViatorAvailabilitySe
 
 ### Guide in stile rivista (facoltativa)
 
-`GuideMagazine.astro` si aggiunge solo nei siti che hanno pagine guida reali. Riceve `items` (`href`, `title`, `summary`, `photo`, `alt`): la prima voce è in evidenza con foto grande, le altre in elenco con miniatura; su mobile si impila senza scorrimento laterale. Richiede `title` e `ctaLabel` nella lingua della pagina; `allHref`/`allLabel` collegano all’indice. Sulla home va dopo le partenze e prima di `#preparare`; nella pagina indice usare `hub` (niente H2 di sezione, titoli delle guide in H2).
+`GuideMagazine.astro` si aggiunge solo nei siti che hanno pagine guida reali. Riceve `items` (`href`, `title`, `summary`, `photo`, `alt`): la prima voce è in evidenza con foto grande, le altre in elenco con miniatura; su mobile si impila senza scorrimento laterale. Richiede `title` e `ctaLabel` nella lingua della pagina; `allHref`/`allLabel` collegano all’indice. Sulla home va dopo le partenze e prima di `#preparare`; nella pagina indice usare `hub` (niente H2 di sezione, titoli delle guide in H2). Per la voce nel menu passare a `SiteHeader` la proprietà `guidesHref` con il percorso dell’indice nella lingua della pagina.
 
 ```astro
 import GuideMagazine from "@workspace/landing-ui/GuideMagazine.astro";
