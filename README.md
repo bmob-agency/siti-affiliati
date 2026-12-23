@@ -14,6 +14,10 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.5.1: prezzo tagliato nelle card a 320 px
+
+Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`): su schermi stretti il prezzo va a capo sotto la valutazione invece di uscire dalla card. Rimuovi eventuali correzioni locali e controlla a 320 px.
+
 ## Novità 1.5.0: componenti per articoli e pagina «Guide»
 
 1. Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`).
@@ -155,7 +159,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0 e 1.5.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0 e 1.5.1 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
