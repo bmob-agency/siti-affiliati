@@ -2,7 +2,7 @@
 interface SightImage { src: string; srcSet?: string; alt: string; width: number; height: number; author: string; sourceName: string; sourceUrl: string; license: string; licenseUrl: string }
 interface SightItem { title: string; text: string; image: SightImage; source: { name: string; url: string }; link?: { href: string; label: string } }
 interface Sights { titleTemplate: string; intro: string; items: readonly SightItem[] }
-/** Le etichette del vecchio carosello restano accettate per compatibilità, ma non sono più usate. */
+/** Props legacy mantenute per compatibilità; DestinationSights non rende più disclosure. */
 interface Labels {
   moreLabel?: string;
   carouselRoleDescription?: string;
@@ -12,8 +12,7 @@ interface Labels {
   itemOfWord?: string;
 }
 interface Props { name: string; sights: Sights; basePath?: string; labels?: Labels }
-const { name, sights, basePath = "/", labels = {} } = Astro.props;
-const moreLabel = labels.moreLabel ?? (/\/en(\/|$)/.test(Astro.url.pathname) ? "Find out more" : "Scopri di più");
+const { name, sights, basePath = "/" } = Astro.props;
 if (!sights.items.length) throw new Error("La sezione Cosa vedere richiede punti di interesse verificati.");
 const title = sights.titleTemplate.split('{destinazione}').join(name);
 const headingId = 'itinerari-h';
@@ -43,10 +42,7 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
             />
             <h3>{item.title}</h3>
           </div>
-          <details>
-            <summary>{moreLabel}<span class="ds-sr">: {item.title}</span></summary>
-            <p>{item.text}</p>
-          </details>
+          <p class="ds-description">{item.text}</p>
           {item.link && <a class="ds-link" href={item.link.href}>{item.link.label} →</a>}
         </li>
       ))}
@@ -65,12 +61,10 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
   .ds-card { position: relative; display: flex; align-items: flex-end; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 18px; background: var(--paper-2); }
   .ds-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .ds-card h3 { position: relative; width: 100%; margin: 0; padding: 4rem 1rem 1rem; background: linear-gradient(transparent, rgb(0 0 0 / 80%) 60%); color: #fff; font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
-  summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--link); font-weight: 600; font-size: .92rem; }
-  summary::after { content: "+"; margin-left: .4rem; }
-  details[open] summary::after { content: "−"; }
-  details p { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.6; }
-  .ds-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ds-description { margin: .7rem 0 .2rem; color: var(--ink-soft); font-size: .95rem; line-height: 1.6; overflow-wrap: anywhere; }
   @media (max-width: 900px) { .ds-grid, .ds-grid--three { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } }
   @media (max-width: 560px) { .ds-card h3 { padding: 3rem .7rem .7rem; font-size: 1rem; } }
-  .ds-link { display: flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 600; font-size: .92rem; line-height: 1.3; }
+  .ds-link { display: flex; align-items: center; width: fit-content; min-height: 44px; color: var(--link); font-weight: 600; font-size: .92rem; line-height: 1.3; text-decoration-thickness: .08em; text-underline-offset: .18em; }
+  .ds-link:hover { text-decoration: underline; }
+  .ds-link:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 3px; }
 </style>
