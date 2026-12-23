@@ -6,6 +6,8 @@ Gli snippet, il partner ID e il link di prova GetYourGuide del pilota **non si e
 
 La direzione visiva segue la landing aggiornata: **sfondi bianchi, testo scuro, bordi neutri e link blu `#0071eb`**. Outfit è il carattere sans-serif locale per testi e titoli, con licenza documentata; niente fasce grigie o dipendenze da Google Fonts in runtime. Foto e segnaposto mantengono il proprio rapporto d’aspetto. Riutilizzare principi di chiarezza e schede compatte, non marchi o materiali di altri siti; non aggiungere ricerche, filtri o preferiti senza una funzione reale. Nella copia il nome/logo predefinito deriva dalla propria focus keyword, salvo personalizzazione del marchio richiesta dall’utente. La configurazione iniziale conserva tre categorie generiche, nessun tour reale, nessun operatore o luogo inventato e tutte le CTA disattivate.
 
+> **Ambito di questo file:** descrive la base di partenza a landing singola, con affiliazione disattivata. Quando diventa un sito reale con affiliazione attiva prevalgono le regole del [README principale](../../README.md): pagine tematiche, guide, articoli e nessuna disclosure scritta a mano. I requisiti di disclosure qui sotto valgono solo per la base non ancora attivata.
+
 ## Contratto del template
 
 - Doppia lingua predefinita: italiano su `/` e inglese su `/en/`, con sezioni raggiungibili tramite ancore, selettore compatto `IT / EN` nell’header (`aria-current="page"` sulla lingua attiva), tag `<link rel="alternate" hreflang>` reciproci (`it-IT`, `en`, `x-default`), `og:locale` / `og:locale:alternate`, `sitemap.xml` con `xhtml:link` e `routes.mjs` per la normalizzazione dello slash senza ereditare rotte dismesse del pilota.
@@ -283,7 +285,7 @@ Il template imposta `build.inlineStylesheets: "always"` in `astro.config.ts`: As
 
 ### Contenuto e configurazione
 
-- [ ] Una sola landing: nessuna pagina aggiunta per categoria, esperienza o FAQ.
+- [ ] Base di partenza: una sola landing (nei siti reali valgono le pagine previste dal README principale).
 - [ ] Focus keyword, nome del sito, logo, introduzione del catalogo, metadati, esperienze e FAQ sono coerenti con la configurazione unica.
 - [ ] Nome/logo derivati dalla focus keyword oppure marchio diverso richiesto esplicitamente, configurato nei dati e coerente tra header, footer e nomi accessibili.
 - [ ] Logo completo e CTA leggibili anche a 320 px; nessuna attivazione implicita di dominio, canonical, indicizzazione o pubblicazione.

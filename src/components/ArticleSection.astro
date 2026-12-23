@@ -1,0 +1,55 @@
+---
+/** Sezione di un articolo: paragrafi con link [testo](url), tabella facoltativa e al massimo 3 schede tour. */
+import StaticExperienceCard from "./StaticExperienceCard.astro";
+
+interface Tour { title: string; meta?: string; photo: string; photoAlt: string; href: string; price: string; rating: number | null; reviewCount: number }
+interface Props {
+  lang: "it" | "en";
+  /** Ancora descrittiva nella lingua della pagina */
+  id: string;
+  title: string;
+  paragraphs?: readonly string[];
+  table?: { head: readonly string[]; rows: readonly (readonly string[])[] };
+  tours?: readonly Tour[];
+}
+const { lang, id, title, paragraphs = [], table, tours = [] } = Astro.props;
+if (tours.length > 3) throw new Error(`ArticleSection "${id}": al massimo 3 schede tour per sezione.`);
+const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const rich = (s: string) => escape(s).replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|#)[^)\s]+)\)/g, (_, label, href) =>
+  `<a href="${href}"${href.startsWith("http") ? ' target="_blank" rel="noopener noreferrer"' : ""}>${label}</a>`);
+---
+<section id={id} class="article-section" aria-labelledby={`${id}-h`}>
+  <h2 id={`${id}-h`}>{title}</h2>
+  {paragraphs.map((p) => <p set:html={rich(p)} />)}
+  {table && (
+    <div class="article-table" role="region" aria-label={title} tabindex="0">
+      <table>
+        <thead><tr>{table.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+        <tbody>{table.rows.map((row) => <tr>{row.map((cell, i) => i === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  )}
+  <slot />
+  {tours.length > 0 && (
+    <div class="article-tours">
+      {tours.map((tour) => <StaticExperienceCard title={tour.title} meta={tour.meta} photo={tour.photo} photoAlt={tour.photoAlt} href={tour.href} price={tour.price} rating={tour.rating} reviewCount={tour.reviewCount} lang={lang} />)}
+    </div>
+  )}
+</section>
+
+<style is:global>
+  .article-section { padding-block: 1.6rem; border-bottom: 1px solid var(--line-soft, #ebebeb); scroll-margin-top: 5.5rem; }
+  .article-section h2 { margin: 0 0 .8rem; font-size: clamp(1.35rem, 2.6vw, 1.75rem); line-height: 1.25; }
+  .article-section p, .article-section li { line-height: 1.75; }
+  .article-table { overflow-x: auto; margin-top: 1rem; }
+  .article-table table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  .article-table th, .article-table td { min-width: 6.5rem; padding: .65rem .75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .article-table thead th { background: var(--paper-2); }
+  .article-tours { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+  @media (max-width: 800px) { .article-tours { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 600px) {
+    .article-table table { font-size: .8rem; }
+    .article-table th, .article-table td { min-width: 0; padding: .5rem .3rem; }
+    .article-table thead th { font-size: .72rem; overflow-wrap: break-word; hyphens: auto; }
+  }
+</style>

@@ -1,0 +1,71 @@
+---
+/** Pagina articolo/guida nell'ordine standard: titolo, risposta breve, indice, testo (slot), FAQ aperte, altre guide, banner CTA. */
+import PortableQaList from "./PortableQaList.astro";
+import GuideMagazine, { type GuideMagazineItem } from "./GuideMagazine.astro";
+import FinalActivityCta from "./FinalActivityCta.astro";
+
+interface Props {
+  lang: "it" | "en";
+  backLink?: { href: string; label: string };
+  kicker?: string;
+  title: string;
+  /** Risposta breve alla domanda principale della pagina */
+  intro: string;
+  /** Data reale dell'ultima verifica: aggiornarla solo dopo aver ricontrollato le informazioni */
+  updated: { date: string; label: string };
+  photo?: { src: string; srcSet?: string; alt: string; width: number; height: number };
+  toc: { title: string; items: readonly { id: string; title: string }[] };
+  faq: { id: string; title: string; items: readonly (readonly [string, string])[] };
+  /** Altre guide, senza l'articolo corrente */
+  related: { id: string; title: string; ctaLabel: string; items: readonly GuideMagazineItem[] };
+  cta: { title: string; text: string; button: string; href: string; image: { src: string; srcSet?: string; alt: string; width: number; height: number } };
+}
+const { lang, backLink, kicker, title, intro, updated, photo, toc, faq, related, cta } = Astro.props;
+if (!faq.items.length) throw new Error("ArticlePage richiede almeno una domanda frequente.");
+const tocItems = [...toc.items, { id: faq.id, title: faq.title }];
+if (tocItems.some((item) => /^(idea|section|sezione)-?\d+$/i.test(item.id))) {
+  throw new Error("ArticlePage: le ancore devono essere descrittive, non numerate.");
+}
+---
+<main id="main" class="article-page">
+  <article class="wrap article" aria-labelledby="article-title">
+    {backLink && <a class="lp-back-link" href={backLink.href}><span aria-hidden="true">←</span><span>{backLink.label}</span></a>}
+    <header class="article-header">
+      {kicker && <p class="article-kicker">{kicker}</p>}
+      <h1 id="article-title">{title}</h1>
+      <p class="article-intro">{intro}</p>
+      <p class="article-updated">{updated.label} <time datetime={updated.date}>{new Intl.DateTimeFormat(lang === "en" ? "en-US" : "it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(updated.date))}</time></p>
+    </header>
+    {photo && <img class="article-photo" src={photo.src} srcset={photo.srcSet} sizes="(max-width: 900px) 100vw, 920px" alt={photo.alt} width={photo.width} height={photo.height} fetchpriority="high" />}
+    <nav class="article-toc" aria-label={toc.title}>
+      <h2>{toc.title}</h2>
+      <ol>{tocItems.map((item) => <li><a href={`#${item.id}`}>{item.title}</a></li>)}</ol>
+    </nav>
+    <slot />
+    <section id={faq.id} class="article-faq" aria-labelledby="article-faq-title">
+      <h2 id="article-faq-title">{faq.title}</h2>
+      <PortableQaList groups={[{ items: faq.items.map(([q, a]) => ({ q, a })) }]} mode="details" variant="plain" />
+    </section>
+  </article>
+  <GuideMagazine id={related.id} items={related.items} title={related.title} ctaLabel={related.ctaLabel} />
+  <FinalActivityCta title={cta.title} text={cta.text} button={cta.button} href={cta.href} image={cta.image} />
+</main>
+
+<style is:global>
+  .article-page { padding-block: clamp(1.5rem, 4vw, 3rem) 4rem; }
+  .article { max-width: 920px; }
+  .article-header { max-width: 800px; margin-bottom: 1.5rem; }
+  .article-kicker, .article-updated { margin: 0; color: var(--ink-soft); font-size: .88rem; }
+  .article-header h1 { margin: .35rem 0 .75rem; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.08; letter-spacing: -.035em; }
+  .article-intro { margin: 0; color: var(--ink-soft); font-size: clamp(1.08rem, 2vw, 1.25rem); line-height: 1.65; }
+  .article-updated { margin-top: 1rem; }
+  .article-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 8; object-fit: cover; border-radius: var(--r, 16px); margin-top: 1.5rem; }
+  .article-toc { margin-block: 1.75rem 2.5rem; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: var(--r, 16px); background: var(--paper-2); }
+  .article-toc h2, .article-faq > h2 { margin: 0 0 1rem; font-size: 1.35rem; }
+  .article-toc ol { columns: 2; column-gap: 2rem; margin: 0; padding-left: 1.25rem; }
+  .article-toc li { margin: .35rem 0; break-inside: avoid; }
+  .article-toc a { text-decoration: none; }
+  .article-faq { margin-top: 2.5rem; scroll-margin-top: 5.5rem; }
+  .article-page .guide-magazine.wrap, .article-page .wrap:has(> .final-activity-cta) { max-width: 920px; }
+  @media (max-width: 700px) { .article-toc ol { columns: 1; } }
+</style>

@@ -14,6 +14,12 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.5.0: componenti per articoli e pagina «Guide»
+
+1. Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`).
+2. Sostituisci i layout locali degli articoli con `ArticlePage` e `ArticleSection`, e quello dell’indice con `GuideHub`; rimuovi il CSS locale duplicato (vedi «Struttura di un articolo»).
+3. Aggiorna i controlli QA sulle classi `article-*`.
+
 ## Novità 1.4.0: voce «Guide» nel menu
 
 Solo per i siti con pagine guida reali:
@@ -149,7 +155,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0 e 1.4.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0 e 1.5.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
@@ -233,13 +239,48 @@ import GuideMagazine from "@workspace/landing-ui/GuideMagazine.astro";
 
 Vale per ogni guida o articolo, in IT e EN. Usare i componenti condivisi: niente riquadri, elenchi o FAQ disegnati dal singolo sito.
 
-1. **Titolo (un solo H1), risposta breve e indice** numerato con ancore descrittive.
+1. **Titolo (un solo H1), risposta breve, data di verifica e indice** numerato con ancore descrittive.
 2. **Testo**, con le fonti collegate dentro il paragrafo che sostengono (al massimo un link esterno per paragrafo, nessuna sezione «Fonti» a parte).
-3. **Domande frequenti** con `PortableQaList.astro` (`mode="details"`, risposte aperte), coerenti con il JSON-LD `FAQPage`.
-4. **Altre guide** con `GuideMagazine.astro`, con foto e senza l’articolo corrente.
-5. **Banner CTA** con `FinalActivityCta.astro`, ultimo contenuto prima del footer. Il link è HTTPS e tracciato e porta al tour più recensito tra quelli pertinenti all’articolo; nessun nome di piattaforma o partner nel testo.
+3. **Domande frequenti** aperte (`PortableQaList`), coerenti con il JSON-LD `FAQPage`.
+4. **Altre guide** (`GuideMagazine`), con foto e senza l’articolo corrente.
+5. **Banner CTA** (`FinalActivityCta`), ultimo contenuto prima del footer. Il link è HTTPS e tracciato e porta al tour più recensito tra quelli pertinenti all’articolo; nessun nome di piattaforma o partner nel testo.
 
-Controlli QA: ordine FAQ → altre guide → banner, tutte le domande aperte, link del banner tracciato.
+`ArticlePage.astro` impone quest’ordine; `ArticleSection.astro` rende le sezioni (paragrafi con link `[testo](url)`, tabelle, schede tour). `<head>`, header e footer restano nel sito.
+
+```astro
+import ArticlePage from "@workspace/landing-ui/ArticlePage.astro";
+import ArticleSection from "@workspace/landing-ui/ArticleSection.astro";
+<ArticlePage lang="it" title={title} intro={risposta} updated={{ date: "2026-12-23", label: "Informazioni verificate il" }}
+  toc={{ title: "In questa guida", items }} faq={{ id: "domande", title: "Domande frequenti", items: faq }}
+  related={{ id: "altre-guide", title: "Altre guide", ctaLabel: "Leggi la guida", items: altreGuide }} cta={cta}>
+  <ArticleSection lang="it" id="prezzi" title="Prezzi" paragraphs={testi} table={tabella} tours={tre} />
+</ArticlePage>
+```
+
+La pagina «Guide» usa `GuideHub.astro` (`title`, `intro`, `ctaLabel`, `items`).
+
+Controlli QA: ordine FAQ → altre guide → banner, tutte le domande aperte, link del banner tracciato, ogni ancora con una destinazione.
+
+### Dati per i motori di ricerca negli articoli
+
+- `<title>` entro 60 caratteri, una `meta description` propria, `canonical`, `hreflang` IT, EN e `x-default`, Open Graph `article` con immagine.
+- JSON-LD: `WebPage`, `Article` (`headline`, `dateModified`, `author` e `publisher` dell’organizzazione del sito, `image`), `BreadcrumbList` e `FAQPage` identica alle domande visibili. Mai `Review` o `AggregateRating`.
+- La data visibile, `dateModified` e `lastmod` cambiano solo quando il contenuto è stato davvero ricontrollato o modificato.
+- Ogni articolo entra in `sitemap.xml`, `llms.txt` e `llms-full.txt`.
+
+### Schede tour negli articoli
+
+- Facoltative, solo dove aiutano a scegliere: al massimo 3 per sezione (`ArticleSection` blocca la quarta).
+- Solo tour pertinenti, ordinati per numero di recensioni o scelti con un criterio dichiarato nel testo.
+- Un tour «va» in un luogo solo se il suo programma lo include: il nome nel titolo o nei punti salienti non basta.
+
+### Affidabilità
+
+- Per ogni luogo consigliato dire chiaramente se è accessibile; divieti e pericoli vanno prima del consiglio.
+- Orari, prezzi e regole vengono da fonti ufficiali o dal fornitore; se le fonti si contraddicono, omettere il dato o dirlo.
+- Prezzi a persona e per gruppo restano separati, con la data di rilevazione del catalogo.
+- Correzioni verificate sui singoli annunci (formula, tipo di barca, pranzo incluso, base del prezzo) stanno in un’unica sorgente dati del sito, da ricontrollare a ogni aggiornamento del catalogo.
+- Nessuna esperienza personale, recensione o identità locale inventata.
 
 ## Ordine canonico delle sezioni di pagina
 
@@ -302,11 +343,11 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
   - **Logo e favicon**: creare sempre un marchio SVG dedicato alla destinazione e una favicon coordinata in `public/`, evitando il badge generico con le iniziali.
   - **Desktop (≥ 900 px)**: layout bilanciato a 3 zone (`grid-template-columns: 1fr auto 1fr`) su header bianco pieno (senza trasparenza né blur) con ombra morbida solo allo scroll: logo a sinistra, barra di navigazione centrata a pillola (`Partenze ⌄`, `Tipologie ⌄`, `Tutti i tour`) con dropdown puliti (solo nome e conteggio discreto senza icone né riquadri, stato attivo azzurro tenue sulla pagina corrente), e selettore lingua segmentato a pillola `IT | EN` a destra; nascondere l’hamburger su desktop.
   - **Comportamento allo scroll (desktop e mobile)**: l’header non resta sticky fisso durante la lettura — rimane visibile in cima, scorre fuori vista (`transform: translateY(-100%)`) quando l’utente fa scroll verso il basso e ricompare subito allo scroll verso l’alto (mantenendosi aperto se un menu a tendina desktop è attivo).
-  - **Mobile (< 900 px) — Barra compatta a 4 icone senza hamburger**: altezza minima `48 px`, icone SVG spesse (`stroke-width="2.15"`, `19×19 px`, icona brand `20×20 px`) ed etichette compatte (`0.66rem`) su 4 colonne uguali: **Brand** (home), **Partenze** / **Departures**, **Tipologie** / **Types** e **EN / IT** (cambio lingua diretto in un tocco). Mostrare **Partenze** solo quando sono configurati item `departures` o `departuresHref`; se mancano, omettere la voce e disporre le altre tre su tre colonne, senza collegamenti a `#partenza` inesistenti. Toccando **Partenze** o **Tipologie** si apre un pannello scorrevole nativo (`<dialog class="mobile-nav-sheet">`) fissato al bordo inferiore dello schermo (`position: fixed; inset: auto 0 0 0; margin: 0; max-height: 82dvh`) con conteggio tour, stato attivo sulla pagina corrente e CTA in fondo (*«Vedi mappa dei punti d’imbarco →»* / *«Tutti i tour →»*). **Regola per `departures`**: inserire nel menu *Partenze* solo le **città/località distinte** con destinazione reale (es. città principale + località con pagina dedicata), mai elencare più moli della stessa città che puntano tutti alla stessa ancora `#partenza`. **Dimensioni e spaziatura (obbligatorio)**: applicare box-sizing: border-box a dialog, pannello, lista, link delle voci e CTA; le righe devono essere alte almeno 48 px inclusi padding e bordo. Impostare la lista con align-content: start e grid-auto-rows: min-content, senza distribuire lo spazio vuoto tra le voci. La CTA può usare width: 100% solo con box-sizing: border-box, così il padding interno non la fa uscire dal pannello. Verificare il pannello aperto su viewport mobile strette (360–390 px) e con elenchi lunghi: deve restare entro lo schermo e scorrere internamente senza gonfiare le righe.
+  - **Mobile (< 900 px) — Barra compatta senza hamburger: 4 icone, 5 con «Guide»**: altezza minima `48 px`, icone SVG spesse (`stroke-width="2.15"`, `19×19 px`, icona brand `20×20 px`) ed etichette compatte (`0.66rem`) su 4 colonne uguali: **Brand** (home), **Partenze** / **Departures**, **Tipologie** / **Types** e **EN / IT** (cambio lingua diretto in un tocco). Con `guidesHref` si aggiunge **Guide** / **Guides** prima del cambio lingua, su colonne uguali. Mostrare **Partenze** solo quando sono configurati item `departures` o `departuresHref`; se mancano, omettere la voce e disporre le altre tre su tre colonne, senza collegamenti a `#partenza` inesistenti. Toccando **Partenze** o **Tipologie** si apre un pannello scorrevole nativo (`<dialog class="mobile-nav-sheet">`) fissato al bordo inferiore dello schermo (`position: fixed; inset: auto 0 0 0; margin: 0; max-height: 82dvh`) con conteggio tour, stato attivo sulla pagina corrente e CTA in fondo (*«Vedi mappa dei punti d’imbarco →»* / *«Tutti i tour →»*). **Regola per `departures`**: inserire nel menu *Partenze* solo le **città/località distinte** con destinazione reale (es. città principale + località con pagina dedicata), mai elencare più moli della stessa città che puntano tutti alla stessa ancora `#partenza`. **Dimensioni e spaziatura (obbligatorio)**: applicare box-sizing: border-box a dialog, pannello, lista, link delle voci e CTA; le righe devono essere alte almeno 48 px inclusi padding e bordo. Impostare la lista con align-content: start e grid-auto-rows: min-content, senza distribuire lo spazio vuoto tra le voci. La CTA può usare width: 100% solo con box-sizing: border-box, così il padding interno non la fa uscire dal pannello. Verificare il pannello aperto su viewport mobile strette (360–390 px) e con elenchi lunghi: deve restare entro lo schermo e scorrere internamente senza gonfiare le righe.
   - **CTA fissa (`StickyTourCta.astro`)**: mini-card compatta fissa in basso su mobile e flottante centrata su desktop con miniatura reale (ridimensionata automaticamente a 160 px su CDN GetYourGuide con `alt=""`), titolo su massimo 2 righe (`-webkit-line-clamp: 2`, `box-sizing: border-box` e `min-width: 0` così su mobile non spinge mai fuori schermo miniatura o pulsante), badge a pillola azzurro tenue `Più scelto` affiancato a `Da XX €` e pulsante `Vedi ↗` diretto al listing più recensito della pagina; resta nascosta in cima, compare dopo lo scroll iniziale (`320 px` con hero; `900 px` su home catalog-first senza hero e pagine categoria così non si sovrappone alla prima card) e si aggiorna automaticamente al primo tour visibile quando l’utente filtra o ordina `#esperienze`.
 - **Dialog filtri mobile (obbligatorio)**: il pannello `mobile-filter-dialog` deve usare `box-sizing: border-box` sia nella regola desktop sia nel breakpoint mobile; su mobile `width: 100%` deve corrispondere alla larghezza esterna del viewport, padding incluso. Impostare `min-width: 0` sulla griglia dei gruppi e usare `grid-template-columns: minmax(0, 1fr)`; i gruppi devono contenere pillole che vanno a capo, non allargano la griglia e non vengono tagliate. Il pulsante di chiusura e le azioni sticky devono restare dentro il pannello. Verificare il dialog aperto a 360 px, 390 px e 430 px, con opzioni lunghe e scroll: il pulsante di chiusura è interamente visibile, nessuna pillola causa overflow orizzontale e le azioni in fondo restano accessibili.
 - **Card tour e sezioni compatte**: `StaticExperienceCard.astro` non mostra mai il tipo di imbarcazione né note di prelievo/navetta nella card (né come badge/tag sopra il titolo né nella riga `meta`, che riporta solo la durata, senza città, località, porto o punto di partenza); `TourTypeCards.astro` usa la griglia di foto (senza muri di bottoni blu); `DepartureLocations.astro` mette in evidenza le **prime tre località** in card bianche con freccia tonda (tre colonne su desktop, una su mobile/tablet) e raccoglie le altre nel gruppo apribile «Altre partenze» / «Other departures» (etichetta modificabile con `otherLabel`, ad es. «Altri porti»). Il componente non riordina: **passare le località già ordinate per numero reale di tour decrescente**. Le voci usano `href` verso le pagine località dedicate (o `filter` per filtrare in pagina le località minori); tutti i link restano nell’HTML anche a gruppo chiuso. **Mostrare sempre in ogni card di partenza il numero reale di listing/tour associati** subito sotto il nome della località (es. `26 tour`, `3 tour` — EN: `26 tours`, `3 tours`), calcolato dal catalogo reale. **Non scrivere mai etichette tecniche o di navigazione** come "Pagina dedicata", "Filtra in pagina", "Dedicated page" o "Filter on this page" nelle card delle partenze o altrove.
-- H1 e tutti i titoli H2 di sezione — sia sulla home sia sulle pagine località e tematiche (Esperienze, Fornitori, Partenze — es. `"Da dove partono le escursioni in barca a <destinazione>"` — Punti d’imbarco, Territorio, Cosa portare, Confronto tour, FAQ ed Elenco tour) — contengono sempre la query/focus keyword completa della pagina (attività + destinazione e, sulle sottopagine, anche località o tema), evitando titoli brevi o privi della destinazione come `"Confronta: Tour privati in barca"`. L’H2 di `#esperienze` (e di `#faq`) usa sempre `PortableSection` con `titleSize="large"` (stessa scala tipografica grande delle altre sezioni principali), senza suffissi come ": confronta e filtra" e senza riga descrittiva sotto il titolo che spieghi come usare i filtri.
+- H1 e tutti i titoli H2 di sezione — sia sulla home sia sulle pagine località e tematiche (Esperienze, Fornitori, Partenze — es. `"Da dove partono le escursioni in barca a <destinazione>"` — Punti d’imbarco, Territorio, Cosa portare, Confronto tour, FAQ ed Elenco tour) — contengono sempre la query/focus keyword completa della pagina (attività + destinazione e, sulle sottopagine, anche località o tema), evitando titoli brevi o privi della destinazione come `"Confronta: Tour privati in barca"`. L’H2 di `#esperienze` (e di `#faq`) usa sempre `PortableSection` con `titleSize="large"` (stessa scala tipografica grande delle altre sezioni principali), senza suffissi come ": confronta e filtra" e senza riga descrittiva sotto il titolo che spieghi come usare i filtri. **Eccezione:** un titolo scelto esplicitamente dal proprietario del sito resta com’è (registrarlo come eccezione nel QA). La regola non si applica ai titoli interni di guide e articoli.
 - Nessun riquadro "In breve" / "At a glance" e nessun menu delle ancore `GuideNavigation` sotto l’hero: subito dopo l’hero si apre direttamente `#esperienze` con i filtri e le card dei tour.
 - **Filtri catalogo (`TourFilterControls.astro` + `TourFilterGroup.astro`)**: su **mobile e desktop** la barra mostra il pulsante circolare con sola icona filtro da 44 px (che apre il pannello/modale per gli altri filtri, con `aria-label` e badge numerico **nascosto quando i filtri attivi sono 0**, lasciando il pulsante come cerchio neutro con sola icona finché non viene applicato almeno un filtro) affiancato dalle pill piatte dei punti di partenza sulla home (o delle tipologie sulle pagine di località), senza dropdown né testo riepilogativo. Nessuna opzione «Tutti» / «Tutte»: ogni filtro si seleziona con un clic/tocco e si deseleziona cliccandolo di nuovo. Quando i titoli del catalogo indicano raramente il tipo di scafo, preferire nel gruppo `categoryOptions` filtri reali di **Esperienza / Formula** (es. *Prelievo in hotel*, *Tour privato*, *Con aperitivo*, *Con pranzo*, *Snorkeling e bagno*, *Vela o gozzo*) invece di una voce generica «Barca da escursione», mantenendo il prelievo in hotel tra i filtri del pannello (mai nella barra rapida delle partenze né nella riga `meta` delle card); sulle sottopagine nascondere sempre la dimensione già fissata (pill Esperienza sulle pagine di singolo porto; soli porti effettivamente presenti sulle pagine tematiche). Su mobile la pill rapida selezionata sale automaticamente in prima posizione (`order: -1`), eventuali chip secondari attivi vanno ordinatamente su una riga dedicata sotto senza schiacciare le pill e `× Azzera` resta visibile per ripulire tutti i filtri con un tocco.
 - **Coerenza SEO e contenuti sulle sottopagine**: `ItemList` JSON-LD elenca sempre e solo i tour effettivamente visibili nella pagina (mai l’intero catalogo della home); ogni sottopagina (sia località `#come-arrivare` sia tipologia `#come-scegliere`) include una guida editoriale locale (`OverviewFactsSection.astro`) con 4 schede sintetiche e un banner `FinalActivityCta.astro` coerente con la pagina e collegato al listing più scelto (senza citare nomi di piattaforme nel testo).
@@ -316,7 +357,7 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
 - Stile delle FAQ e delle risposte: risposte chiare, dirette e naturali per chi visita il sito. Non usare mai espressioni autoreferenziali come "le schede indicano", "riportato nelle schede", "nella scheda", "in questa selezione", "the listings show" o "in this selection".
 - `StaticExperienceCard.astro` presenta foto (in formato orizzontale a sinistra su mobile ≤ 640 px, verticale sopra su desktop/tablet), titolo, riga sintetica opzionale `meta` con **solo la durata** (mai città, località, porto o punto di partenza, tipo di imbarcazione o diciture di prelievo/navetta come «prelievo disponibile» o «navetta inclusa», che vanno invece esposte come filtro nel pannello `categoryOptions`), valutazione, recensioni e prezzo verificati; passa un URL affiliato tracciato e i `data-tour-*` per la sincronizzazione con `StickyTourCta.astro`. La card intera è cliccabile e non include un calendario o una CTA separata.
 - Il banner CTA finale non cita GetYourGuide né la piattaforma affiliata.
-- Nessuna nota di disclosure affiliata scritta a mano nella pagina.
+- Nessuna nota di disclosure affiliata scritta a mano nella pagina, anche se una skill di scrittura la suggerisce, salvo richiesta del proprietario. Gli obblighi legali sulla trasparenza pubblicitaria vanno verificati a parte prima del go-live.
 - Immagini: niente immagini generate con AI; foto con licenza compatibile, alt descrittivi e attribuzione nei Crediti.
 - **Pre-lancio vs. Go-live (checklist obbligatoria)**:
   - *Pre-lancio*: mantenere `noindex,nofollow` e `Disallow: /` in `robots.txt` finché il dominio finale non è operativo.

@@ -1,0 +1,21 @@
+---
+/** Contenuto della pagina «Guide»: H1, introduzione e tutte le guide in stile rivista. */
+import GuideMagazine, { type GuideMagazineItem } from "./GuideMagazine.astro";
+
+interface Props { title: string; intro: string; ctaLabel: string; items: readonly GuideMagazineItem[] }
+const { title, intro, ctaLabel, items } = Astro.props;
+---
+<main id="main" class="guide-hub">
+  <header class="wrap guide-hub-header">
+    <h1>{title}</h1>
+    <p>{intro}</p>
+  </header>
+  <GuideMagazine hub items={items} title={title} ctaLabel={ctaLabel} />
+</main>
+
+<style is:global>
+  .guide-hub { padding-block: clamp(1.5rem, 4vw, 3rem) 1rem; }
+  .guide-hub-header { padding-top: 2rem; margin-bottom: 1.5rem; }
+  .guide-hub-header h1 { max-width: 800px; margin: 0 0 .75rem; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.08; letter-spacing: -.035em; }
+  .guide-hub-header p { max-width: 800px; margin: 0; color: var(--ink-soft); font-size: clamp(1.08rem, 2vw, 1.25rem); line-height: 1.65; }
+</style>
