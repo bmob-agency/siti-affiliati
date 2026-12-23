@@ -14,7 +14,7 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
-## Aggiornare un sito affiliato alla 1.2.11
+## Aggiornare un sito affiliato alla 1.3.0
 
 Seguire i passi nell’ordine, un sito alla volta. Prima di aggiornare i testi, verificare la destinazione effettiva dei listing e ricalcolare tutti i dati derivati dal catalogo. Controllare il risultato su desktop e mobile prima di pubblicare.
 
@@ -23,7 +23,7 @@ Seguire i passi nell’ordine, un sito alla volta. Prima di aggiornare i testi, 
 Vale anche per i siti già aggiornati alla 1.2.11 (cambiano solo le pagine del sito, non il pacchetto).
 
 1. Riordina la home secondo «Ordine canonico delle sezioni di pagina»: i fornitori scendono in fondo, «Cosa vedere» e «Territorio» salgono.
-2. Aggiungi il selettore «Quale escursione scegliere?» (`id="quale-barca"`, due domande e fino a tre tour, vedi punto 3 dell’ordine canonico), in IT e EN.
+2. Aggiungi il selettore «Quale escursione scegliere?» (`id="quale-barca"`, due domande e fino a tre tour, vedi punto 3 dell’ordine canonico), in IT e EN, con il componente `TourChooser.astro` (dalla 1.3.0: `pnpm update @workspace/landing-ui`; vedi «Selettore di tour»). Rimuovi le copie locali del selettore.
 3. Imposta `initialVisible={8}` e le etichette «Mostra altri 8 tour» / “Show 8 more tours”.
 4. Aggiorna i controlli QA: ordine delle sezioni, 8 card iniziali, presenza di `#quale-barca`.
 
@@ -133,7 +133,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10 e 1.2.11 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11 e 1.3.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
@@ -142,6 +142,24 @@ pnpm run publish:landing-ui
 Opzioni utili: `--bump minor|major`, `--version X.Y.Z`, `--message "..."`, `--dry-run`, `--preserve-remote-files`, `--include-template`.
 
 ## Componenti inclusi
+
+### Selettore di tour («Quale escursione scegliere?»)
+
+`TourChooser.astro` fa due domande (partenza e priorità) e mostra fino a tre tour. Il sito passa i dati e i criteri; il componente calcola le combinazioni in build, nasconde le partenze senza risultati e disattiva le priorità vuote. La selezione usa `href` del tour come identificativo, che deve essere unico.
+
+```astro
+import TourChooser from "@workspace/landing-ui/TourChooser.astro";
+
+<TourChooser
+  lang="it"
+  title="Quale escursione in barca a Cagliari scegliere?"
+  tours={tours}
+  departures={[{ key: "porto", label: "Porto di Cagliari", has: (t) => t.port === "porto", link: { href: "#partenza", label: "Tutti i punti d’imbarco" } }]}
+  priorities={[{ key: "prezzo", label: "Spendere poco", note: "I prezzi a persona più bassi per questa partenza.", pick: (list) => list.filter((t) => t.perPerson).sort((a, b) => a.amount - b.amount) }]}
+/>
+```
+
+Ogni tour ha `title`, `meta` (solo durata), `photo`, `photoAlt`, `href` affiliato, `price` già formattato (con «per gruppo» quando è un prezzo di gruppo), `rating`, `reviewCount`, più i campi che servono ai criteri del sito. `intro`, `departureQuestion`, `priorityQuestion` e `id` sono facoltativi.
 
 ### Ricerca Viator per disponibilità
 
@@ -201,7 +219,7 @@ Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (ome
 
 1. **Apertura catalog-first (predefinita)** (`PortableHero.astro` compatto) — kicker, un solo titolo H1 su una riga da 768 px in su e breve riga `.lp-answer` con numero di tour e prezzo minimo reali subito sopra filtri e card (su mobile l’H1 può andare a capo; non ridurne la dimensione per forzare una sola riga). Senza foto hero, pulsante CTA hero, H2 duplicato, riquadro "In breve" o `GuideNavigation`, così filtri e card compaiono subito sopra la piega su desktop e mobile; usare la hero fotografica a 2 colonne con `slot="media"` solo se richiesta esplicitamente.
 2. **Tour / esperienze** (`#esperienze`, `StaticExperienceGrid.astro` + `TourFilterControls.astro`) — card statiche con dati verificati, ordinate per numero di recensioni decrescente; i filtri per partenza, tipologia e durata si combinano. **Migrazione da siti precedenti**: se nel progetto sono ancora presenti vecchi widget GetYourGuide (`AvailabilityGrid`, `widget.getyourguide.com`, `data-gyg-widget`), **eliminarli completamente** (insieme ai relativi script e fallback) e sostituirli con `StaticExperienceCard.astro` + `TourFilterControls.astro`.
-3. **Quale escursione scegliere?** (`#quale-barca`, selettore nel sito: non è ancora un componente del pacchetto) — subito sotto i tour, in un riquadro azzurro tenue arrotondato. H2: `"Quale escursione in barca a <destinazione> scegliere?"` (EN: `"Which <destination> boat trip should you choose?"`), poi «Rispondi a due domande e confronta fino a tre tour.». Due gruppi di pillole a scelta singola: **«Da dove parti?»** (le partenze reali della destinazione) e **«Cosa conta per te?»** (es. Spendere poco, In coppia, Con bambini, l’attrazione principale, Tour privato). Sotto: «<partenza> · <priorità>», una riga che spiega il criterio, **fino a tre card tour** (`StaticExperienceCard.astro`: foto, titolo, durata, valutazione, prezzo; tre colonne su desktop, una su mobile) e il link «Tutti i tour da <partenza> →». Selezione calcolata dal catalogo: «Spendere poco» usa le quote a persona più basse; «Con bambini» e «Tour privato» includono solo tour che lo dichiarano; le priorità senza risultati per la partenza sono disattivate. **Non** sostituirlo con schede per tipo di imbarcazione. Riferimento visivo: sito di Capri.
+3. **Quale escursione scegliere?** (`#quale-barca`, `TourChooser.astro`) — subito sotto i tour, in un riquadro azzurro tenue arrotondato. H2: `"Quale escursione in barca a <destinazione> scegliere?"` (EN: `"Which <destination> boat trip should you choose?"`), poi «Rispondi a due domande e confronta fino a tre tour.». Due gruppi di pillole a scelta singola: **«Da dove parti?»** (le partenze reali della destinazione) e **«Cosa conta per te?»** (es. Spendere poco, In coppia, Con bambini, l’attrazione principale, Tour privato). Sotto: «<partenza> · <priorità>», una riga che spiega il criterio, **fino a tre card tour** (`StaticExperienceCard.astro`: foto, titolo, durata, valutazione, prezzo; tre colonne su desktop, una su mobile) e il link «Tutti i tour da <partenza> →». Selezione calcolata dal catalogo: «Spendere poco» usa le quote a persona più basse; «Con bambini» e «Tour privato» includono solo tour che lo dichiarano; le priorità senza risultati per la partenza sono disattivate. **Non** sostituirlo con schede per tipo di imbarcazione. Usare sempre il componente condiviso, senza copie locali (vedi «Selettore di tour»). Riferimento visivo: sito di Capri.
 4. **Cosa vedere** (`#itinerari`, `DestinationSights.astro`) — usare obbligatoriamente il componente condiviso: **griglia** di card fotografiche con nome sulla foto e descrizione sempre visibile sotto l’immagine, con punti di interesse, foto accreditate e fonti. I link contestuali sono facoltativi, puntano solo a pagine o paragrafi esistenti e compaiono come freccia sulla foto (tutta la foto è cliccabile). Nessun carosello; non ricreare localmente card o griglie equivalenti.
 5. **Dove si trova e perché visitare** (`#territorio`, `DestinationContext.astro`) — titolo e introduzione, **4 card in formato storia** (foto, dato in grande, titolo completo, modale accessibile aperto dalla card e link interno pertinente), poi i 4 dati chiave SEO/LLM, la mappa geografica neutra e la foto verificata.
 6. **Tipologie di tour** (`#tipologie`, `TourTypeCards.astro`, facoltativa) — posizionata dopo «Territorio» e prima delle partenze; **griglia di foto** con nome e conteggio reale scritti sulla foto: tre colonne (quattro se le voci sono multiple di 4), due su mobile con l’eventuale ultima card dispari a tutta larghezza. Usare **foto reali e tutte diverse** prese dai tour verificati della categoria o foto locali accreditate pertinenti.
