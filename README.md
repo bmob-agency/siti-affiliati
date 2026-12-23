@@ -14,6 +14,12 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.6.0: riquadro consigli e voce delle guide
+
+1. Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`).
+2. Sostituisci i riquadri locali con la proprietà `tip` di `ArticleSection` (negli articoli con markup proprio usa `<p class="article-tip">` dentro `ArticlePage`) e rimuovi il CSS locale.
+3. Rivedi i testi secondo «Voce delle guide e riquadri consiglio».
+
 ## Novità 1.5.2: testo a tutta larghezza
 
 1. Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`).
@@ -175,7 +181,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0, 1.5.1 e 1.5.2 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.5.2 e 1.6.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
@@ -280,6 +286,13 @@ import ArticleSection from "@workspace/landing-ui/ArticleSection.astro";
 La pagina «Guide» usa `GuideHub.astro` (`title`, `intro`, `ctaLabel`, `items`).
 
 Controlli QA: ordine FAQ → altre guide → banner, tutte le domande aperte, link del banner tracciato, ogni ancora con una destinazione.
+
+### Voce delle guide e riquadri consiglio
+
+- Scrivere con la voce di un esperto del posto: dire cosa scegliere, cosa saltare e perché, rivolgendosi al lettore con frasi dirette («Se fai una sola camminata, fai questa»). Evitare il tono da scheda informativa.
+- La voce è nel tono e nel giudizio, non in un’identità inventata: niente «vivo qui», «quando ci vado», aneddoti, amici del posto o fatti non verificati. I giudizi devono poggiare su fatti presenti nelle fonti o nel catalogo.
+- Riquadro 💡 (`tip` di `ArticleSection`): un consiglio pratico che cambia l’esperienza (scarpe, orari, giorno di chiusura, rientro). Solo quando pertinente, di norma da 1 a 4 per articolo, mai più di uno per sezione, massimo due frasi.
+- Il consiglio nel riquadro non si ripete nel testo. Informazioni di sicurezza con fonte e link restano nel paragrafo.
 
 ### Risposta iniziale e link interni
 

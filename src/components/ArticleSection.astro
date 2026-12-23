@@ -11,8 +11,10 @@ interface Props {
   paragraphs?: readonly string[];
   table?: { head: readonly string[]; rows: readonly (readonly string[])[] };
   tours?: readonly Tour[];
+  /** Consiglio pratico nel riquadro 💡: non ripeterlo nei paragrafi */
+  tip?: string;
 }
-const { lang, id, title, paragraphs = [], table, tours = [] } = Astro.props;
+const { lang, id, title, paragraphs = [], table, tours = [], tip } = Astro.props;
 if (tours.length > 3) throw new Error(`ArticleSection "${id}": al massimo 3 schede tour per sezione.`);
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const rich = (s: string) => escape(s).replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|#)[^)\s]+)\)/g, (_, label, href) =>
@@ -29,6 +31,7 @@ const rich = (s: string) => escape(s).replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|
       </table>
     </div>
   )}
+  {tip && <p class="article-tip"><span aria-hidden="true">💡</span> {tip}</p>}
   <slot />
   {tours.length > 0 && (
     <div class="article-tours">
