@@ -14,19 +14,41 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
-## Aggiornare un sito affiliato alla 1.2.9
+## Aggiornare un sito affiliato alla 1.2.10
 
 Seguire i passi nell’ordine, un sito alla volta. Prima di aggiornare i testi, verificare la destinazione effettiva dei listing e ricalcolare tutti i dati derivati dal catalogo. Controllare il risultato su desktop e mobile prima di pubblicare.
 
+### Novità 1.2.9 e 1.2.10: cosa fare
+
+1. **Aggiorna il pacchetto** (passo 1 qui sotto) e controlla che la versione sia 1.2.10.
+2. **Partenze:** passa le località ordinate per numero reale di tour, dalla più alta. Le prime tre sono in evidenza, le altre nel gruppo «Altre partenze» (per cambiare nome: `otherLabel="Altri porti"`; in inglese `otherLabel="Other ports"`).
+3. **Cosa vedere:** aggiungi `link: { href, label }` solo agli elementi che hanno una pagina o un paragrafo pertinente. La freccia compare da sola; senza `link` la card non ha freccia. Il link di testo sotto la descrizione non è più visibile.
+4. **Indirizzi dei punti d’imbarco:** rimuovi `addressesOpen={true}` da tutte le chiamate a `TourMeetingPointMap` (pagine di località, tematiche e home). Il valore predefinito è chiuso.
+5. **Tappe senza pagina:** non creare una pagina per ogni grotta, baia o scoglio. Segui «Tappe e attrazioni» qui sotto.
+6. **Pulisci:** rimuovi copie locali e CSS del sito che ridefiniscono questi componenti, poi aggiorna i controlli QA che si aspettano tutte le partenze visibili o gli indirizzi aperti.
+7. **Controlla** con `pnpm run build && pnpm run qa && pnpm run typecheck`, poi prova su computer e telefono: clic sulle frecce, apertura di «Altre partenze» e di un indirizzo.
+
+### Tappe e attrazioni: paragrafi nella guida, non nuove pagine
+
+Le pagine su singole tappe tendono a mostrare gli stessi tour del giro principale (contenuti sovrapposti, rischio cannibalizzazione).
+
+1. Nella guida sul giro principale crea una sezione «Tappe da conoscere», con un `h3` e un breve testo per tappa, in IT e EN.
+2. Dai a ogni paragrafo un `id` stabile nella lingua della pagina (es. `grotta-verde`, `green-grotto`) con `scroll-margin-top` adeguato all’header.
+3. Collega la card con `link: { href: "/<guida>/#grotta-verde", label: "Grotta Verde nel giro dell'isola" }` (EN con URL e ancora inglesi).
+4. Scrivi solo informazioni verificate. Un luogo citato in una scheda non garantisce una sosta o un ingresso: dillo nel testo.
+5. Crea una pagina dedicata solo se i dati di ricerca mostrano una domanda distinta **e** ci sono tour e contenuti specifici. Restano valide le pagine tematiche forti (es. Grotta Azzurra).
+
+Le tappe senza pagina né paragrafo restano senza freccia.
+
 ### Richiesta pronta da incollare all’agente del sito
 
-> Aggiorna `@workspace/landing-ui` all’ultima versione e segui per intero la sezione «Aggiornare un sito affiliato» del suo README. Prima verifica che ogni listing riguardi davvero la destinazione; registra gli ID fuori destinazione in un’unica lista con la motivazione ed escludili prima di generare il catalogo. Ricalcola conteggi, filtri, raccomandazioni e prezzi da quel catalogo pulito; distingui il minimo generale dai prezzi di gruppo verificati e dalle formule non specificate. Poi attiva le card storia in «Dove si trova», usa solo link interni pertinenti e foto reali, rimuovi le copie locali sostituite, esegui tutti i controlli e mostrami la home su computer e telefono. Non inventare dati, foto o pagine e non pubblicare senza la mia conferma.
+> Aggiorna `@workspace/landing-ui` all’ultima versione e segui per intero la sezione «Aggiornare un sito affiliato» del suo README. Prima verifica che ogni listing riguardi davvero la destinazione; registra gli ID fuori destinazione in un’unica lista con la motivazione ed escludili prima di generare il catalogo. Ricalcola conteggi, filtri, raccomandazioni e prezzi da quel catalogo pulito; distingui il minimo generale dai prezzi di gruppo verificati e dalle formule non specificate. Applica i passi di «Novità 1.2.9 e 1.2.10». Poi attiva le card storia in «Dove si trova», usa solo link interni pertinenti e foto reali, rimuovi le copie locali sostituite, esegui tutti i controlli e mostrami la home su computer e telefono. Non inventare dati, foto o pagine e non pubblicare senza la mia conferma.
 
 ### 1. Aggiornare il pacchetto
 
 ```bash
 pnpm update @workspace/landing-ui
-grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.9 o successiva
+grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.10 o successiva
 ```
 
 In un monorepo eseguire i comandi nella cartella del sito. Se la versione non cambia, rieseguire `pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati`. Salvare anche il lockfile.
@@ -36,7 +58,7 @@ In un monorepo eseguire i comandi nella cartella del sito. Se la versione non ca
 | Sezione | Cosa succede | Cosa deve fare il sito |
 |---|---|---|
 | Tipologie (`TourTypeCards`) | Diventa una griglia di foto, automaticamente | Usare foto **tutte diverse** e pertinenti, con URL ridimensionabile (`width=`) |
-| Cosa vedere (`DestinationSights`) | Mostra una griglia con titolo e descrizione sempre visibili sotto la foto | Inserire testi tradotti e verificati; aggiungere link solo verso pagine esistenti e pertinenti |
+| Cosa vedere (`DestinationSights`) | Titolo e descrizione restano visibili; le card con `link` hanno una freccia e la foto cliccabile | Inserire testi tradotti e verificati; collegare solo pagine o paragrafi esistenti e pertinenti |
 | Partenze (`DepartureLocations`) | Prime tre località in card bianche, le altre nel gruppo apribile | Passare le località ordinate per numero di tour; rimuovere eventuali copie locali; aggiornare i controlli che si aspettano tutte le card visibili |
 | Dove si trova (`DestinationContext`) | Dopo titolo e introduzione vengono le card storia; dati, mappa e foto seguono la griglia | Aggiungere `image` e `big` a **tutti** gli items |
 | Elenco tour (`SourceLinks`) | Mostra fino a 12 link; gli altri si aprono con «Mostra altri tour» / “Show more tours” | Passare tutti i tour della pagina, già filtrati e pertinenti; non troncare l’array nel sito |
@@ -101,7 +123,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8 e 1.2.9 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9 e 1.2.10 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
@@ -172,7 +194,7 @@ Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (ome
 3. **I migliori fornitori** (`#operatori`, `OperatorLinks.astro`) — subito sotto i tour, con link tracciati agli operatori reali verificati. Con `reviewCount` su tutti gli elementi, il componente ordina i fornitori dal conteggio maggiore al minore.
 4. **Tipologie di tour** (`#tipologie`, `TourTypeCards.astro`, facoltativa) — posizionata subito dopo i migliori fornitori e prima delle partenze; **griglia di foto** con nome e conteggio reale scritti sulla foto: tre colonne (quattro se le voci sono multiple di 4), due su mobile con l’eventuale ultima card dispari a tutta larghezza. Usare **foto reali e tutte diverse** prese dai tour verificati della categoria o foto locali accreditate pertinenti.
 5. **Partenze e mappa costiera** (`#partenza`, `DepartureLocations.astro` + `CoastalRouteMap.astro`) — sulla home mostrare gli entry point aggregati delle città (es. `Stintino · 26 tour`, `Porto Torres · 3 tour`), seguiti dalla rotta costiera. Quando esistono pagine dedicate per le località di partenza, lasciare la mappa dettagliata dei punti d’imbarco (`TourMeetingPointMap.astro`) nelle pagine di città e tipologie. **Eccezione destinazione mono-città**: se c’è una sola città principale di partenza che coincide sostanzialmente con la home (quindi senza pagina località dedicata per evitare cannibalizzazione), **non mostrare le card di `DepartureLocations` sopra la mappa** (sarebbero ridondanti rispetto all’elenco dei moli); renderizzare direttamente `TourMeetingPointMap.astro` con `headingLevel={2}` e gli indirizzi dei punti d’imbarco dentro `#partenza` sulla home, seguito da `CoastalRouteMap.astro`.
-6. **Cosa vedere** (`#itinerari`, `DestinationSights.astro`) — usare obbligatoriamente il componente condiviso: **griglia** di card fotografiche con nome sulla foto e descrizione sempre visibile sotto l’immagine, con punti di interesse, foto accreditate e fonti. I link contestuali sono facoltativi e puntano solo a pagine esistenti. Nessun carosello; non ricreare localmente card o griglie equivalenti.
+6. **Cosa vedere** (`#itinerari`, `DestinationSights.astro`) — usare obbligatoriamente il componente condiviso: **griglia** di card fotografiche con nome sulla foto e descrizione sempre visibile sotto l’immagine, con punti di interesse, foto accreditate e fonti. I link contestuali sono facoltativi, puntano solo a pagine o paragrafi esistenti e compaiono come freccia sulla foto (tutta la foto è cliccabile). Nessun carosello; non ricreare localmente card o griglie equivalenti.
 7. **Dove si trova e perché visitare** (`#territorio`, `DestinationContext.astro`) — titolo e introduzione, **4 card in formato storia** (foto, dato in grande, titolo completo, modale accessibile aperto dalla card e link interno pertinente), poi i 4 dati chiave SEO/LLM, la mappa geografica neutra e la foto verificata.
 8. **Informazioni pratiche / Cosa portare** (`#preparare`, `PlanningSections.astro`) — checklist con icone SVG e note utili.
 9. **Confronto tour** (`#confronta-tour`, `TourComparisonTable.astro`) — tabella orizzontale accessibile con partenza, imbarcazione, durata e aree nominate; nessuna colonna per attività, prezzi o valutazioni.
@@ -211,7 +233,7 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
   - **Località di partenza**: creare una pagina dedicata solo dove partono **almeno 2 listing** (es. Olbia, Porto San Paolo, San Teodoro) **e** la località è distinta dalla destinazione principale della home; se quasi tutti i listing partono da un’unica città che coincide sostanzialmente con la home, **non creare una pagina dedicata per quella città** (evita cannibalizzazione SEO) e mostrare gli indirizzi dei punti d’imbarco (`TourMeetingPointMap.astro`) direttamente nella home. Le località minori restano filtrabili nella home senza aprire pagine povere (*thin content*).
   - **Pagine tematiche (obbligatorie di default sugli intenti forti)**: alla creazione o allineamento di ogni sito, analizzare il catalogo e **generare di default le pagine verticali (IT + EN)** per tutti gli **intenti di ricerca forti e ben distinti** dalla home che contano almeno 3 listing reali (es. *avvistamento delfini*, *isole / Area Marina Protetta*, *tour in gommone*, *escursioni al tramonto*, *con pranzo a bordo*), collegandole subito dal menu `Tipologie` in `SiteHeader`, da `TourTypeCards`, dal `SiteFooter`, da `sitemap.xml` e da `llms.txt`. **Non creare pagine separate per la durata** (*mezza giornata*, *giornata intera*) né per attributi generici (*snorkeling*, *economiche*) che si sovrappongono alla home: gestirli tramite i filtri in pagina (`Durata ⌄`, `Tipo di barca ⌄`, ordinamento).
   - **Costruzione degli URL delle sottopagine (SEO)**: usare sempre slug parlanti che esplicitino l’attività e l’intento di ricerca (es. `/escursioni-barca-<località>/`, `/tour-barca-tramonto/`, `/escursioni-barca-<tema>/` — EN: `/en/boat-tours-from-<town>/`, `/en/sunset-boat-tours/`, `/en/<topic>-boat-tours/`), evitando slug generici di sola località o attributo come `/porto-venere/`, `/tramonto/` o `/borghi/` (soprattutto quando il dominio non contiene la parola «barca» o «escursioni»). Non ripetere il nome della destinazione nello slug se è già nel dominio, così l’URL resta breve e senza keyword stuffing; se si rinomina uno slug già pubblicato, mappare il vecchio percorso con redirect 301 in `retiredRoutes` (`routes.mjs`).
-  - **Struttura pagine secondarie**: link di ritorno `← Tutte le escursioni a <destinazione>` sopra l’H1, filtri e listing dei tour subito in alto, fornitori della pagina, mappa punti d’imbarco a 2 colonne su desktop (sinistra card aperte senza accordion e senza etichetta "Tour da qui", destra mappa pastello sticky da 520 px); su tablet e mobile, elenco indirizzi prima della mappa, entrambi fluidi a larghezza piena e mappa mobile alta 320 px (avvolgendo sempre `TourMeetingPointMap` in `<section id="partenza" class="departures wrap">` così rispetti i margini laterali e l’ancora `#partenza`, e preservando le maiuscole dei nomi propri di città/località nei titoli `H2` senza `.toLowerCase()` globale), come arrivare, tabella di confronto, FAQ e collegamenti incrociati in fondo. Usare sempre URL puliti con trailing slash (`/<slug>/`, `/#esperienze`, `/en/#tours`) senza `index.html`, coerenti tra header, sottopagine, footer, canonical, `hreflang`, `sitemap.xml` e `llms.txt`.
+  - **Struttura pagine secondarie**: link di ritorno `← Tutte le escursioni a <destinazione>` sopra l’H1, filtri e listing dei tour subito in alto, fornitori della pagina, mappa punti d’imbarco a 2 colonne su desktop (sinistra indirizzi in accordion **chiusi di default**, senza passare `addressesOpen={true}`, e senza etichetta "Tour da qui", destra mappa pastello sticky da 520 px); su tablet e mobile, elenco indirizzi prima della mappa, entrambi fluidi a larghezza piena e mappa mobile alta 320 px (avvolgendo sempre `TourMeetingPointMap` in `<section id="partenza" class="departures wrap">` così rispetti i margini laterali e l’ancora `#partenza`, e preservando le maiuscole dei nomi propri di città/località nei titoli `H2` senza `.toLowerCase()` globale), come arrivare, tabella di confronto, FAQ e collegamenti incrociati in fondo. Usare sempre URL puliti con trailing slash (`/<slug>/`, `/#esperienze`, `/en/#tours`) senza `index.html`, coerenti tra header, sottopagine, footer, canonical, `hreflang`, `sitemap.xml` e `llms.txt`.
 - **Titoli SEO (`<title>`) e meta description**: calcolare dinamicamente il `<title>` di ogni pagina (home, località e categorie) con formula `Focus keyword: <N> tour da <prezzo minimo> (<anno corrente>)` (in inglese `Focus keyword: <N> Tours from €<minPrice> (<year>)`) a partire dai dati reali del catalogo, mantenendo la `<meta name="description">` della home (IT e EN) sempre allineata al numero reale di tour.
 - **Server statico e Open Graph (`serve.mjs`)**: includere sempre i MIME type delle immagini (`.webp` → `image/webp`, `.avif` → `image/avif`, `.png`, `.jpg`/`.jpeg`, `.gif`) con estensione normalizzata in minuscolo, così `og:image` e le foto locali non vengano mai servite come `application/octet-stream`.
 - **Pubblicazione statica multipagina (obbligatorio)**: nell’`artifact.toml` di produzione (`serve = "static"`) **non usare mai** la regola generica `from = "/*"` → `to = "/index.html"`. La pubblicazione statica non apre da sola `/cartella/index.html`, quindi quella regola fa mostrare la home italiana su **tutte** le sottopagine (IT ed EN) e restituisce la home con codice 200 anche per indirizzi inesistenti: Google vede solo copie della home. Creare invece **una regola esatta per ogni cartella di pagina**, sia con sia senza barra finale (`/en/` e `/en` → `/en/index.html`, `/escursioni-barca-capri/` e `/escursioni-barca-capri` → `/escursioni-barca-capri/index.html`, ecc.), da aggiornare ogni volta che si aggiunge una pagina, e generare una pagina `src/pages/404.astro` (`noindex, follow`, link alla home IT/EN e alle pagine tematiche) così gli indirizzi inesistenti rispondono con un vero 404. In sviluppo `serve.mjs` deve servire `404.html` con stato 404.

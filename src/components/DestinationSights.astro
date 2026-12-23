@@ -64,7 +64,11 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
   .ds-description { margin: .7rem 0 .2rem; color: var(--ink-soft); font-size: .95rem; line-height: 1.6; overflow-wrap: anywhere; }
   @media (max-width: 900px) { .ds-grid, .ds-grid--three { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } }
   @media (max-width: 560px) { .ds-card h3 { padding: 3rem .7rem .7rem; font-size: 1rem; } }
-  .ds-link { display: flex; align-items: center; width: fit-content; min-height: 44px; color: var(--link); font-weight: 600; font-size: .92rem; line-height: 1.3; text-decoration-thickness: .08em; text-underline-offset: .18em; }
-  .ds-link:hover { text-decoration: underline; }
-  .ds-link:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 3px; }
+  /* Se la card ha un link: tutta la foto è cliccabile e mostra una freccia. Il testo del link resta per screen reader e SEO. */
+  .ds-grid li { position: relative; }
+  .ds-link { position: absolute; inset: 0 0 auto; width: 100%; min-height: 44px; aspect-ratio: 3 / 4; border-radius: 18px; font-size: 0; text-decoration: none; }
+  .ds-link::after { content: "\2192"; position: absolute; top: .7rem; right: .7rem; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--link); font-size: 1.15rem; font-weight: 600; box-shadow: 0 2px 8px rgb(0 0 0 / 22%); transition: background-color .16s ease, color .16s ease; }
+  .ds-link:hover::after,
+  .ds-link:focus-visible::after { background: var(--link); color: #fff; }
+  .ds-link:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
 </style>
