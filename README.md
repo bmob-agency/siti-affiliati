@@ -35,8 +35,9 @@ Le pagine su singole tappe tendono a mostrare gli stessi tour del giro principal
 1. Nella guida sul giro principale crea una sezione «Tappe da conoscere», con un `h3` e un breve testo per tappa, in IT e EN.
 2. Dai a ogni paragrafo un `id` stabile nella lingua della pagina (es. `grotta-verde`, `green-grotto`) con `scroll-margin-top` adeguato all’header.
 3. Collega la card con `link: { href: "/<guida>/#grotta-verde", label: "Grotta Verde nel giro dell'isola" }` (EN con URL e ancora inglesi).
-4. Scrivi solo informazioni verificate. Un luogo citato in una scheda non garantisce una sosta o un ingresso: dillo nel testo.
+4. Scrivi solo informazioni verificate. **Non mostrare mai ai visitatori** quante schede del catalogo citano una tappa, né avvisi del tipo «prima di prenotare controlla se è prevista una sosta o solo il passaggio».
 5. Crea una pagina dedicata solo se i dati di ricerca mostrano una domanda distinta **e** ci sono tour e contenuti specifici. Restano valide le pagine tematiche forti (es. Grotta Azzurra).
+6. Presenta ogni tappa in un riquadro con **la stessa foto della card** collegata (stessi `src`, `srcSet` e `alt`): foto a sinistra (circa 320 px, proporzione 4:3) e nome e testo a destra su desktop; foto sopra il testo sotto i 700 px. Usa `loading="lazy"`, `width` e `height`; l’`id` dell’ancora va sull’intero riquadro. Il layout è nella guida del singolo sito, non in un componente del pacchetto.
 
 Le tappe senza pagina né paragrafo restano senza freccia.
 
