@@ -14,7 +14,7 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
-## Aggiornare un sito affiliato alla 1.2.7
+## Aggiornare un sito affiliato alla 1.2.8
 
 Seguire i passi nell’ordine, un sito alla volta. Prima di aggiornare i testi, verificare la destinazione effettiva dei listing e ricalcolare tutti i dati derivati dal catalogo. Controllare il risultato su desktop e mobile prima di pubblicare.
 
@@ -38,6 +38,7 @@ In un monorepo eseguire i comandi nella cartella del sito. Se la versione non ca
 | Tipologie (`TourTypeCards`) | Diventa una griglia di foto, automaticamente | Usare foto **tutte diverse** e pertinenti, con URL ridimensionabile (`width=`) |
 | Cosa vedere (`DestinationSights`) | Mostra una griglia con titolo e descrizione sempre visibili sotto la foto | Inserire testi tradotti e verificati; aggiungere link solo verso pagine esistenti e pertinenti |
 | Dove si trova (`DestinationContext`) | Dopo titolo e introduzione vengono le card storia; dati, mappa e foto seguono la griglia | Aggiungere `image` e `big` a **tutti** gli items |
+| Elenco tour (`SourceLinks`) | Mostra fino a 12 link; gli altri si aprono con «Mostra altri tour» / “Show more tours” | Passare tutti i tour della pagina, già filtrati e pertinenti; non troncare l’array nel sito |
 | Guide (`GuideMagazine`) | Componente nuovo, facoltativo | Usarlo solo se esistono pagine guida reali |
 
 ### 3. Attivare le card storia in «Dove si trova»
@@ -95,10 +96,11 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 - [ ] Pagine tematiche con la griglia delle altre tipologie.
 - [ ] Il catalogo sorgente è stato controllato per località effettiva; le esclusioni hanno ID e motivazione in un’unica lista e non compaiono nei dati generati o nelle pagine.
 - [ ] Conteggi di partenze/temi e prezzi per formula coincidono con il catalogo filtrato in homepage, guide, filtri, raccomandazioni, JSON-LD e file LLM.
+- [ ] `SourceLinks` mostra al massimo 12 tour inizialmente; il controllo bilingue apre e richiude i link restanti senza perdere elementi.
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6 e 1.2.7 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7 e 1.2.8 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui

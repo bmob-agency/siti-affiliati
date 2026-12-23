@@ -1,7 +1,13 @@
 ---
 interface Item { title: string; url: string }
-interface Props { title: string; items: readonly Item[] }
-const { title, items } = Astro.props;
+interface Props { title: string; items: readonly Item[]; lang: "it" | "en" }
+const { title, items, lang } = Astro.props;
+const previewCount = Math.min(12, items.length);
+const previewItems = items.slice(0, previewCount);
+const additionalItems = items.slice(previewCount);
+const moreLabel = lang === "en"
+  ? `Show ${additionalItems.length} more ${additionalItems.length === 1 ? "tour" : "tours"}`
+  : `Mostra altri ${additionalItems.length} tour`;
 if (!title.trim() || items.length === 0) {
   throw new Error("L'elenco tour richiede un titolo e almeno un tour.");
 }
@@ -11,17 +17,38 @@ for (const item of items) {
   }
 }
 ---
-<aside class="wrap source-links" id="elenco-tour" aria-labelledby="elenco-tour-h" data-source-links>
+<aside class="wrap source-links" id="elenco-tour" aria-labelledby="elenco-tour-h" data-source-links data-source-links-count={items.length}>
   <h2 id="elenco-tour-h">{title}</h2>
   <ul>
-    {items.map(item => (
-      <li>
+    {previewItems.map(item => (
+      <li data-source-links-preview-item>
         <a href={item.url} target="_blank" rel="sponsored noopener noreferrer">
           <span>{item.title}</span>
           <span class="arrow" aria-hidden="true">↗</span>
         </a>
       </li>
     ))}
+    {additionalItems.length > 0 && (
+      <li class="more" data-source-links-additional>
+        <details data-source-links-more>
+          <summary>
+            <span class="show-more">{moreLabel}</span>
+            <span class="show-less">{lang === "en" ? "Show less" : "Mostra meno"}</span>
+            <span class="toggle-icon" aria-hidden="true">⌄</span>
+          </summary>
+          <ul>
+            {additionalItems.map(item => (
+              <li data-source-links-extra-item>
+                <a href={item.url} target="_blank" rel="sponsored noopener noreferrer">
+                  <span>{item.title}</span>
+                  <span class="arrow" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </li>
+    )}
   </ul>
 </aside>
 <style>
@@ -32,4 +59,16 @@ for (const item of items) {
   a { display: flex; align-items: center; gap: .75rem; min-height: 52px; padding: .8rem 0; color: var(--link); text-decoration: none; }
   a:hover, a:focus-visible { color: var(--link-hover); text-decoration: underline; }
   .arrow { margin-left: auto; font-size: 1rem; flex: none; }
+  .more { grid-column: 1 / -1; border-bottom: 0; }
+  .more details > ul { margin-top: .5rem; }
+  summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .5rem 0; color: var(--link); font-weight: 600; cursor: pointer; }
+  summary:hover { color: var(--link-hover); text-decoration: underline; }
+  summary:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+  summary::-webkit-details-marker { display: none; }
+  .show-less { display: none; }
+  details[open] .show-more { display: none; }
+  details[open] .show-less { display: inline; }
+  .toggle-icon { display: inline-block; transition: transform .18s ease; }
+  details[open] .toggle-icon { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) { .toggle-icon { transition: none; } }
 </style>
