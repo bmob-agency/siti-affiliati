@@ -613,7 +613,7 @@
     .lang-seg a[aria-current="page"] { background: #ffffff; color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
     .mobile-icon-bar { display: none; }
     @media (max-width: 899px) {
-    .site-header-inner { display: flex; width: 100%; padding: 0.12rem 0.35rem; min-height: 48px; gap: 0; }
+    .site-header-inner { box-sizing: border-box; display: flex; width: 100%; padding: 0.12rem 0.35rem; min-height: 48px; gap: 0; }
     .site-header .brand, .site-header .site-nav-pill, .site-header .header-actions { display: none; }
     .mobile-icon-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 0.15rem; width: 100%; }
     .mobile-icon-bar--with-departures { grid-template-columns: repeat(4, minmax(0, 1fr)); }

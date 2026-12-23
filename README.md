@@ -14,13 +14,13 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
-## Aggiornare un sito affiliato alla 1.2.10
+## Aggiornare un sito affiliato alla 1.2.11
 
 Seguire i passi nell’ordine, un sito alla volta. Prima di aggiornare i testi, verificare la destinazione effettiva dei listing e ricalcolare tutti i dati derivati dal catalogo. Controllare il risultato su desktop e mobile prima di pubblicare.
 
 ### Novità 1.2.9 e 1.2.10: cosa fare
 
-1. **Aggiorna il pacchetto** (passo 1 qui sotto) e controlla che la versione sia 1.2.10.
+1. **Aggiorna il pacchetto** (passo 1 qui sotto) e controlla che la versione sia 1.2.11 o successiva. La 1.2.11 corregge l’intestazione che su telefono usciva dai lati dello schermo: rimuovi l’eventuale regola locale `.site-header-inner { box-sizing: border-box; }` e controlla a 360–390 px che non ci sia scorrimento orizzontale.
 2. **Partenze:** passa le località ordinate per numero reale di tour, dalla più alta. Le prime tre sono in evidenza, le altre nel gruppo «Altre partenze» (per cambiare nome: `otherLabel="Altri porti"`; in inglese `otherLabel="Other ports"`).
 3. **Cosa vedere:** aggiungi `link: { href, label }` solo agli elementi che hanno una pagina o un paragrafo pertinente. La freccia compare da sola; senza `link` la card non ha freccia. Il link di testo sotto la descrizione non è più visibile.
 4. **Indirizzi dei punti d’imbarco:** rimuovi `addressesOpen={true}` da tutte le chiamate a `TourMeetingPointMap` (pagine di località, tematiche e home). Il valore predefinito è chiuso.
@@ -49,7 +49,7 @@ Le tappe senza pagina né paragrafo restano senza freccia.
 
 ```bash
 pnpm update @workspace/landing-ui
-grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.10 o successiva
+grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.11 o successiva
 ```
 
 In un monorepo eseguire i comandi nella cartella del sito. Se la versione non cambia, rieseguire `pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati`. Salvare anche il lockfile.
@@ -124,7 +124,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9 e 1.2.10 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10 e 1.2.11 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
