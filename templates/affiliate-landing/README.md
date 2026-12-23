@@ -52,6 +52,15 @@ La direzione visiva segue la landing aggiornata: **sfondi bianchi, testo scuro, 
 - Design mobile-first: tour/esperienze subito in evidenza, card grandi e leggibili su smartphone, ampio spazio bianco, tipografia chiara e accento coerente. L'ispirazione di usabilità è Airbnb, non una copia del marchio o dei contenuti.
 - Nessuna immagine generata con AI: soltanto segnaposto neutri dichiarati o fotografie autentiche con fonte e licenza verificate.
 
+## Sezioni visive: cosa compilare in un nuovo sito
+
+La procedura completa, anche per i siti esistenti, è nel README della libreria, sezione «Aggiornare un sito affiliato».
+
+- **Dove si trova** (`destinationContext.items`): per le card storia aggiungere a **tutti** gli items `image` (con `alt`) e, se sostenuto dal testo, `big`; `title` resta completo e descrittivo.
+- **Link interni:** `link: { href, label }` negli items di «Dove si trova» e «Cosa vedere», solo verso pagine esistenti, pertinenti e nella stessa lingua.
+- **Tipologie:** foto tutte diverse e pertinenti.
+- **Guide** (`GuideMagazine`): solo se esistono pagine guida reali.
+
 ## Struttura della landing
 
 1. Avviso di base da personalizzare, nome del sito e navigazione interna.

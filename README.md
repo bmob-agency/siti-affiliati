@@ -14,15 +14,19 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
-## Aggiornare un sito affiliato alla 1.2.1
+## Aggiornare un sito affiliato alla 1.2.2
 
 Seguire i passi nell’ordine, un sito alla volta. L’aggiornamento cambia l’aspetto della home: controllare il risultato prima di pubblicare.
+
+### Richiesta pronta da incollare all’agente del sito
+
+> Aggiorna `@workspace/landing-ui` all’ultima versione e segui per intero la sezione «Aggiornare un sito affiliato» del suo README. Attiva le card storia in «Dove si trova», aggiungi solo link interni pertinenti e foto reali, rimuovi le copie locali sostituite, esegui tutti i controlli e mostrami la home su computer e telefono. Non inventare dati, foto o pagine e non pubblicare senza la mia conferma.
 
 ### 1. Aggiornare il pacchetto
 
 ```bash
 pnpm update @workspace/landing-ui
-grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.1 o successiva
+grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.2 o successiva
 ```
 
 In un monorepo eseguire i comandi nella cartella del sito. Se la versione non cambia, rieseguire `pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati`. Salvare anche il lockfile.
@@ -82,7 +86,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0 e 1.2.1 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1 e 1.2.2 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
