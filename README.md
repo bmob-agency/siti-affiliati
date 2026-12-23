@@ -265,6 +265,13 @@ La pagina «Guide» usa `GuideHub.astro` (`title`, `intro`, `ctaLabel`, `items`)
 
 Controlli QA: ordine FAQ → altre guide → banner, tutte le domande aperte, link del banner tracciato, ogni ancora con una destinazione.
 
+### Risposta iniziale e link interni
+
+- La risposta breve sotto il titolo risponde davvero alla domanda della pagina (cosa, dove o quale scegliere), con un dato verificato quando serve a rispondere (prezzo, durata, distanza).
+- Nel testo dell’articolo almeno 3 link a pagine esistenti, pertinenti e nella stessa lingua, con parole che descrivono la destinazione. Non contano il link di ritorno in alto, l’indice, «Altre guide», il banner e le schede tour. La soglia è una nostra regola editoriale, non un requisito dei motori di ricerca.
+- Sigle e nomi propri mantengono le maiuscole anche nei titoli e link generati dal codice (es. «RIB», mai «rib»): non applicare `toLowerCase()` all’intera etichetta.
+- Senza una ricerca documentata sulle domande degli utenti e sulle pagine che compaiono oggi, non definire un articolo «ottimizzato per la SEO».
+
 ### Dati per i motori di ricerca negli articoli
 
 - `<title>` entro 60 caratteri, una `meta description` propria, `canonical`, `hreflang` IT, EN e `x-default`, Open Graph `article` con immagine.
