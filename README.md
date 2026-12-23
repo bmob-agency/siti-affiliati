@@ -14,7 +14,7 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
-## Aggiornare un sito affiliato alla 1.2.4
+## Aggiornare un sito affiliato alla 1.2.5
 
 Seguire i passi nell’ordine, un sito alla volta. L’aggiornamento cambia l’aspetto della home: controllare il risultato prima di pubblicare.
 
@@ -26,7 +26,7 @@ Seguire i passi nell’ordine, un sito alla volta. L’aggiornamento cambia l’
 
 ```bash
 pnpm update @workspace/landing-ui
-grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.4 o successiva
+grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.5 o successiva
 ```
 
 In un monorepo eseguire i comandi nella cartella del sito. Se la versione non cambia, rieseguire `pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati`. Salvare anche il lockfile.
@@ -54,7 +54,7 @@ Per ogni lingua, negli `items`:
 }
 ```
 
-Se manca `image` anche in un solo item, la sezione resta nel formato precedente. `big` non va inventato: deve essere già sostenuto dal testo. Usare foto reali, accreditate nella pagina Crediti, e senza presentare un luogo per un altro. I percorsi relativi seguono `basePath`. Nella modalità storia, tutta la card apre un modale nativo; l’icona in alto segnala l’azione, il tasto di chiusura, `Esc` e il clic sullo sfondo lo chiudono. Il link specifico resta visibile sotto la card.
+Se manca `image` anche in un solo item, la sezione resta nel formato precedente. `big` non va inventato: deve essere già sostenuto dal testo. Usare foto reali, accreditate nella pagina Crediti, e senza presentare un luogo per un altro. I percorsi relativi seguono `basePath`. Nella modalità storia, tutta la card apre un modale nativo; l’icona in alto segnala l’azione, il tasto di chiusura, `Esc` e il clic sullo sfondo lo chiudono. Il link specifico compare solo nel modale, sotto la descrizione: non viene mostrato sotto la card.
 
 ### 4. Testi nelle due lingue
 
@@ -79,14 +79,14 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 - [ ] Home IT ed EN viste su computer e su telefono (360–390 px).
 - [ ] Nessuna foto ripetuta, sfocata o non pertinente.
-- [ ] Le descrizioni di `DestinationSights` sono visibili e nella lingua giusta; i link sono contestuali. Le card di `DestinationContext` mostrano l’icona, si aprono in modale da mouse e tastiera e si chiudono con tasto, `Esc` e clic sullo sfondo.
+- [ ] Le descrizioni di `DestinationSights` sono visibili e nella lingua giusta; i link sono contestuali. Le card di `DestinationContext` mostrano l’icona, si aprono in modale da mouse e tastiera, tengono il link contestuale dentro il modale e non mostrano link sotto la card.
 - [ ] Nessuno scorrimento orizzontale della pagina.
 - [ ] Nessun id ripetuto, nessuna ancora `#…` senza destinazione, nessun link interno a pagine inesistenti.
 - [ ] Pagine tematiche con la griglia delle altre tipologie.
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3 e 1.2.4 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4 e 1.2.5 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
