@@ -7,6 +7,21 @@ type CatalogProduct = {
   productCode: string;
   title: string;
   productUrl?: string | null;
+  tagIds?: number[];
+  fromPrice?: number | null;
+  fromPriceMessage?: string | null;
+  currency?: string | null;
+  rating?: number | null;
+  reviewCount?: number | null;
+  duration?: unknown;
+};
+
+type CatalogProductsLoadedDetail = {
+  products: CatalogProduct[];
+  destinationId: string;
+  tagId: string | null;
+  offset: number;
+  totalCount: number;
 };
 
 type ProductOption = {
@@ -215,6 +230,21 @@ function initialize(root: HTMLElement): void {
     status.dataset.error = String(isError);
   };
 
+  const emitCatalogProductsLoaded = (products: CatalogProduct[]) => {
+    productsRoot.dispatchEvent(
+      new CustomEvent<CatalogProductsLoadedDetail>("viator:catalog-products-loaded", {
+        bubbles: true,
+        detail: {
+          products,
+          destinationId,
+          tagId: tagId || null,
+          offset,
+          totalCount,
+        },
+      }),
+    );
+  };
+
   const updateSelectionUi = () => {
     selectionCount.textContent = `${selectedCodes.size} ${text.selected}`;
     clearSelectionButton.disabled = selectedCodes.size === 0;
@@ -373,20 +403,21 @@ function initialize(root: HTMLElement): void {
       const products = Array.isArray(result.products) ? result.products : [];
       totalCount = Number.isFinite(result.totalCount) ? Number(result.totalCount) : 0;
       if (!products.length) {
+        emitCatalogProductsLoaded([]);
         setStatus(text.noProducts);
         updateSelectionUi();
         return;
       }
       setStatus("");
-      products
-        .filter((product) => product.productCode && product.title)
-        .forEach((product) => productsRoot.append(createProductCard(product)));
+      const visibleProducts = products.filter((product) => product.productCode && product.title);
+      visibleProducts.forEach((product) => productsRoot.append(createProductCard(product)));
       const end = Math.min(offset + products.length, totalCount);
       range.textContent = text.resultRange(offset + 1, end, totalCount);
       previous.disabled = offset <= 0;
       next.disabled = offset + products.length >= totalCount;
       pagination.hidden = totalCount <= pageSize;
       updateSelectionUi();
+      emitCatalogProductsLoaded(visibleProducts);
     } catch (error) {
       if (currentRequest !== requestSequence) return;
       setStatus(error instanceof Error && error.message && !error.message.startsWith("HTTP ")
