@@ -50,7 +50,7 @@ h1, h2, h3 { font-family: var(--font-body); font-weight: 600; letter-spacing: -0
 .lp-hero-in { display: flex; flex-direction: column; align-items: flex-start; }
 .lp-hero-in > * { min-width: 0; max-width: 100%; }
 /* H1 SEO: un solo H1 per pagina, query "attività + località", dimensione e interlinea fisse nel template */
-.lp-hero h1 { font-size: clamp(2.25rem, 4.5vw, 3.5rem); line-height: 1.08; letter-spacing: -0.03em; margin: 0.35rem 0 0.85rem; font-weight: 600; max-width: 18ch; text-wrap: balance; overflow-wrap: break-word; }
+.lp-hero h1 { font-size: clamp(2.25rem, 4.5vw, 3.5rem); line-height: 1.08; letter-spacing: -0.03em; margin: 0.35rem 0 0.85rem; font-weight: 600; overflow-wrap: break-word; }
 /* Value proposition: un solo paragrafo con la focus keyword, tono amichevole; più grande del testo corrente (1rem) */
 .lp-answer { align-self: stretch; width: 100%; font-size: 1.25rem; line-height: 1.5; color: var(--ink-soft); max-width: none; margin: 0 0 1.25rem; }
 @media (max-width: 720px) { .lp-answer { font-size: 1.125rem; } }
@@ -67,8 +67,8 @@ main img, .lp-hero img, figure img, .pc-media img { border-radius: var(--r); }
 
 /* Intestazioni sezione */
 .ps { display: grid; gap: 0.35rem; margin-bottom: 1.25rem; }
-.ps h2 { font-size: clamp(1.3rem, 2.2vw, 1.6rem); line-height: 1.25; margin: 0; max-width: 40ch; font-weight: 600; }
-.ps-intro { color: var(--ink-soft); max-width: 96ch; margin: 0; font-size: 0.95rem; }
+.ps h2 { font-size: clamp(1.3rem, 2.2vw, 1.6rem); line-height: 1.25; margin: 0; font-weight: 600; }
+.ps-intro { color: var(--ink-soft); margin: 0; font-size: 0.95rem; }
 .ps-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 0.5rem 3rem; }
 .ps-large-title { grid-template-columns: 1fr; }
 .ps-large-title h2 { width: 100%; max-width: none; font-size: clamp(1.8rem, 3.4vw, 2.5rem); line-height: 1.15; letter-spacing: -0.015em; }
@@ -93,7 +93,7 @@ main img, .lp-hero img, figure img, .pc-media img { border-radius: var(--r); }
 .pc-action .btn, .pc-action button { width: 100%; }
 .pc-credit { margin: 0; font-size: 0.75rem; color: var(--ink-soft); }
 .pc-credit a { text-decoration-color: var(--line); }
-.lp-disclosure { margin: 1.5rem 0 0; font-size: 0.8rem; color: var(--ink-soft); max-width: 80ch; }
+.lp-disclosure { margin: 1.5rem 0 0; font-size: 0.8rem; color: var(--ink-soft); }
 
 /* Domande e risposte */
 .pq { display: grid; gap: 1.5rem; }
@@ -105,7 +105,7 @@ main img, .lp-hero img, figure img, .pc-media img { border-radius: var(--r); }
 .pq h3, .pq summary { font: 600 1rem/1.35 var(--font-body); margin: 0 0 0.35rem; letter-spacing: 0; }
 .pq summary { list-style: none; cursor: default; }
 .pq summary::-webkit-details-marker { display: none; }
-.pq p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.5; max-width: 70ch; }
+.pq p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.5; }
 .pq-numbered section { display: grid; grid-template-columns: 2rem minmax(0, 1fr); column-gap: 0.25rem; }
 .pq-numbered section > :not(.pq-num) { grid-column: 2; }
 .pq-num { grid-row: 1 / span 2; font: 600 0.9rem/1.35 var(--font-body); color: var(--ink-soft); }

@@ -14,6 +14,22 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.5.2: testo a tutta larghezza
+
+1. Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`).
+2. Cerca nel CSS del sito `max-width` su titoli e paragrafi (per esempio `.lp-home-lead`, pagina crediti) e rimuovilo.
+3. Controlla a 1280 px che i testi arrivino al bordo del contenitore (vedi «Larghezza del testo»).
+
+## Larghezza del testo (obbligatoria)
+
+**Titoli e paragrafi occupano tutta la larghezza del loro contenitore, allineati a filtri, card e tabelle.** Vale per home, pagine dei tour, guide, articoli, FAQ e crediti.
+
+- Vietato `max-width` (o `max-inline-size`) in `ch`, `px` o `rem` su `h1`, `h2`, `h3`, `p`, introduzioni e intestazioni di pagina, anche nel CSS locale del sito.
+- Vietato `text-wrap: balance` sui titoli di pagina, perché lascia righe corte.
+- Per avere righe più corte si restringe l’intero contenitore (per esempio l’articolo), mai il singolo testo.
+- Eccezioni: testo sopra il banner CTA finale, finestre di dialogo, card e footer.
+- QA: a 1280 px ogni titolo e paragrafo in `main` con `max-width` calcolato diverso da `none` non deve essere più stretto del contenitore (tolleranza 24 px), eccezioni escluse.
+
 ## Novità 1.5.1: prezzo tagliato nelle card a 320 px
 
 Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`): su schermi stretti il prezzo va a capo sotto la valutazione invece di uscire dalla card. Rimuovi eventuali correzioni locali e controlla a 320 px.
@@ -159,7 +175,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0 e 1.5.1 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0, 1.5.1 e 1.5.2 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
@@ -333,7 +349,7 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
 - Apertura / Hero: usa `PortableHero.astro` (props `h1`, `answer`, `kicker`). Di default sulla home si usa l’apertura **catalog-first** (senza foto hero e senza pulsante CTA hero): un solo H1 per pagina con la query principale "[attività] + [località]" (es. "Escursioni in barca a Cagliari"), senza prezzi, valutazioni o nomi di partner nell’H1.
 - Prima frase di `answer` (risposta diretta): in modalità catalog-first indica numero di tour e prezzo minimo reali insieme a località e principali partenze (es. `"Confronta 62 tour da 35 € tra..."`). Il paragrafo non inizia mai con saluti ("Ciao!").
 - Solo se viene richiesta esplicitamente la hero fotografica classica a 2 colonne (`slot="media"`), omettere i conteggi nella value proposition e nel pulsante CTA.
-- Tipografia hero fissa nel template (`portable.css`, `.lp-hero h1`): H1 `clamp(2.25rem, 4.5vw, 3.5rem)`, interlinea 1.08 e lettering -0.03em. Sulle home catalog-first, da 768 px in su impostare `max-width: none` e `white-space: nowrap` per mantenere l’H1 su una riga senza ridurne la dimensione; sotto i 768 px può andare a capo naturalmente. Per le altre hero resta il limite `max-width: 18ch`. Il testo risposta (`.lp-answer`) occupa tutta la larghezza del contenitore (`align-self: stretch; width: 100%; max-width: none`), con `1.25rem` su desktop (`1.125rem` su mobile ≤ 720px) e interlinea 1.5; l’occhiello (`.kicker`) è `0.875rem` in Outfit normale (non maiuscolo monospace). Non cambiare gli altri valori tipografici nei singoli siti.
+- Tipografia hero fissa nel template (`portable.css`, `.lp-hero h1`): H1 `clamp(2.25rem, 4.5vw, 3.5rem)`, interlinea 1.08 e lettering -0.03em. Sulle home catalog-first, da 768 px in su impostare `white-space: nowrap` per mantenere l’H1 su una riga senza ridurne la dimensione; sotto i 768 px può andare a capo naturalmente. Anche le altre hero usano tutta la larghezza, senza limite in caratteri (vedi «Larghezza del testo»). Il testo risposta (`.lp-answer`) occupa tutta la larghezza del contenitore (`align-self: stretch; width: 100%; max-width: none`), con `1.25rem` su desktop (`1.125rem` su mobile ≤ 720px) e interlinea 1.5; l’occhiello (`.kicker`) è `0.875rem` in Outfit normale (non maiuscolo monospace). Non cambiare gli altri valori tipografici nei singoli siti.
 - Ordine sezioni della home: Hero, Esperienze, Quale escursione scegliere, Cosa vedere, Territorio, Tipologie di tour (facoltativa), Partenze e mappa costiera, Guide (facoltativa), Informazioni pratiche / Cosa portare, Confronto tour, Fornitori, FAQ (a tutta larghezza di `.wrap`, senza `max-width` locali), Elenco tour, CTA finale. Tutti i titoli `h2` delle sezioni principali usano la stessa scala `clamp(1.8rem, 3.4vw, 2.5rem)`.
 - Titolo fornitori: `"I migliori fornitori di escursioni a <destinazione>"` sulla home e `"I migliori fornitori di escursioni a <destinazione> da <località>"` sulle pagine dedicate alle località di partenza.
 - Altre partenze e link interni tra località: usare sempre titoli e ancore con focus su attività e destinazione, mai generici (es. `"Altre partenze per escursioni a <destinazione>"` / `"Other departures for boat trips to <destination>"` e link `"Escursioni a <destinazione> da <località>"` / `"Boat trips to <destination> from <town>"`).
