@@ -5,6 +5,12 @@ export interface ContextItem {
   title: string;
   text: string;
   icon?: ContextIcon;
+  /** Card in formato storia: attive quando tutti gli items hanno `image` */
+  image?: { src: string; srcSet?: string };
+  /** Dato in grande sulla foto, es. "25–35 min" */
+  big?: string;
+  /** Titolo breve sulla foto; se manca si usa `title` */
+  label?: string;
 }
 
 export interface ContextFact {
@@ -50,6 +56,7 @@ interface Props {
   map?: ContextMap;
   photo?: ContextPhoto;
   basePath?: string;
+  moreLabel?: string;
   items: readonly ContextItem[];
 }
 
@@ -62,7 +69,9 @@ const {
   photo,
   basePath = "/",
   items,
+  moreLabel = /\/en(\/|$)/.test(Astro.url.pathname) ? "Find out more" : "Scopri di più",
 } = Astro.props;
+const stories = items.every((item) => item.image);
 
 if (!items.length) throw new Error("DestinationContext richiede almeno un blocco informativo.");
 
@@ -200,35 +209,64 @@ const resolveSrcSet = (srcSet?: string) =>
     </div>
   )}
 
-  <div class="dest-context-grid">
-    {items.map((item) => (
-      <div class="dest-context-card">
-        <div class="dest-card-head">
-          {item.icon && (
-            <span class="dest-icon dest-icon--card" aria-hidden="true">
-              {item.icon === "pin" && (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
-              )}
-              {item.icon === "unesco" && (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 20h20M12 3 3 7.5V10h18V7.5L12 3Z" /></svg>
-              )}
-              {item.icon === "shield" && (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
-              )}
-              {item.icon === "waves" && (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /></svg>
-              )}
-              {item.icon === "compass" && (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z" /></svg>
-              )}
-            </span>
-          )}
-          <h3>{item.title}</h3>
+  {stories ? (
+    <ul class="story-grid">
+      {items.map((item) => (
+        <li>
+          <div class="story-card">
+            <img
+              src={resolveUrl(item.image!.src)}
+              srcset={resolveSrcSet(item.image!.srcSet)}
+              sizes={item.image!.srcSet ? "(max-width: 900px) 50vw, 290px" : undefined}
+              alt=""
+              width="600"
+              height="800"
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="story-text">
+              {item.big && <p class="story-big">{item.big}</p>}
+              <h3>{item.label ?? item.title}</h3>
+            </div>
+          </div>
+          <details>
+            <summary>{moreLabel}<span class="story-sr">: {item.label ?? item.title}</span></summary>
+            <p>{item.text}</p>
+          </details>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div class="dest-context-grid">
+      {items.map((item) => (
+        <div class="dest-context-card">
+          <div class="dest-card-head">
+            {item.icon && (
+              <span class="dest-icon dest-icon--card" aria-hidden="true">
+                {item.icon === "pin" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+                )}
+                {item.icon === "unesco" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 20h20M12 3 3 7.5V10h18V7.5L12 3Z" /></svg>
+                )}
+                {item.icon === "shield" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 6v6c0 4.5 3 7.8 7 9 4-1.2 7-4.5 7-9V6l-7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+                )}
+                {item.icon === "waves" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0" /></svg>
+                )}
+                {item.icon === "compass" && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9" /><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z" /></svg>
+                )}
+              </span>
+            )}
+            <h3>{item.title}</h3>
+          </div>
+          <p>{item.text}</p>
         </div>
-        <p>{item.text}</p>
-      </div>
-    ))}
-  </div>
+      ))}
+    </div>
+  )}
 </section>
 
 <style>
@@ -277,5 +315,24 @@ const resolveSrcSet = (srcSet?: string) =>
     .dest-map-meta { flex-direction: column; align-items: flex-start; gap: .2rem; }
     .dest-context-grid { grid-template-columns: 1fr; gap: .85rem; }
     .dest-context-card { padding: 1.1rem 1.15rem; }
+  }
+  .story-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: .85rem; margin: 0; padding: 0; list-style: none; }
+  .story-grid li { min-width: 0; }
+  .story-card { position: relative; display: flex; align-items: flex-end; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 18px; color: #fff; }
+  .story-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .story-text { position: relative; width: 100%; padding: 4rem 1rem 1rem; background: linear-gradient(transparent, rgb(0 0 0 / 80%) 60%); }
+  .story-text .story-big { margin: 0; color: #fff; font-size: clamp(1.6rem, 2.8vw, 2.1rem); font-weight: 700; line-height: 1.1; }
+  .story-text h3 { margin: .3rem 0 0; color: #fff; font-size: 1rem; font-weight: 500; line-height: 1.3; }
+  summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--link); font-weight: 600; font-size: .92rem; }
+  summary::after { content: "+"; margin-left: .4rem; }
+  details[open] summary::after { content: "−"; }
+  details p { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.6; }
+  .story-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  @media (max-width: 900px) {
+    .story-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+    .story-text { padding: 3rem .7rem .7rem; }
+    .story-text .story-big { font-size: 1.35rem; }
+    .dest-context-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

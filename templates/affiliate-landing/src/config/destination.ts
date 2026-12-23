@@ -132,6 +132,8 @@ export interface TourFilterConfig {
 }
 
 export interface DestinationContextConfig {
+  /** Card in formato storia: passare `image` (e facoltativi `big`, `label`) in ogni item */
+  moreLabel?: string;
   id?: string;
   title: string;
   intro?: string;
@@ -161,7 +163,7 @@ export interface DestinationContextConfig {
     width: number;
     height: number;
   };
-  items: readonly { title: string; text: string; icon?: "pin" | "unesco" | "compass" | "waves" | "shield" }[];
+  items: readonly { title: string; text: string; icon?: "pin" | "unesco" | "compass" | "waves" | "shield"; image?: { src: string; srcSet?: string }; big?: string; label?: string }[];
 }
 
 export interface DepartureLocationsConfig {
@@ -358,6 +360,7 @@ export interface Destination {
       nextLabel: string;
       trackLabel: string;
       itemOfWord: string;
+      moreLabel?: string;
     };
   };
 }
@@ -489,6 +492,7 @@ export const destination: Destination = {
       nextLabel: "Luogo successivo",
       trackLabel: "Luoghi da vedere, scorri per esplorare",
       itemOfWord: "di",
+      moreLabel: "Scopri di più",
     },
   },
   footer: {
@@ -619,6 +623,7 @@ export const destinationEn: Destination = {
       nextLabel: "Next place",
       trackLabel: "Places to see, scroll to explore",
       itemOfWord: "of",
+      moreLabel: "Find out more",
     },
   },
   footer: {
