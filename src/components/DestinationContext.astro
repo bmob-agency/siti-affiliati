@@ -102,6 +102,68 @@ const resolveSrcSet = (srcSet?: string) =>
     {intro && <p>{intro}</p>}
   </header>
 
+  {stories && (
+    <ul class="story-grid">
+      {items.map((item, index) => {
+        const dialogId = `${id}-story-dialog-${index + 1}`;
+        const titleId = `${dialogId}-title`;
+        const textId = `${dialogId}-text`;
+        return (
+          <li>
+            <div class="story-card">
+              <img
+                src={resolveUrl(item.image!.src)}
+                srcset={resolveSrcSet(item.image!.srcSet)}
+                sizes={item.image!.srcSet ? "(max-width: 900px) 50vw, 290px" : undefined}
+                alt={item.image!.alt ?? item.title}
+                width="600"
+                height="800"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="story-text">
+                {item.big && <p class="story-big">{item.big}</p>}
+                <h3 id={titleId}>{item.title}</h3>
+              </div>
+              <button
+                class="story-open-button"
+                type="button"
+                data-story-open
+                aria-haspopup="dialog"
+                aria-controls={dialogId}
+                aria-label={`${openLabel}: ${item.title}`}
+              >
+                <span class="story-open-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+            <dialog
+              id={dialogId}
+              class="story-dialog"
+              data-story-dialog
+              aria-labelledby={titleId}
+              aria-describedby={textId}
+            >
+              <div class="story-dialog-content">
+                <button class="story-dialog-close" type="button" data-story-close aria-label={closeLabel}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18" />
+                  </svg>
+                </button>
+                {item.big && <p class="story-dialog-big">{item.big}</p>}
+                <h3 class="story-dialog-title">{item.title}</h3>
+                <p id={textId} class="story-dialog-text">{item.text}</p>
+                {item.link && <a class="story-dialog-link" href={item.link.href}>{item.link.label} →</a>}
+              </div>
+            </dialog>
+          </li>
+        );
+      })}
+    </ul>
+  )}
   {facts.length > 0 && (
     <dl class="dest-context-facts">
       {facts.map((fact) => (
@@ -214,69 +276,7 @@ const resolveSrcSet = (srcSet?: string) =>
       )}
     </div>
   )}
-
-  {stories ? (
-    <ul class="story-grid">
-      {items.map((item, index) => {
-        const dialogId = `${id}-story-dialog-${index + 1}`;
-        const titleId = `${dialogId}-title`;
-        const textId = `${dialogId}-text`;
-        return (
-          <li>
-            <div class="story-card">
-              <img
-                src={resolveUrl(item.image!.src)}
-                srcset={resolveSrcSet(item.image!.srcSet)}
-                sizes={item.image!.srcSet ? "(max-width: 900px) 50vw, 290px" : undefined}
-                alt={item.image!.alt ?? item.title}
-                width="600"
-                height="800"
-                loading="lazy"
-                decoding="async"
-              />
-              <div class="story-text">
-                {item.big && <p class="story-big">{item.big}</p>}
-                <h3 id={titleId}>{item.title}</h3>
-              </div>
-              <button
-                class="story-open-button"
-                type="button"
-                data-story-open
-                aria-haspopup="dialog"
-                aria-controls={dialogId}
-                aria-label={`${openLabel}: ${item.title}`}
-              >
-                <span class="story-open-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" />
-                  </svg>
-                </span>
-              </button>
-            </div>
-            <dialog
-              id={dialogId}
-              class="story-dialog"
-              data-story-dialog
-              aria-labelledby={titleId}
-              aria-describedby={textId}
-            >
-              <div class="story-dialog-content">
-                <button class="story-dialog-close" type="button" data-story-close aria-label={closeLabel}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                    <path d="m6 6 12 12M18 6 6 18" />
-                  </svg>
-                </button>
-                {item.big && <p class="story-dialog-big">{item.big}</p>}
-                <h3 class="story-dialog-title">{item.title}</h3>
-                <p id={textId} class="story-dialog-text">{item.text}</p>
-                {item.link && <a class="story-dialog-link" href={item.link.href}>{item.link.label} →</a>}
-              </div>
-            </dialog>
-          </li>
-        );
-      })}
-    </ul>
-  ) : (
+  {!stories && (
     <div class="dest-context-grid">
       {items.map((item) => (
         <div class="dest-context-card">
