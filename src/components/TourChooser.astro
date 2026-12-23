@@ -1,0 +1,151 @@
+---
+// «Quale escursione scegliere?»: due domande (partenza e priorità) e fino a tre tour.
+import StaticExperienceCard from "./StaticExperienceCard.astro";
+
+interface Tour {
+  title: string;
+  meta?: string;
+  photo: string;
+  photoAlt?: string;
+  href: string;
+  /** Prezzo già formattato, con l’eventuale «per gruppo». */
+  price: string;
+  rating: number | null;
+  reviewCount: number;
+}
+
+interface Departure {
+  key: string;
+  label: string;
+  /** Vero se il tour parte da qui. */
+  has: (tour: any) => boolean;
+  link: { href: string; label: string };
+}
+
+interface Priority {
+  key: string;
+  label: string;
+  /** Riga che spiega il criterio di selezione. */
+  note: string;
+  /** Riceve i tour della partenza e li restituisce filtrati e ordinati; se ne mostrano tre. */
+  pick: (tours: any[]) => Tour[];
+}
+
+interface Props {
+  lang: "it" | "en";
+  title: string;
+  departures: readonly Departure[];
+  priorities: readonly Priority[];
+  tours: readonly Tour[];
+  intro?: string;
+  departureQuestion?: string;
+  priorityQuestion?: string;
+  id?: string;
+}
+
+const { lang, title, departures, priorities, tours, id = "quale-barca" } = Astro.props;
+const it = lang === "it";
+const intro = Astro.props.intro ?? (it ? "Rispondi a due domande e confronta fino a tre tour." : "Answer two questions and compare up to three tours.");
+const departureQuestion = Astro.props.departureQuestion ?? (it ? "Da dove parti?" : "Where do you leave from?");
+const priorityQuestion = Astro.props.priorityQuestion ?? (it ? "Cosa conta per te?" : "What matters to you?");
+
+const combos: Record<string, string[]> = {};
+const picked = new Map<string, Tour>();
+for (const departure of departures) {
+  const all = tours.filter(departure.has);
+  for (const priority of priorities) {
+    const top = priority.pick([...all]).slice(0, 3);
+    combos[`${departure.key}|${priority.key}`] = top.map((tour) => tour.href);
+    top.forEach((tour) => picked.set(tour.href, tour));
+  }
+}
+const hasResults = (departure: Departure, priority: Priority) => combos[`${departure.key}|${priority.key}`].length > 0;
+// Le partenze senza alcun risultato non vengono mostrate.
+const shown = departures.filter((departure) => priorities.some((priority) => hasResults(departure, priority)));
+if (!shown.length) throw new Error("TourChooser richiede almeno un tour selezionabile.");
+const firstDeparture = shown[0];
+const firstPriority = priorities.find((priority) => hasResults(firstDeparture, priority))!;
+const first = combos[`${firstDeparture.key}|${firstPriority.key}`];
+---
+<section class="boat-chooser wrap" id={id} aria-labelledby={`${id}-h`} data-boat-chooser data-combos={JSON.stringify(combos)}>
+  <div class="chooser-box">
+    <h2 id={`${id}-h`}>{title}</h2>
+    <p class="chooser-intro">{intro}</p>
+    <fieldset>
+      <legend>{departureQuestion}</legend>
+      {shown.map((d, i) => (
+        <button type="button" data-departure={d.key} data-label={d.label} data-link={d.link.href} data-link-label={d.link.label} aria-pressed={i === 0 ? "true" : "false"}>{d.label}</button>
+      ))}
+    </fieldset>
+    <fieldset>
+      <legend>{priorityQuestion}</legend>
+      {priorities.map((p, i) => (
+        <button type="button" data-priority={p.key} data-label={p.label} data-note={p.note} aria-pressed={p === firstPriority ? "true" : "false"} disabled={!hasResults(firstDeparture, p)}>{p.label}</button>
+      ))}
+    </fieldset>
+    <div aria-live="polite">
+      <h3 data-chooser-title>{firstDeparture.label} · {firstPriority.label}</h3>
+      <p class="chooser-note" data-chooser-note>{firstPriority.note}</p>
+    </div>
+    <div class="chooser-grid">
+      {[...picked.values()].map((t) => (
+        <div class="chooser-item" data-pick={t.href} hidden={!first.includes(t.href)} style={`order:${first.indexOf(t.href)}`}>
+          <StaticExperienceCard title={t.title} meta={t.meta} photo={t.photo} photoAlt={t.photoAlt} href={t.href} price={t.price} rating={t.rating} reviewCount={t.reviewCount} lang={lang} />
+        </div>
+      ))}
+    </div>
+    <a class="chooser-all" href={firstDeparture.link.href} data-chooser-link>{firstDeparture.link.label} →</a>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-boat-chooser]").forEach((root) => {
+    const combos: Record<string, string[]> = JSON.parse(root.dataset.combos ?? "{}");
+    const departureButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-departure]")];
+    const priorityButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-priority]")];
+    const active = (buttons: HTMLButtonElement[]) => buttons.find((b) => b.getAttribute("aria-pressed") === "true")!;
+    const press = (buttons: HTMLButtonElement[], chosen: HTMLButtonElement) =>
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === chosen)));
+
+    const render = () => {
+      const departure = active(departureButtons);
+      // Le risposte senza tour per questa partenza non sono selezionabili.
+      priorityButtons.forEach((b) => { b.disabled = !combos[`${departure.dataset.departure}|${b.dataset.priority}`]?.length; });
+      if (active(priorityButtons).disabled) press(priorityButtons, priorityButtons.find((b) => !b.disabled)!);
+      const priority = active(priorityButtons);
+      const ids = combos[`${departure.dataset.departure}|${priority.dataset.priority}`] ?? [];
+      root.querySelectorAll<HTMLElement>("[data-pick]").forEach((item) => {
+        const position = ids.indexOf(item.dataset.pick!);
+        item.hidden = position < 0;
+        item.style.order = String(position);
+      });
+      root.querySelector("[data-chooser-title]")!.textContent = `${departure.dataset.label} · ${priority.dataset.label}`;
+      root.querySelector("[data-chooser-note]")!.textContent = priority.dataset.note!;
+      const link = root.querySelector<HTMLAnchorElement>("[data-chooser-link]")!;
+      link.href = departure.dataset.link!;
+      link.textContent = `${departure.dataset.linkLabel} →`;
+    };
+
+    departureButtons.forEach((b) => b.addEventListener("click", () => { press(departureButtons, b); render(); }));
+    priorityButtons.forEach((b) => b.addEventListener("click", () => { press(priorityButtons, b); render(); }));
+  });
+</script>
+
+<style>
+  .boat-chooser { padding-block: clamp(1.5rem, 3vw, 2.5rem); scroll-margin-top: 90px; }
+  .chooser-box { padding: clamp(1rem, 3vw, 1.85rem); border: 1px solid rgb(0 113 235 / 18%); border-radius: 24px; background: rgb(0 113 235 / 8%); }
+  h2 { margin: 0 0 .6rem; font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; }
+  .chooser-intro, .chooser-note { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.55; }
+  fieldset { display: flex; flex-wrap: wrap; gap: .5rem; min-width: 0; margin: .9rem 0 0; padding: 0; border: 0; }
+  legend { margin-bottom: .45rem; padding: 0; font-weight: 600; font-size: .95rem; }
+  button { min-height: 44px; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 500 .92rem var(--font-body); cursor: pointer; }
+  button[aria-pressed="true"] { border-color: var(--link); background: var(--link); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+  h3 { margin: 1.25rem 0 .2rem; font-size: 1.1rem; }
+  .chooser-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-top: .9rem; }
+  .chooser-item { display: grid; min-width: 0; }
+  .chooser-item[hidden] { display: none; }
+  .chooser-all { display: inline-flex; align-items: center; min-height: 44px; margin-top: .6rem; color: var(--link); font-weight: 600; font-size: .92rem; }
+  @media (max-width: 900px) { .chooser-grid { grid-template-columns: 1fr; } }
+</style>
