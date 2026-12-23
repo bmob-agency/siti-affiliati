@@ -14,19 +14,19 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
-## Aggiornare un sito affiliato alla 1.2.6
+## Aggiornare un sito affiliato alla 1.2.7
 
-Seguire i passi nell’ordine, un sito alla volta. L’aggiornamento cambia l’aspetto della home: controllare il risultato prima di pubblicare.
+Seguire i passi nell’ordine, un sito alla volta. Prima di aggiornare i testi, verificare la destinazione effettiva dei listing e ricalcolare tutti i dati derivati dal catalogo. Controllare il risultato su desktop e mobile prima di pubblicare.
 
 ### Richiesta pronta da incollare all’agente del sito
 
-> Aggiorna `@workspace/landing-ui` all’ultima versione e segui per intero la sezione «Aggiornare un sito affiliato» del suo README. Attiva le card storia in «Dove si trova», aggiungi solo link interni pertinenti e foto reali, rimuovi le copie locali sostituite, esegui tutti i controlli e mostrami la home su computer e telefono. Non inventare dati, foto o pagine e non pubblicare senza la mia conferma.
+> Aggiorna `@workspace/landing-ui` all’ultima versione e segui per intero la sezione «Aggiornare un sito affiliato» del suo README. Prima verifica che ogni listing riguardi davvero la destinazione; registra gli ID fuori destinazione in un’unica lista con la motivazione ed escludili prima di generare il catalogo. Ricalcola conteggi, filtri, raccomandazioni e prezzi da quel catalogo pulito; distingui il minimo generale dai prezzi di gruppo verificati e dalle formule non specificate. Poi attiva le card storia in «Dove si trova», usa solo link interni pertinenti e foto reali, rimuovi le copie locali sostituite, esegui tutti i controlli e mostrami la home su computer e telefono. Non inventare dati, foto o pagine e non pubblicare senza la mia conferma.
 
 ### 1. Aggiornare il pacchetto
 
 ```bash
 pnpm update @workspace/landing-ui
-grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.6 o successiva
+grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.2.7 o successiva
 ```
 
 In un monorepo eseguire i comandi nella cartella del sito. Se la versione non cambia, rieseguire `pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati`. Salvare anche il lockfile.
@@ -60,6 +60,16 @@ Se manca `image` anche in un solo item, la sezione resta nel formato precedente.
 
 In `DestinationContext`, il pulsante della card ha un’etichetta accessibile tradotta automaticamente («Apri approfondimento» / «Open details»); non aggiungere una CTA generica «Scopri di più». In `DestinationSights`, `text` è sempre visibile e va tradotto nella lingua della pagina; eventuali link devono avere un’etichetta specifica e restare nella stessa lingua.
 
+### Verifica catalogo, esclusioni geografiche e prezzi
+
+Prima di aggiornare statistiche, pagine o testi:
+
+1. **Verificare la località effettiva di ogni listing dubbio** sulla scheda sorgente, usando ID, titolo, URL e luogo dell’attività. Il nome di un’attrazione non basta: grotte o punti d’interesse con lo stesso nome possono trovarsi in destinazioni diverse. Distinguere la località di partenza dalla destinazione dell’itinerario: non escludere un tour che parte da un’altra città se visita davvero la destinazione del sito.
+2. **Mantenere una sola lista canonica delle esclusioni**, con ID stabile e motivazione verificabile. Importatore e catalogo runtime devono usare quella lista; non aggiungere eccezioni separate nelle statistiche dei prezzi o nei singoli componenti.
+3. **Escludere i listing fuori destinazione prima di generare il catalogo derivato.** Non devono comparire in homepage, filtri, pagine per porto o tema, punti d’imbarco, fornitori, selettore/raccomandazioni, statistiche, FAQ, JSON-LD, `llms.txt` o `llms-full.txt`.
+4. **Ricalcolare tutti i numeri dal catalogo filtrato.** Separare il prezzo minimo complessivo dai minimi di gruppo/condivisi verificati, privati, misti e non specificati. Non descrivere il minimo generale come prezzo dei tour di gruppo; aggiornare insieme homepage, FAQ, guida prezzi, guide tematiche e metadati.
+5. **Bloccare le regressioni in `qa`/`verify.mjs`.** Verificare che gli ID esclusi non siano nel catalogo generato né nell’HTML finale; confrontare i conteggi per destinazione e tema e i prezzi per formula con il catalogo pulito. Dopo la modifica rieseguire importazione, build, QA e typecheck.
+
 ### SEO: titoli, link, foto e ancore
 
 - **Titoli:** la card mostra sempre `title` completo come H3; scriverlo descrittivo. Il dato `big` non lo sostituisce.
@@ -83,10 +93,12 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 - [ ] Nessuno scorrimento orizzontale della pagina.
 - [ ] Nessun id ripetuto, nessuna ancora `#…` senza destinazione, nessun link interno a pagine inesistenti.
 - [ ] Pagine tematiche con la griglia delle altre tipologie.
+- [ ] Il catalogo sorgente è stato controllato per località effettiva; le esclusioni hanno ID e motivazione in un’unica lista e non compaiono nei dati generati o nelle pagine.
+- [ ] Conteggi di partenze/temi e prezzi per formula coincidono con il catalogo filtrato in homepage, guide, filtri, raccomandazioni, JSON-LD e file LLM.
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5 e 1.2.6 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6 e 1.2.7 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
@@ -217,7 +229,7 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
 - **Coerenza SEO e contenuti sulle sottopagine**: `ItemList` JSON-LD elenca sempre e solo i tour effettivamente visibili nella pagina (mai l’intero catalogo della home); ogni sottopagina (sia località `#come-arrivare` sia tipologia `#come-scegliere`) include una guida editoriale locale (`OverviewFactsSection.astro`) con 4 schede sintetiche e un banner `FinalActivityCta.astro` coerente con la pagina e collegato al listing più scelto (senza citare nomi di piattaforme nel testo).
 - **Pagine secondarie (località di partenza e tipologie di barca)**: un solo `<h1>` compatto (`clamp(1.65rem, 3.2vw, 2.35rem)`), senza testo introduttivo sotto l’H1 e senza un secondo H2 duplicato sopra le card; spaziatura verticale ridotta per mostrare subito la prima riga di card sopra la piega; link di ritorno puntato a `/#esperienze` (IT) e `/en/#tours` (EN); nascondere il filtro ridondante della dimensione già fissata dalla pagina.
 - Nei punti d’imbarco (`TourMeetingPointMap.astro`), l’intestazione della card contiene solo il nome pulito del molo/porto (POI), senza ripetere la via o la località già mostrate nella riga indirizzo sotto. Non mostrare «Apri su mappa» nei popup: la mappa interattiva e i link ai listing restano disponibili.
-- Prezzi, valutazioni e recensioni: le card tour statiche mostrano dati verificati dalla relativa scheda sorgente; non inserire valutazioni o recensioni in copy editoriale, FAQ, metadati o JSON-LD. Nelle FAQ includere sempre una domanda dedicata a durate e fascia di prezzo indicativa calcolata dai dati reali dei tour (specificando che i prezzi variano per imbarcazione, durata e stagione), sia sulla home sia sulle pagine località.
+- Prezzi, valutazioni e recensioni: le card tour statiche mostrano dati verificati dalla relativa scheda sorgente; non inserire valutazioni o recensioni in copy editoriale, FAQ, metadati o JSON-LD. Nelle FAQ includere sempre una domanda dedicata a durate e fascia di prezzo indicativa calcolata dai dati reali dei tour (specificando che i prezzi variano per imbarcazione, durata e stagione), sia sulla home sia sulle pagine località. Distinguere il minimo generale dai prezzi delle formule esplicitamente condivise, private, miste e non specificate; usare in ogni sezione la stessa sorgente filtrata.
 - Stile delle FAQ e delle risposte: risposte chiare, dirette e naturali per chi visita il sito. Non usare mai espressioni autoreferenziali come "le schede indicano", "riportato nelle schede", "nella scheda", "in questa selezione", "the listings show" o "in this selection".
 - `StaticExperienceCard.astro` presenta foto (in formato orizzontale a sinistra su mobile ≤ 640 px, verticale sopra su desktop/tablet), titolo, riga sintetica opzionale `meta` con **solo la durata** (mai città, località, porto o punto di partenza, tipo di imbarcazione o diciture di prelievo/navetta come «prelievo disponibile» o «navetta inclusa», che vanno invece esposte come filtro nel pannello `categoryOptions`), valutazione, recensioni e prezzo verificati; passa un URL affiliato tracciato e i `data-tour-*` per la sincronizzazione con `StickyTourCta.astro`. La card intera è cliccabile e non include un calendario o una CTA separata.
 - Il banner CTA finale non cita GetYourGuide né la piattaforma affiliata.
@@ -239,6 +251,7 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
     Ogni sito creato o allineato con `@workspace/landing-ui` **non va considerato completo** finché tutti i punti seguenti non risultano verificati con script/audit sul build finale:
 
     - [ ] **Catalogo e pagine località (IT + EN)**: verifica automatica sul JSON sorgente — nessuna pagina dedicata per la città principale della home (anti-cannibalizzazione), ma **pagina dedicata obbligatoria per ogni località distinta con almeno 2 listing reali**, completa di `#come-arrivare`, titolo fornitori `"I migliori fornitori di escursioni a <destinazione> da <località>"` e link in header, footer, `sitemap.xml` e `llms.txt`.
+    - [ ] **Integrità geografica e coerenza prezzi**: verificare le località effettive sugli annunci originali, registrare le esclusioni per ID e motivazione in un’unica sorgente, applicarle prima della generazione e controllare automaticamente che nessun ID escluso ricompaia. Conteggi e minimi per formula devono coincidere in catalogo, homepage, filtri, raccomandazioni, pagine, FAQ, JSON-LD e file LLM; non confondere il minimo generale con il minimo dei tour di gruppo verificati.
     - [ ] **Pagine tematiche / Tipologie (IT + EN)**: verifica automatica sul JSON sorgente — **pagina verticale obbligatoria per tutti gli intenti di ricerca forti e distinti con almeno 3 listing reali** (mai per durata o attributi generici), con `#come-scegliere`, collegamenti incrociati in fondo (`TourTypeCards`) e dimensione già fissata nascosta nei filtri.
     - [ ] **Tutte le 12 sezioni canoniche della home nell’ordine esatto** (Apertura catalog-first predefinita con H1 su una riga da 768 px in su e a capo naturale su mobile, senza foto hero, CTA hero, H2 duplicato o `GuideNavigation`, con `revealOffset={900}` su `StickyTourCta`; `#esperienze` subito sopra la piega con card statiche e zero widget GYG legacy, `#operatori`, `#tipologie`, `#partenza`, `#itinerari` renderizzata con `DestinationSights.astro` condiviso, `#territorio`, `#preparare`, `#confronta-tour`, `#faq` aperte con fascia di prezzo reale, `SourceLinks`, `FinalActivityCta` senza citare GetYourGuide).
     - [ ] **Elementi UI condivisi obbligatori**: renderizzare `#itinerari` tramite `DestinationSights.astro` da `@workspace/landing-ui`; non sostituirlo con una replica locale. Il QA deve verificare sia l’import sia il rendering del componente condiviso.
