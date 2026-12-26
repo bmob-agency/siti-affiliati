@@ -1,5 +1,5 @@
 ---
-/** Sezione di un articolo: paragrafi con link [testo](url), tabella facoltativa e al massimo 3 schede tour. */
+/** Sezione di un articolo: foto facoltativa sotto il titolo, paragrafi con link [testo](url), tabella facoltativa e al massimo 3 schede tour. */
 import StaticExperienceCard from "./StaticExperienceCard.astro";
 
 interface Tour { title: string; meta?: string; photo: string; photoAlt: string; href: string; price: string; rating: number | null; reviewCount: number }
@@ -13,8 +13,10 @@ interface Props {
   tours?: readonly Tour[];
   /** Consiglio pratico nel riquadro 💡: non ripeterlo nei paragrafi */
   tip?: string;
+  /** Foto del luogo o dell'attività, con didascalia per credito o tour di provenienza */
+  photo?: { src: string; srcSet?: string; alt: string; width: number; height: number; caption: readonly { text: string; href?: string; sponsored?: boolean }[] };
 }
-const { lang, id, title, paragraphs = [], table, tours = [], tip } = Astro.props;
+const { lang, id, title, paragraphs = [], table, tours = [], tip, photo } = Astro.props;
 if (tours.length > 3) throw new Error(`ArticleSection "${id}": al massimo 3 schede tour per sezione.`);
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const affiliate = /^https:\/\/(www\.)?(getyourguide|viator)\.com\//;
@@ -23,6 +25,14 @@ const rich = (s: string) => escape(s).replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|
 ---
 <section id={id} class="article-section" aria-labelledby={`${id}-h`}>
   <h2 id={`${id}-h`}>{title}</h2>
+  {photo && (
+    <figure class="article-section-photo">
+      <img src={photo.src} srcset={photo.srcSet} sizes="(max-width: 960px) 100vw, 920px" alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
+      <figcaption>{photo.caption.map((part) => part.href
+        ? <a href={part.href} target="_blank" rel={part.sponsored ? "sponsored noopener noreferrer" : "noopener noreferrer"}>{part.text}</a>
+        : part.text)}</figcaption>
+    </figure>
+  )}
   {paragraphs.map((p) => <p set:html={rich(p)} />)}
   {table && (
     <div class="article-table" role="region" aria-label={title} tabindex="0">
@@ -45,6 +55,9 @@ const rich = (s: string) => escape(s).replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|
   .article-section { padding-block: 1.6rem; border-bottom: 1px solid var(--line-soft, #ebebeb); scroll-margin-top: 5.5rem; }
   .article-section h2 { margin: 0 0 .8rem; font-size: clamp(1.35rem, 2.6vw, 1.75rem); line-height: 1.25; }
   .article-section p, .article-section li { line-height: 1.75; }
+  .article-section-photo { margin: 0 0 1rem; }
+  .article-section-photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r, 16px); }
+  .article-section-photo figcaption { margin-top: .4rem; color: var(--ink-soft); font-size: .88rem; }
   .article-table { overflow-x: auto; margin-top: 1rem; }
   .article-table table { width: 100%; border-collapse: collapse; font-size: .93rem; }
   .article-table th, .article-table td { min-width: 6.5rem; padding: .65rem .75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }

@@ -14,6 +14,13 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.8.0: foto negli articoli, archivio a griglia, larghezza del corpo
+
+1. Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`).
+2. Rimuovi dal CSS del sito ogni regola che cambia la larghezza di `.article` (per esempio `max-width: none`).
+3. `ArticleSection` accetta `photo` (`src`, `srcSet`, `alt`, `width`, `height`, `caption`), mostrata sotto il titolo.
+4. `GuideHub` mostra tutte le guide in una griglia (3, 2, 1 colonne) senza titoli di categoria; `ctaLabel` non è più usato. I siti con un indice locale lo sostituiscono con `GuideHub`.
+
 ## Novità 1.7.0: menu, banner interno e link affiliati
 
 - `SiteHeader`: proprietà facoltative `categoriesLabel` (sostituisce «Tipologie») e `mobileBrandAsAllTours` (prima voce mobile verso `allToursHref`).
@@ -291,7 +298,13 @@ import ArticleSection from "@workspace/landing-ui/ArticleSection.astro";
 </ArticlePage>
 ```
 
-La pagina «Guide» usa `GuideHub.astro` (`title`, `intro`, `ctaLabel`, `items`).
+La pagina «Guide» usa `GuideHub.astro` (`title`, `intro`, `items`).
+
+Regole obbligatorie:
+
+- **Larghezza:** il corpo dell’articolo è centrato e largo come «Altre guide» e il banner finale (920 px). Il sito non deve sovrascrivere la larghezza di `.article`.
+- **Archivio:** tutte le guide in un’unica griglia, senza titoli di categoria. Ogni guida ha una foto propria, pertinente e non ripetuta nell’archivio.
+- **Foto nelle sezioni:** solo se mostrano davvero il luogo o l’attività; altrimenti la sezione resta senza. La didascalia indica autore, licenza e fonte, oppure il tour di provenienza (link `sponsored`).
 
 Controlli QA: ordine FAQ → altre guide → banner, tutte le domande aperte, link del banner tracciato, ogni ancora con una destinazione.
 
