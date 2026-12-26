@@ -7,8 +7,10 @@ interface Props {
   image: { src: string; srcSet?: string; alt: string; width: number; height: number };
 }
 const { title, text, button, href, image } = Astro.props;
-if (new URL(href).protocol !== "https:" || !title.trim() || !text.trim() || !button.trim()) {
-  throw new Error("Il banner finale richiede testi completi e un collegamento HTTPS approvato.");
+// Collegamento interno (percorso o ancora): stessa scheda, senza rel sponsored.
+const internal = /^(#|\/(?!\/))/.test(href);
+if ((!internal && new URL(href).protocol !== "https:") || !title.trim() || !text.trim() || !button.trim()) {
+  throw new Error("Il banner finale richiede testi completi e un collegamento interno o HTTPS approvato.");
 }
 if (/\b(?:getyourguide|gyg)\b/i.test(`${title} ${text} ${button}`)) {
   throw new Error("Il banner finale non deve contenere riferimenti testuali a GetYourGuide o GYG.");
@@ -22,7 +24,7 @@ if (!image.src || !image.alt.trim() || image.width <= 0 || image.height <= 0) {
     <div class="final-activity-copy">
       <h2 id="final-activity-title">{title}</h2>
       <p>{text}</p>
-      <a href={href} target="_blank" rel="sponsored noopener noreferrer">{button}</a>
+      <a href={href} target={internal ? undefined : "_blank"} rel={internal ? undefined : "sponsored noopener noreferrer"}>{button}</a>
     </div>
     <img
       src={image.src}

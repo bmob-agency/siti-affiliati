@@ -26,6 +26,10 @@ interface Props {
   totalTours?: number;
   /** Pagina che raccoglie le guide: se presente compare la voce «Guide» nel menu. */
   guidesHref?: string;
+  /** Sostituisce «Tipologie» nei menu desktop e mobile (es. «Esperienze»). */
+  categoriesLabel?: string;
+  /** Nella barra mobile la prima voce diventa «Tutti i tour» e porta a allToursHref. */
+  mobileBrandAsAllTours?: boolean;
 }
 
 const {
@@ -43,6 +47,8 @@ const {
   allToursHref = "#esperienze",
   departuresHref,
   guidesHref,
+  categoriesLabel,
+  mobileBrandAsAllTours = false,
 } = Astro.props;
 
 const en = lang === "en";
@@ -83,6 +89,10 @@ const copy = en
       langLabel: langLabel ?? "Lingua",
       switchAria: "Passa alla versione inglese",
     };
+if (categoriesLabel) {
+  copy.types = categoriesLabel;
+  copy.mobileTypes = categoriesLabel;
+}
 ---
 <header class="site-header" id="site-header" data-site-header>
   <div class="wrap site-header-inner">
@@ -158,9 +168,9 @@ const copy = en
     </div>
 
     <nav class:list={["mobile-icon-bar", hasDeparturesNavigation && "mobile-icon-bar--with-departures", guidesHref && "mobile-icon-bar--with-guides"]} aria-label={copy.mobileNavLabel}>
-      <a class="mobile-icon-item mobile-icon-item--brand" href={homeHref} aria-label={brandLabel}>
+      <a class="mobile-icon-item mobile-icon-item--brand" href={mobileBrandAsAllTours ? allToursHref : homeHref} aria-label={mobileBrandAsAllTours ? copy.allTours : brandLabel}>
         <img class="mobile-brand-icon" src={iconSrc} width="20" height="20" alt="" aria-hidden="true" />
-        <span>{mobileBrandLabel}</span>
+        <span>{mobileBrandAsAllTours ? copy.allTours : mobileBrandLabel}</span>
       </a>
       {departures.length > 0 ? (
         <button
