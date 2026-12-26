@@ -17,8 +17,9 @@ interface Props {
 const { lang, id, title, paragraphs = [], table, tours = [], tip } = Astro.props;
 if (tours.length > 3) throw new Error(`ArticleSection "${id}": al massimo 3 schede tour per sezione.`);
 const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const affiliate = /^https:\/\/(www\.)?(getyourguide|viator)\.com\//;
 const rich = (s: string) => escape(s).replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/|#)[^)\s]+)\)/g, (_, label, href) =>
-  `<a href="${href}"${href.startsWith("http") ? ' target="_blank" rel="noopener noreferrer"' : ""}>${label}</a>`);
+  `<a href="${href}"${href.startsWith("http") ? ` target="_blank" rel="${affiliate.test(href) ? "sponsored " : ""}noopener noreferrer"` : ""}>${label}</a>`);
 ---
 <section id={id} class="article-section" aria-labelledby={`${id}-h`}>
   <h2 id={`${id}-h`}>{title}</h2>

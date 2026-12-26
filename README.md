@@ -14,6 +14,14 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.7.0: menu, banner interno e link affiliati
+
+- `SiteHeader`: proprietà facoltative `categoriesLabel` (sostituisce «Tipologie») e `mobileBrandAsAllTours` (prima voce mobile verso `allToursHref`).
+- `FinalActivityCta`: `href` può essere interno (`/…` o `#…`); in quel caso si apre nella stessa scheda, senza `rel="sponsored"`.
+- `ArticleSection`: i link verso GetYourGuide e Viator ricevono `rel="sponsored"`.
+
+Senza le nuove proprietà i siti esistenti restano invariati.
+
 ## Novità 1.6.0: riquadro consigli e voce delle guide
 
 1. Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`).
