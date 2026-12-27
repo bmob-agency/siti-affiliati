@@ -3,84 +3,56 @@
  * Pagina «Quanto costa»: statistiche sui prezzi «da» calcolate dal catalogo, con grafici
  * cliccabili che aprono l’elenco dei tour. Va dentro il layout del sito (vedi README).
  */
-import StaticExperienceCard, { type Props as CardProps } from "./StaticExperienceCard.astro";
+import StaticExperienceCard from "./StaticExperienceCard.astro";
+import { money, priceStats, type PriceOption, type PriceTour } from "./price-report";
 
-export interface PriceTour {
-  /** Prezzo «da»; null se manca o non è credibile. */
-  price: number | null;
-  perGroup: boolean;
-  /** Chiavi dei tipi (es. tipo di barca) e delle partenze del tour. */
-  types: readonly string[];
-  ports: readonly string[];
-  /** "unknown" se la scheda non lo dice: non è la stessa cosa di "no". */
-  lunch?: "yes" | "no" | "unknown";
-  card: CardProps;
-}
-export interface Option { key: string; label: string; href?: string }
 export interface Props {
   lang?: "it" | "en";
   tours: readonly PriceTour[];
   title: string;
-  types: readonly Option[];
-  ports?: readonly Option[];
+  types: readonly PriceOption[];
+  ports?: readonly PriceOption[];
+  /** Da priceFaqs(); le stesse vanno passate al layout per il JSON-LD. */
+  faqs?: readonly { id: string; q: string; a: string }[];
+  /** Coppia di tipi dal prezzo vicino da confrontare in «Cosa dicono questi prezzi». */
+  compareTypes?: readonly [string, string];
   /** Limiti delle fasce di prezzo. */
   bands?: readonly number[];
   /** Sotto questa soglia un porto non si confronta. */
   minPortTours?: number;
+  budget?: number;
   typesTitle?: string;
   groupLabel?: string;
 }
 
 const {
-  lang = "it", tours, title, types, ports = [],
-  bands = [75, 100, 125, 150, 200], minPortTours = 10,
-  typesTitle = lang === "en" ? "Median price by boat" : "Prezzo mediano per barca",
+  lang = "it", tours: catalog, title, types, ports = [], faqs = [], compareTypes,
+  bands, minPortTours, budget,
+  typesTitle = lang === "en" ? "What you typically pay by boat" : "Quanto si spende di solito per barca",
   groupLabel = lang === "en" ? "Whole boat from" : "Barca tutta per voi da",
 } = Astro.props;
 const en = lang === "en";
 
-const eur = (n: number) => {
-  const v = n.toLocaleString(en ? "en-US" : "it-IT", { minimumFractionDigits: n % 1 ? 2 : 0 });
-  return en ? `€${v}` : `${v} €`;
-};
+const eur = money(lang);
 const tourCount = (n: number) => `${n} tour${en && n !== 1 ? "s" : ""}`;
-const stat = (list: readonly PriceTour[]) => {
-  const v = list.map((t) => t.price ?? 0).filter((p) => p > 0).sort((a, b) => a - b);
-  const mid = Math.floor(v.length / 2);
-  return { count: v.length, min: v[0] ?? 0, median: v.length % 2 ? v[mid] : ((v[mid - 1] ?? 0) + (v[mid] ?? 0)) / 2 };
-};
-const priced = (t: PriceTour) => (t.price ?? 0) > 0;
-const person = tours.filter((t) => !t.perGroup && priced(t));
-const all = stat(person);
-const group = stat(tours.filter((t) => t.perGroup && priced(t)));
-const unpriced = tours.filter((t) => !priced(t)).length;
-
-const bins = [0, ...bands].map((from, i) => {
-  const to = bands[i] as number | undefined;
-  const inside = (p: number) => p >= from && (to === undefined || p < to);
-  return { from, to, inside, count: person.filter((t) => inside(t.price!)).length, label: to === undefined ? `${from}+` : from ? `${from}–${to - 1}` : `< ${to}` };
-});
-const typeRows = types.map((o) => ({ ...o, ...stat(person.filter((t) => t.types.includes(o.key))) })).filter((r) => r.count > 0);
-const portRows = ports.map((o) => ({ ...o, ...stat(person.filter((t) => t.ports.includes(o.key))) })).filter((r) => r.count >= minPortTours);
-const hasLunch = tours.some((t) => t.lunch === "yes" || t.lunch === "no");
+const stats = priceStats(catalog, types, ports, { bands, minPortTours, budget });
+const { tours, all, group, bins, types: typeRows, ports: portRows, hasLunch, lunch, withLunch, without, underBudget } = stats;
 const lunchOf = (t: PriceTour) => t.lunch ?? "unknown";
-const lunch = (["yes", "no", "unknown"] as const).map((key) => ({ key, count: tours.filter((t) => lunchOf(t) === key).length }));
-const withLunch = stat(person.filter((t) => lunchOf(t) === "yes"));
-const without = stat(person.filter((t) => lunchOf(t) === "no"));
 const lunchNames = en ? { yes: "Included", no: "Not included", unknown: "Not stated" } : { yes: "Incluso", no: "Escluso", unknown: "Non indicato" };
 const share = tours.length ? Math.round((lunch[0].count / tours.length) * 100) : 0;
+const pair = (compareTypes ?? []).map((key) => typeRows.find((r) => r.key === key));
 const top = Math.max(1, ...typeRows.map((r) => r.median));
 const most = Math.max(1, ...bins.map((b) => b.count));
 
 // Ogni tour, dal meno caro, con le chiavi degli elenchi in cui compare.
 const items = [...tours]
-  .sort((a, b) => (a.price || 1e9) - (b.price || 1e9))
+  .sort((a, b) => a.price! - b.price!)
   .map((t) => {
-    const single = !t.perGroup && priced(t);
+    const single = !t.perGroup;
     return {
       card: t.card,
       keys: [
-        t.perGroup && priced(t) && "group",
+        t.perGroup && "group",
         single && `band-${bins.findIndex((b) => b.inside(t.price!))}`,
         ...(single ? t.types.map((k) => `type-${k}`) : []),
         ...(single ? t.ports.map((k) => `port-${k}`) : []),
@@ -96,24 +68,24 @@ const perPerson = en ? "price per person" : "prezzo a persona";
     <header>
       <h1>{title}</h1>
       <p class="lead">
-        {en ? `Tours start at ${eur(all.min)} per person. The median price is ${eur(all.median)}.` : `Si parte da ${eur(all.min)} a persona. Il prezzo mediano è di ${eur(all.median)}.`}
+        {en ? `Tours start at ${eur(all.min)} per person. You will typically find tours around ${eur(all.median)}.` : `Si parte da ${eur(all.min)} a persona. Di solito si spende circa ${eur(all.median)}.`}
         {group.count > 0 && (en ? ` A whole boat for your group starts at ${eur(group.min)}.` : ` Per avere tutta la barca si parte da ${eur(group.min)} a gruppo.`)}
       </p>
       <p class="sample">
         {en
-          ? `${tours.length} tours: ${all.count} priced per person, ${group.count} per group, ${unpriced} without a price. Tap a number or a bar to see the tours.`
-          : `${tours.length} tour: ${all.count} con prezzo a persona, ${group.count} a gruppo, ${unpriced} senza prezzo. Tocca un numero o una barra per vedere i tour.`}
+          ? `${tours.length} tours: ${all.count} priced per person, ${group.count} per group. Tap a number or a bar to see the tours.`
+          : `${tours.length} tour: ${all.count} con prezzo a persona, ${group.count} a gruppo. Tocca un numero o una barra per vedere i tour.`}
       </p>
     </header>
 
     <div class="kpi">
-      <button type="button" class="card sea" data-show="band-0" data-title={en ? `Cheapest tours, under €${bands[0]} per person` : `I più economici, sotto i ${bands[0]} € a persona`}>
+      <button type="button" class="card sea" data-show="band-0" data-title={en ? `Cheapest tours, under €${bins[0].to} per person` : `I più economici, sotto i ${bins[0].to} € a persona`}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z" /><circle cx="7.5" cy="7.5" r="1.2" /></svg>
         <span>{en ? "Cheapest" : "Il più economico"}</span><b>{eur(all.min)}</b>
       </button>
       <div class="card sun">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5" /></svg>
-        <span>{en ? "Median price" : "Prezzo mediano"}</span><b>{eur(all.median)}</b>
+        <span>{en ? "Typical price" : "Prezzo tipico"}</span><b>{eur(all.median)}</b>
       </div>
       {group.count > 0 && (
         <button type="button" class="card coral" data-show="group" data-title={en ? "Price per group" : "Prezzo a gruppo"}>
@@ -157,7 +129,7 @@ const perPerson = en ? "price per person" : "prezzo a persona";
         <section class="card panel">
           <h2>{en ? "By departure port" : "Da quale porto"}</h2>
           <table>
-            <thead><tr><th>{en ? "Port" : "Porto"}</th><th>Tour</th><th>{en ? "From" : "Da"}</th><th>{en ? "Median" : "Mediana"}</th></tr></thead>
+            <thead><tr><th>{en ? "Port" : "Porto"}</th><th>Tour</th><th>{en ? "From" : "Da"}</th><th>{en ? "Typical" : "Di solito"}</th></tr></thead>
             <tbody>
               {portRows.map((p) => (
                 <tr>
@@ -189,19 +161,55 @@ const perPerson = en ? "price per person" : "prezzo a persona";
           {withLunch.count > 0 && without.count > 0 && (
             <p class="medians">
               {en
-                ? `Median per person: ${eur(withLunch.median)} with lunch, ${eur(without.median)} where it is excluded. They are different groups of tours: the gap is not the price of lunch.`
-                : `Mediana a persona: ${eur(withLunch.median)} con pranzo, ${eur(without.median)} dove è escluso. Sono tour diversi tra loro: la differenza non è il costo del pranzo.`}
+                ? `Per person you typically pay ${eur(withLunch.median)} with lunch included and ${eur(without.median)} without. They are different groups of tours: the gap is not the price of lunch.`
+                : `A persona si spende di solito ${eur(withLunch.median)} con il pranzo incluso e ${eur(without.median)} senza. Sono tour diversi tra loro: la differenza non è il costo del pranzo.`}
             </p>
           )}
         </section>
       )}
     </div>
 
-    <p class="note">
-      {en
-        ? "Starting prices of the tours listed on this site, not of the whole market. The total depends on date and options. Group rates are counted separately."
-        : "Prezzi «da» dei tour presenti su questo sito, non di tutto il mercato. Il totale dipende da data e opzioni. Le tariffe per gruppo sono calcolate a parte."}
-    </p>
+    <div class="grid">
+      <section class="card panel">
+        <h2>{en ? "What these prices tell you" : "Cosa dicono questi prezzi"}</h2>
+        {underBudget > 0 && (
+          <p>
+            <b>{en ? `Under ${eur(stats.budget)} a head` : `Meno di ${eur(stats.budget)} a persona`}.</b>
+            {en ? ` You can choose from ${underBudget} of the ${all.count} tours priced per person.` : ` Puoi scegliere tra ${underBudget} dei ${all.count} tour con prezzo a persona.`}
+          </p>
+        )}
+        {pair[0] && pair[1] && (
+          <p>
+            <b>{pair[0].label} {en ? "or" : "o"} {pair[1].label.toLowerCase()}.</b>
+            {en
+              ? ` Typical prices are only ${eur(Math.abs(pair[0].median - pair[1].median))} apart: choose by space on board and services rather than price.`
+              : ` Di solito ballano solo ${eur(Math.abs(pair[0].median - pair[1].median))}: scegli in base a spazio a bordo e servizi.`}
+          </p>
+        )}
+      </section>
+      <section class="card panel">
+        <h2>{en ? "How we calculate the prices" : "Come calcoliamo i prezzi"}</h2>
+        <ul class="method">
+          <li>{en ? "We use the starting price of each tour listed on this site, not of the whole market." : "Usiamo il prezzo «da» dei tour presenti su questo sito, non di tutto il mercato."}</li>
+          <li>{en ? "The “typical price” is the middle one: half of the tours cost less, half cost more." : "Il «prezzo tipico» è quello che sta nel mezzo: metà dei tour costa meno, metà di più."}</li>
+          <li>{en ? "Per-person and group rates are counted separately." : "Tariffe a persona e a gruppo sono calcolate a parte."}</li>
+          <li>{en ? "Tours without a credible price are left out." : "I tour senza un prezzo credibile restano esclusi."}</li>
+          <li>{en ? "The total you pay depends on date and options." : "Quanto paghi dipende da data e opzioni."}</li>
+        </ul>
+      </section>
+    </div>
+
+    {faqs.length > 0 && (
+      <section id="faq" class="card panel faq">
+        <h2>{en ? "Frequently asked questions about prices" : "Domande frequenti sui prezzi"}</h2>
+        {faqs.map((f) => (
+          <details id={f.id} open>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </section>
+    )}
   </div>
 
   <dialog class="tour-dialog" aria-labelledby="tour-dialog-title">
@@ -310,4 +318,11 @@ const perPerson = en ? "price per person" : "prezzo a persona";
     .panel { padding: 1.5rem; }
   }
   .cols button:disabled { cursor: default; }
+  .panel p:not([class]) { margin: 0 0 .8rem; line-height: 1.55; }
+  .prices ul.method { padding-left: 1.1rem; list-style: disc; line-height: 1.55; }
+  .method li { margin-bottom: .4rem; }
+  .faq { margin-top: 1rem; }
+  .faq details { border-top: 1px solid #f0ebe2; }
+  .faq summary { display: flex; align-items: center; min-height: 48px; font-weight: 600; cursor: pointer; }
+  .faq details p { margin: 0 0 .9rem; color: var(--ink-soft); line-height: 1.55; }
 </style>

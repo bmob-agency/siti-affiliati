@@ -14,83 +14,134 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
-## Novità 1.13.0: pagina «Quanto costa»
+## Novità 1.14.0: pagina prezzi completa
 
-Una pagina IT + EN con i prezzi calcolati dal catalogo: tre numeri chiave, mediana per tipo di barca, tour per fascia di prezzo, confronto tra porti e pranzo. Toccando numeri, barre, fasce e conteggi si apre l’elenco dei tour. Risponde in una sola pagina alle ricerche «quanto costa un’escursione / un gommone / un catamarano a …», senza creare molti URL.
+Sostituisce le istruzioni 1.13.0. Novità: testi per il turista (mai «mediana»: «prezzo tipico», «di solito si spende»), tour senza prezzo fuori da **tutti** i conteggi, «Cosa dicono questi prezzi», «Come calcoliamo i prezzi», domande frequenti generate dai dati, sintesi in home (`PriceSummary.astro`) e funzioni in `@workspace/landing-ui/price-report`.
 
-Il componente `PriceReport.astro` contiene grafica, calcoli, elenco a comparsa e script. Il sito mette layout, dati e rotte. `TourFilterControls` ora mette in fondo, nell’ordinamento per prezzo crescente, le card senza prezzo.
+**Se hai già la 1.13.0:** `types`/`ports` sono gli stessi; sposta la pagina al nuovo indirizzo, passa `faqs` e `tours[].duration`, rimuovi copie locali.
 
-## Come creare la pagina «Quanto costa»
+## Come creare la pagina prezzi
 
-### 1. Prepara i dati (prima del codice)
+Indirizzi: `/prezzi-escursioni-<luogo>/` e `/en/<place>-boat-tour-prices/`. Se la pagina è già pubblicata con un altro indirizzo, aggiungi un reindirizzamento invece di eliminarlo.
 
-- **Prezzi non credibili.** Cerca i valori anomali (es. 1.500 € «a persona» per un gommone in esclusiva). Controlla la scheda online; se resta dubbio, passa `price: null` e sulla card `price: "Vedi prezzo"` (“See price”). Il tour resta in elenco ma esce da intervalli, statistiche, JSON-LD (`offers`) e file LLM. Tieni gli ID in un file, es. `src/data/suspect-prices.json`, usato anche dagli script SEO. Segnalalo al proprietario.
-- **Persona e gruppo** non vanno mai nella stessa statistica (`perGroup`).
+### 1. Controlla i dati (prima del codice)
+
+- **Prezzi non credibili** (es. 1.500 € «a persona» per un gommone in esclusiva): controlla la scheda online. Se resta dubbio, passa `price: null`, sulla card `price: "Vedi prezzo"` / “See price”, togli `offers` dal JSON-LD e il prezzo dai file LLM. Il tour resta nel catalogo, ma non entra in nessun conteggio della pagina prezzi. Tieni gli ID in `src/data/suspect-prices.json` e segnalali al proprietario.
+- **Persona e gruppo** mai nella stessa statistica (`perGroup`).
 - **Tipo di barca** su ogni tour (vedi «Novità 1.11.0»).
-- **Pranzo a tre stati:** `yes` se è incluso, `no` se è tra le esclusioni, `unknown` se la scheda non lo dice. Mai contare `unknown` come «senza pranzo».
-- **Niente dati inventati:** niente stagionalità, andamenti o prezzi per famiglie se il catalogo non li ha. Niente «dati aggiornati al …» se non conosci la data di raccolta.
-- Sono prezzi «da» del catalogo del sito, non del mercato: la nota in fondo lo dice.
+- **Pranzo a tre stati:** `yes` incluso, `no` tra le esclusioni, `unknown` non indicato.
+- **Durata:** `half` o `full`.
+- **Niente dati inventati:** niente stagionalità, storico, calcolo per famiglie senza tariffe bambini, né «aggiornato al …» senza conoscere la data di raccolta.
 
-### 2. Il componente della pagina (`src/components/PriceReportPage.astro`)
+### 2. Dati condivisi (`src/data/prices.ts`)
+
+Un solo file serve pagina e home, così le cifre coincidono.
+
+```ts
+import { ALL_TOURS, toStaticCards } from "./catalog";
+import type { PriceTour } from "@workspace/landing-ui/price-report";
+
+export function priceTours(lang: "it" | "en"): PriceTour[] {
+  const cards = toStaticCards(ALL_TOURS, lang); // stesso ordine di ALL_TOURS, titoli nella lingua giusta
+  return ALL_TOURS.map((t, i) => ({
+    price: t.priceAmount > 0 ? t.priceAmount : null,
+    perGroup: t.perGroup,
+    types: t.categories,
+    ports: t.departures,
+    lunch: t.categories.includes("pranzo") ? "yes" : t.lunchExcluded ? "no" : "unknown",
+    duration: t.durationKey,
+    card: cards[i],
+  }));
+}
+```
+
+Nel catalogo: `lunchExcluded = !categories.includes("pranzo") && /pranzo/i.test((act.details?.exclusions || []).join(" "))`.
+
+### 3. La pagina (`src/components/PriceReportPage.astro`)
 
 ```astro
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PriceReport from "@workspace/landing-ui/PriceReport.astro";
-import { ALL_TOURS, SITE_YEAR, toStaticCards } from "../data/catalog";
+import { priceFaqs, priceStats } from "@workspace/landing-ui/price-report";
+import { priceTours } from "../data/prices";
+import { SITE_YEAR } from "../data/catalog";
 
 const { lang } = Astro.props;
 const en = lang === "en";
-const path = en ? "/en/boat-tour-prices/" : "/quanto-costa/";
-const altPath = en ? "/quanto-costa/" : "/en/boat-tour-prices/";
-const title = en ? "How much does a boat tour in X cost?" : "Quanto costa un’escursione a X?";
-const cards = toStaticCards(ALL_TOURS, lang); // stesso ordine di ALL_TOURS
-const tours = ALL_TOURS.map((t, i) => ({
-  price: t.priceAmount > 0 ? t.priceAmount : null,
-  perGroup: t.perGroup,
-  types: t.categories,
-  ports: t.departures,
-  lunch: t.categories.includes("pranzo") ? "yes" : t.lunchExcluded ? "no" : "unknown",
-  card: cards[i],
-}));
+const path = en ? "/en/la-maddalena-boat-tour-prices/" : "/prezzi-escursioni-la-maddalena/";
+const altPath = en ? "/prezzi-escursioni-la-maddalena/" : "/en/la-maddalena-boat-tour-prices/";
+const tours = priceTours(lang);
+const types = [
+  { key: "motore", label: en ? "Motorboat" : "Barca a motore", ask: en ? "motorboat tour" : "un’escursione in barca a motore", countAs: en ? "motorboat tours" : "tour in barca a motore" },
+  { key: "gommone", label: en ? "RIB boat" : "Gommone", ask: en ? "RIB boat tour" : "un’escursione in gommone", countAs: en ? "RIB boat tours" : "tour in gommone" },
+  { key: "vela", label: en ? "Sailing boat" : "Barca a vela", ask: en ? "sailing tour" : "un’uscita in barca a vela", countAs: en ? "sailing tours" : "tour in barca a vela" },
+  { key: "catamarano", label: en ? "Catamaran" : "Catamarano", ask: en ? "catamaran tour" : "un’escursione in catamarano", countAs: en ? "catamaran tours" : "tour in catamarano" },
+];
+const ports = [
+  { key: "palau", label: "Palau", href: en ? "/en/boat-tours-from-palau/" : "/escursioni-barca-palau/" },
+  { key: "la-maddalena", label: "La Maddalena" }, // senza pagina propria: niente href
+  { key: "cannigione", label: "Cannigione", href: en ? "/en/boat-tours-from-cannigione/" : "/escursioni-barca-cannigione/" },
+];
+const faqs = priceFaqs(priceStats(tours, types, ports), {
+  lang, year: SITE_YEAR, comparePorts: ["palau", "cannigione"],
+  place: { name: "La Maddalena", at: en ? "in La Maddalena" : "alla Maddalena" },
+});
+const h1 = en ? "La Maddalena boat tour prices" : "Prezzi delle escursioni in barca a La Maddalena";
 ---
-<BaseLayout lang={lang} path={path} altPath={altPath} pageKind="content" pageTours={[]} pageFaqs={[]}
-  title={en ? `X boat tour prices (${SITE_YEAR})` : `Quanto costa un tour a X (${SITE_YEAR})`}
-  description="… 110–155 caratteri, nella lingua della pagina …"
-  focusKeyword={title}
-  breadcrumbs={[{ name: "Home", path: en ? "/en/" : "/" }, { name: en ? "Prices" : "Quanto costa", path }]}>
-  <PriceReport lang={lang} title={title} tours={tours}
-    types={[{ key: "motore", label: en ? "Motorboat" : "Barca a motore" }, { key: "gommone", label: en ? "RIB boat" : "Gommone" },
-            { key: "vela", label: en ? "Sailing boat" : "Barca a vela" }, { key: "catamarano", label: en ? "Catamaran" : "Catamarano" }]}
-    ports={[{ key: "palau", label: "Palau", href: en ? "/en/boat-tours-from-palau/" : "/escursioni-barca-palau/" },
-            { key: "la-maddalena", label: "La Maddalena" }]} />
+<BaseLayout lang={lang} path={path} altPath={altPath} pageKind="content" pageTours={[]} pageFaqs={faqs}
+  title={en ? `La Maddalena boat tour prices compared (${SITE_YEAR})` : `Prezzi escursioni La Maddalena a confronto (${SITE_YEAR})`}
+  description="… 110–155 caratteri, nella lingua della pagina …" focusKeyword={h1}
+  breadcrumbs={[{ name: "Home", path: en ? "/en/" : "/" }, { name: en ? "Prices" : "Prezzi", path }]}>
+  <PriceReport lang={lang} title={h1} tours={tours} types={types} ports={ports} faqs={faqs}
+    compareTypes={["vela", "catamarano"]} />
 </BaseLayout>
 ```
 
-`lunchExcluded` nel catalogo: `!categories.includes("pranzo") && /pranzo/i.test((act.details?.exclusions || []).join(" "))`.
-Un porto senza pagina propria non ha `href`. `bands`, `minPortTours` (10), `typesTitle` e `groupLabel` si possono cambiare; scegli fasce adatte ai prezzi del sito. Per siti senza barche passa i propri `types`, `typesTitle` e `groupLabel`.
+Il titolo SEO deve stare in 60 caratteri. Scegli per ogni sito:
 
-### 3. Rotte e collegamenti
+- `compareTypes`: due tipi con prezzo tipico **davvero vicino**, altrimenti omettilo (il testo dice «ballano solo»).
+- `comparePorts`: due porti che il turista confronta davvero, entrambi con almeno `minPortTours` (10) tour.
+- `bands` e `budget` (100 €): adatti ai prezzi del sito.
+- I testi generati sono pensati per escursioni in barca e per articoli italiani come «un’escursione…». Rileggi domande e risposte; se non suonano naturali, passa un array `faqs` scritto per il sito (`{ id, q, a }`), con le stesse cifre.
 
-1. `src/pages/quanto-costa/index.astro` → `<PriceReportPage lang="it" />` e `src/pages/en/boat-tour-prices/index.astro` → `lang="en"`.
+Regole per le risposte: ognuna deve capirsi da sola (cosa, dove, su quali dati), in linguaggio semplice; se un gruppo ha pochi tour, dillo; niente consigli ovvi.
+
+### 4. Sintesi in home
+
+Dopo il catalogo e i consigli per scegliere, senza grafici:
+
+```astro
+---
+import PriceSummary from "@workspace/landing-ui/PriceSummary.astro";
+import { priceTours } from "../data/prices";
+---
+<PriceSummary lang={lang} tours={priceTours(lang)}
+  title={en ? "How much does a La Maddalena boat tour cost?" : "Quanto costa un’escursione alla Maddalena?"}
+  href={en ? "/en/la-maddalena-boat-tour-prices/" : "/prezzi-escursioni-la-maddalena/"} />
+```
+
+### 5. Rotte, SEO e file LLM
+
+1. Due rotte: `src/pages/prezzi-escursioni-<luogo>/index.astro` (`lang="it"`) e `src/pages/en/<place>-boat-tour-prices/index.astro` (`lang="en"`).
 2. Link nel footer, colonna «Pianifica»: «Quanto costa» / “Tour prices”.
-3. Aggiungi la coppia IT/EN a `sitemap.xml`, `llms.txt` e `llms-full.txt`.
-4. Se il sito usa riscritture esatte in produzione, aggiungi le quattro (con e senza `/` finale) in `artifact.toml`.
-5. Controllo del sito: aggiorna il numero di URL in sitemap ed escludi le due pagine dai controlli delle pagine catalogo (FAQ, mappa, ItemList). Se ci sono card senza `offers`, ignorale nel conteggio di `AggregateOffer`.
+3. Aggiungi la coppia IT/EN a `sitemap.xml`, `llms.txt` e `llms-full.txt`, con le FAQ visibili in `llms-full.txt`.
+4. Se la produzione usa riscritture esatte, aggiungi le quattro (con e senza `/`) in `artifact.toml`.
+5. Controllo del sito: aggiorna il numero di URL in sitemap, escludi le due pagine dai controlli delle pagine catalogo (mappa, ItemList) e ignora le card senza `offers` in `AggregateOffer`.
 
-Non ripetere le stesse statistiche generali nelle pagine secondarie.
+Le FAQ aiutano motori e assistenti a citare risposte corrette, ma non garantiscono posizioni né citazioni; Google mostra raramente le FAQ a tendina.
 
-### 4. Verifica
+### 6. Verifica
 
-- I conti tornano: a persona + a gruppo + senza prezzo = totale.
-- Ogni elenco a comparsa contiene il numero di tour indicato sul grafico.
-- Telefono a 360 px senza scorrimento orizzontale; computer su due colonne; IT ed EN.
-- Numeri presenti come testo nell’HTML; elenco chiudibile con ×, Esc e tocco fuori.
-- L’ordinamento per prezzo mette in fondo i tour senza prezzo.
+- A persona + a gruppo = totale indicato (i tour senza prezzo non compaiono).
+- Ogni elenco a comparsa contiene il numero di tour del grafico; si chiude con ×, Esc e tocco fuori.
+- Le cifre di home, grafici e FAQ coincidono; nessun «NaN» o «0 €».
+- Nessuna parola «mediana» / “median” visibile.
+- Telefono a 360 px senza scorrimento orizzontale; computer a due colonne; IT ed EN.
 
 ### Richiesta pronta da incollare all’agente del sito
 
-> Aggiorna `@workspace/landing-ui` alla 1.13.0 e crea la pagina «Quanto costa» seguendo tutti i passi di «Come creare la pagina “Quanto costa”» nel README. Controlla prima prezzi anomali, tipo di barca e pranzo. Verifica IT e EN su telefono e computer e mostrami l’anteprima.
+> Aggiorna `@workspace/landing-ui` alla 1.14.0 e crea la pagina prezzi e la sintesi in home seguendo tutti i passi di «Come creare la pagina prezzi» nel README. Controlla prima prezzi anomali, tipo di barca, pranzo e durata. Rileggi le FAQ, verifica IT ed EN su telefono e computer e mostrami l’anteprima.
 
 ## Novità 1.12.0: icona + tipi di barca
 
@@ -419,7 +470,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.5.2, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0, 1.12.0 e 1.13.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.5.2, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0, 1.12.0, 1.13.0 e 1.14.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui

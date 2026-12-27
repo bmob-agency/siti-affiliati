@@ -1,6 +1,6 @@
 {
   "name": "@workspace/landing-ui",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "type": "module",
   "exports": {
     "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
@@ -34,6 +34,8 @@
     "./GuideHub.astro": "./src/components/GuideHub.astro",
     "./QuickChoice.astro": "./src/components/QuickChoice.astro",
     "./PriceReport.astro": "./src/components/PriceReport.astro",
+    "./PriceSummary.astro": "./src/components/PriceSummary.astro",
+    "./price-report": "./src/components/price-report.ts",
     "./types/meeting-points": "./src/types/meeting-points.ts",
     "./styles/fonts.css": "./src/styles/fonts.css",
     "./styles/portable.css": "./src/styles/portable.css",

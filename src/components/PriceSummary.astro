@@ -1,0 +1,32 @@
+---
+/** Sintesi in home della pagina prezzi: tre numeri e il link, senza grafici. */
+import { money, priceStats, type PriceTour } from "./price-report";
+
+export interface Props { lang?: "it" | "en"; tours: readonly PriceTour[]; title: string; href: string; groupLabel?: string }
+const { lang = "it", tours, title, href, groupLabel = lang === "en" ? "Whole boat from" : "Barca tutta per voi da" } = Astro.props;
+const en = lang === "en";
+const eur = money(lang);
+const s = priceStats(tours, []);
+---
+
+<section class="section-shell price-summary" aria-labelledby="price-summary-title">
+  <div class="box">
+    <h2 id="price-summary-title">{title}</h2>
+    <dl>
+      <div><dt>{en ? "Cheapest" : "Il più economico"}</dt><dd>{eur(s.all.min)}</dd></div>
+      <div><dt>{en ? "Typical price" : "Prezzo tipico"}</dt><dd>{eur(s.all.median)}</dd></div>
+      {s.group.count > 0 && <div><dt>{groupLabel}</dt><dd>{eur(s.group.min)}</dd></div>}
+    </dl>
+    <a href={href}>{en ? "Compare all tour prices" : "Confronta tutti i prezzi"} →</a>
+  </div>
+</section>
+
+<style>
+  .box { padding: 1.25rem 1.1rem; border-radius: 20px; background: linear-gradient(180deg, #e8f4f5, #faf6ef); box-shadow: 0 10px 28px -14px rgb(31 55 66 / 28%); }
+  h2 { margin: 0 0 1rem; font-size: 1.3rem; }
+  dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: 0 0 1rem; }
+  dl div { display: flex; flex-direction: column; justify-content: space-between; gap: .3rem; padding: .75rem .65rem; border-radius: 14px; background: #fff; }
+  dt { color: var(--ink-soft); font-size: .78rem; line-height: 1.25; }
+  dd { margin: 0; font-size: 1.35rem; font-weight: 700; }
+  a { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 650; }
+</style>
