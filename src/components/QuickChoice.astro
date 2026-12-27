@@ -1,0 +1,104 @@
+---
+/**
+ * Scelta rapida per le pagine di partenza: bisogni diversi, un tour per ciascuno.
+ * Va sotto l'elenco dei tour. Regole di contenuto nel README («Scelta rapida»).
+ */
+export interface QuickChoiceItem {
+  /** Il bisogno, come domanda breve: «Hai solo mezza giornata?». */
+  when: string;
+  /** Cosa si fa, descritto in modo diretto. */
+  pick: string;
+  /** Facoltativo: un limite che cambia la scelta. Viene preceduto da ⓘ. */
+  note?: string;
+  /** URL affiliato del tour. */
+  href: string;
+  /** Prezzo di partenza già formattato: «89 €», “€89”. */
+  price: string;
+  /** Vero se il prezzo è per tutto il gruppo. */
+  perGroup?: boolean;
+}
+
+interface Props {
+  lang?: "it" | "en";
+  title: string;
+  intro?: string;
+  items: readonly QuickChoiceItem[];
+  /** Consigli visibili prima di aprire gli altri. */
+  initialVisible?: number;
+  id?: string;
+}
+
+const { lang = "it", title, intro, items, initialVisible = 4, id = lang === "en" ? "which-tour" : "quale-scegliere" } = Astro.props;
+const L = lang === "en"
+  ? { from: "from", person: "per person", group: "per group", more: "See all suggestions", less: "Show fewer" }
+  : { from: "da", person: "a persona", group: "a gruppo", more: "Vedi tutti i consigli", less: "Mostra meno" };
+const groups = [items.slice(0, initialVisible), items.slice(initialVisible)];
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+
+{items.length > 0 && (
+  <section class="wrap lp-quick" id={id} aria-labelledby={`${id}-title`} data-quick-choice>
+    <h2 id={`${id}-title`}>{title}</h2>
+    {intro && <p class="lp-quick-intro">{intro}</p>}
+    <div class="lp-quick-box">
+      {groups.map((group, index) => {
+        if (!group.length) return null;
+        const list = (
+          <ul>
+            {group.map((item) => (
+              <li>
+                <a href={item.href} target="_blank" rel="sponsored noopener noreferrer">
+                  <span class="lp-quick-when">{item.when}</span>
+                  <span class="lp-quick-pick">{item.pick}</span>
+                  {item.note && <span class="lp-quick-note"><span aria-hidden="true">ⓘ </span>{capital(item.note)}</span>}
+                  <span class="lp-quick-from">{L.from} <b>{item.price}</b> <span aria-hidden="true">↗</span><small>{item.perGroup ? L.group : L.person}</small></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        );
+        return index === 0 ? list : (
+          <details>
+            <summary><span class="lp-quick-open">{L.more} ↓</span><span class="lp-quick-close">{L.less} ↑</span></summary>
+            {list}
+          </details>
+        );
+      })}
+    </div>
+  </section>
+)}
+
+<script>
+  // La barra fissa coprirebbe i consigli: si nasconde mentre il riquadro è a schermo.
+  document.querySelectorAll("[data-quick-choice]").forEach((section) => {
+    new IntersectionObserver(([entry]) => {
+      document.body.classList.toggle("lp-quick-in-view", entry.isIntersecting);
+    }, { rootMargin: "0px 0px -25% 0px" }).observe(section);
+  });
+</script>
+
+<style is:global>
+  body.lp-quick-in-view .sticky-bottom-cta { opacity: 0; visibility: hidden; pointer-events: none; }
+  .lp-quick { padding-block: 1.75rem 2rem; border-top: 1px solid var(--line); color: var(--ink); scroll-margin-top: 70px; }
+  .lp-quick h2 { margin: 0 0 .5rem; font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.15; }
+  .lp-quick-intro { margin: 0; color: var(--ink-soft); line-height: 1.4; }
+  .lp-quick-box { margin-top: .9rem; padding: .2rem 1rem; border-radius: 15px; background: var(--paper-2); }
+  .lp-quick ul { display: grid; margin: 0; padding: 0; list-style: none; }
+  .lp-quick li + li, .lp-quick details ul { border-top: 1px solid var(--line); }
+  .lp-quick a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .75rem; align-content: center; min-height: 48px; padding: .7rem 0; color: inherit; text-decoration: none; }
+  .lp-quick-when { font-weight: 700; line-height: 1.3; }
+  .lp-quick-pick { grid-column: 1; font-size: .88rem; line-height: 1.4; color: var(--ink-soft); }
+  .lp-quick-note { grid-column: 1 / -1; margin-top: .35rem; font-size: .88rem; line-height: 1.4; }
+  .lp-quick-from { grid-column: 2; grid-row: 1 / 3; align-self: center; white-space: nowrap; font-size: .85rem; color: var(--link); }
+  .lp-quick-from b { font-size: 1.1rem; }
+  .lp-quick-from small { display: block; font-size: .78rem; text-align: right; }
+  .lp-quick a:hover .lp-quick-when { color: var(--link); text-decoration: underline; }
+  .lp-quick a:focus-visible, .lp-quick summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .lp-quick summary { display: flex; align-items: center; justify-content: center; min-height: 46px; border-top: 1px solid var(--line); color: var(--link); font-weight: 700; cursor: pointer; list-style: none; }
+  .lp-quick summary::-webkit-details-marker { display: none; }
+  .lp-quick details:not([open]) .lp-quick-close, .lp-quick details[open] .lp-quick-open { display: none; }
+  @media (min-width: 900px) {
+    .lp-quick ul { grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+    .lp-quick li:nth-child(2) { border-top: 0; }
+  }
+</style>

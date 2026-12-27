@@ -14,6 +14,86 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.9.0: scelta rapida sotto i tour delle pagine di partenza
+
+1. Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`).
+2. Aggiungi `QuickChoice` alle pagine di partenza seguendo «Scelta rapida (pagine di partenza)» e rimuovi le copie locali.
+3. Controlla che ogni pagina con più di 8 tour abbia il pulsante «Mostra altri» (vedi sotto).
+
+**Correzione da fare nei siti esistenti:** il blocco `[data-tours-more-wrap]` va stampato quando `cards.length > 8` (cioè più di `initialVisible`), non sopra altre soglie. Con `cards.length > 24` le pagine da 9 a 24 tour mostrano solo 8 card e non c’è modo di vedere le altre. Aggiungi nel CSS del sito `.tours-more-wrap[hidden] { display: none; }`, così il pulsante sparisce quando i filtri lasciano 8 risultati o meno.
+
+## Scelta rapida (pagine di partenza)
+
+`QuickChoice.astro` risponde a «Quale escursione scegliere?»: per ogni bisogno diverso indica un tour, cosa si fa, il prezzo di partenza e, se serve, un limite con la ⓘ. È diverso da `TourChooser.astro` (le due domande della home).
+
+```astro
+---
+import QuickChoice from "@workspace/landing-ui/QuickChoice.astro";
+---
+<section id="esperienze">…filtri, card, «Mostra altri»…</section>
+
+<QuickChoice
+  lang="it"
+  title="Da Palau, quale escursione scegliere?"
+  intro="Le scelte tra le uscite di questa pagina, in base a quello che cerchi."
+  items={[
+    {
+      when: "Hai solo mezza giornata?",
+      pick: "Gommone di 3–4 ore, con attrezzatura snorkeling.",
+      note: "il cibo non è incluso.",
+      href: tour.href,
+      price: tour.price,
+      perGroup: tour.perGroup,
+    },
+  ]}
+/>
+```
+
+### Dove va
+
+- **Sempre sotto l’elenco dei tour** (dopo «Mostra altri») e prima dei fornitori. Mai prima delle card né in mezzo alla griglia: le foto e i tour vengono prima.
+- Solo nelle pagine di partenza. Nessun link di salto sotto l’H1.
+- Resta visibile anche quando si usano i filtri.
+- Su desktop due colonne, su telefono una; 4 consigli visibili, gli altri dietro «Vedi tutti i consigli» (restano nell’HTML).
+
+### Quanti consigli
+
+| Tour nella pagina | Consigli |
+|---|---|
+| 2–3 | uno per tour |
+| 4–15 | quanti sono i bisogni davvero diversi, di norma 3–8 |
+| oltre 15 | quanti sono i bisogni davvero diversi, di norma 4–8 |
+
+Il numero dipende da listing e varietà dell’offerta: non riempire per arrivare a una cifra. Ogni consiglio deve rispondere a un bisogno diverso (spendere poco, mezza giornata, pranzo compreso, pochi a bordo, tramonto, uscita privata, barca a vela…) e citare un tour diverso.
+
+### Cosa scrivere
+
+- `when`: una domanda breve sul bisogno («Vuoi il pranzo compreso e pochi a bordo?»).
+- `pick`: descrizione diretta di barca, durata e cosa è compreso. **Niente «Guarderei…»** o «Io sceglierei…».
+- `note`: solo un limite che cambia la scelta e che non si capisce da titolo e prezzo: cibo o attrezzatura non inclusi, tassa o carburante da pagare a parte con l’importo, numero minimo di iscritti, punto d’imbarco scomodo, nessuna recensione o pochissime, soste fuori destinazione. Senza un limite così, **non scrivere la nota**.
+- **Niente ovvietà** («sconsigliato a chi soffre il mal di mare», «mezza giornata, meno tempo in mare», «costa di più», «le bevande extra si pagano»).
+- **Niente etichette ripetute** («Da sapere», «Il compromesso»): basta la ⓘ.
+- **Mai parlare delle fonti**: niente «la scheda cita/consiglia/sconsiglia», «l’annuncio dice».
+- **Niente righe con la data** del controllo sotto il riquadro.
+- IT e EN con gli stessi consigli.
+
+### Dati
+
+- Controlla ogni affermazione sulla scheda del tour (servizi inclusi ed esclusi, programma, punto d’incontro). Se un dato manca o le fonti si contraddicono, non scriverlo.
+- Prezzo, link affiliato e `perGroup` arrivano dal catalogo, non si scrivono a mano.
+- Nel file dati del sito cita i tour per ID e **fai fallire la build** se un ID non è più nella pagina: il testo va ricontrollato.
+
+### Controlli
+
+- Riquadro sotto le card, in IT e EN, con link `rel="sponsored"`.
+- A 360 px nessuno scorrimento orizzontale e prezzo leggibile.
+- Con più di 4 consigli, «Vedi tutti i consigli» apre e richiude.
+- Nessun testo con «scheda», «annuncio», «Guarderei», «Da sapere».
+
+### Richiesta pronta da incollare all’agente del sito
+
+> Aggiorna `@workspace/landing-ui` alla 1.9.0 e applica per intero «Scelta rapida (pagine di partenza)» del README, compresa la correzione del pulsante «Mostra altri». Scrivi i consigli controllando le schede dei tour, senza inventare dati, in IT e EN. Controlla le pagine su telefono e computer.
+
 ## Novità 1.8.0: foto negli articoli, archivio a griglia, larghezza del corpo
 
 1. Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`).
@@ -196,7 +276,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.5.2 e 1.6.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.5.2, 1.6.0, 1.7.0, 1.8.0 e 1.9.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
@@ -251,7 +331,7 @@ import ViatorAvailabilitySearch from "@workspace/landing-ui/ViatorAvailabilitySe
 - `SourceLinks.astro` (elenco "Tutti i tour" con link GYG, prima del footer)
 - `PortableHero.astro` (H1 SEO, risposta diretta, slot CTA)
 - `DestinationContext.astro` (mappa geografica neutra SVG, fascia 4 dati chiave SEO/LLM, fotografia e card in formato storia)
-- `DestinationSights.astro`, `CoastalRouteMap.astro`, `DepartureLocations.astro`, `TourMeetingPointMap.astro`, `AvailabilityGrid.astro`, `TourFilterBar.astro`, `TourFilterControls.astro`, `TourFilterGroup.astro`, `TourTypeCards.astro`, `GuideMagazine.astro`, `ViatorAvailabilitySearch.astro`, `StaticExperienceCard.astro`, `StaticExperienceGrid.astro`, `StickyTourCta.astro`, `TourComparisonTable.astro`, `FinalActivityCta.astro`, `GuideNavigation.astro`, `HeaderTourLink.astro`, `OperatorLinks.astro`, `PlanningSections.astro`, `PlanningIcon.astro`, `PortableCard.astro`, `PortableQaList.astro`, `PortableSection.astro`
+- `DestinationSights.astro`, `CoastalRouteMap.astro`, `DepartureLocations.astro`, `TourMeetingPointMap.astro`, `AvailabilityGrid.astro`, `TourFilterBar.astro`, `TourFilterControls.astro`, `TourFilterGroup.astro`, `TourTypeCards.astro`, `GuideMagazine.astro`, `ViatorAvailabilitySearch.astro`, `StaticExperienceCard.astro`, `StaticExperienceGrid.astro`, `StickyTourCta.astro`, `TourComparisonTable.astro`, `FinalActivityCta.astro`, `GuideNavigation.astro`, `HeaderTourLink.astro`, `OperatorLinks.astro`, `PlanningSections.astro`, `PlanningIcon.astro`, `PortableCard.astro`, `PortableQaList.astro`, `PortableSection.astro`, `QuickChoice.astro`
 - Stili condivisi: `styles/fonts.css`, `styles/portable.css`, `styles/guide-index.css`
 - Tipi condivisi: `types/meeting-points.ts`
 
@@ -344,6 +424,8 @@ Controlli QA: ordine FAQ → altre guide → banner, tutte le domande aperte, li
 - Nessuna esperienza personale, recensione o identità locale inventata.
 
 ## Ordine canonico delle sezioni di pagina
+
+**Pagine di partenza:** H1, elenco tour con filtri, `QuickChoice`, fornitori, punti d’imbarco, guida locale, confronto, FAQ (vedi «Scelta rapida»).
 
 Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (omettendo solo i blocchi opzionali non configurati per la destinazione):
 
