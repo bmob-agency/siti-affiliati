@@ -77,17 +77,20 @@ const cleanStopOptions = stopOptions.filter((option) => option.key !== "all");
 const hasStopOptions = cleanStopOptions.length > 0;
 const groupCount = Number(hasDepartureOptions) + Number(hasCategoryOptions) + Number(hasStopOptions) + Number(hasDurationOptions);
 const singleGroup = groupCount === 1;
-    const quickGroup: "departure" | "category" | "duration" | null = hasDepartureOptions
-    ? "departure"
-    : hasCategoryOptions
-      ? "category"
+// Accanto all'icona restano aperti solo i tipi di barca; formule, soste e durata
+// stanno nel pannello. Se il tipo è già fisso (nessuna categoria) restano le partenze.
+const boatOptions = cleanCategoryOptions.filter((option) => anyOfCategories.includes(option.key));
+    const quickGroup: "departure" | "category" | "duration" | null = hasCategoryOptions
+    ? (boatOptions.length ? "category" : null)
+    : hasDepartureOptions
+      ? "departure"
       : hasDurationOptions
         ? "duration"
         : null;
     const quickOptions = quickGroup === "departure"
     ? cleanDepartureOptions
     : quickGroup === "category"
-      ? cleanCategoryOptions
+      ? boatOptions
       : quickGroup === "duration"
         ? cleanDurationOptions
         : [];
@@ -210,18 +213,6 @@ const dropdownGroups = [
                 ))}
               </div>
             )}
-          {hasStopOptions && (
-            <>
-              <p class="filter-row-label">{stopHeading}</p>
-              <div class="mobile-quick-filters is-stop-row" role="group" aria-label={stopAriaLabel}>
-                {cleanStopOptions.map((option) => (
-                  <button type="button" class="mobile-quick-pill" data-filter-group="stop" data-filter-key={option.key} data-filter-variant="inline" aria-pressed="false">
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
           <div class="active-secondary-chips" data-active-secondary-chips hidden></div>
           <button type="button" class="filter-reset-inline" data-filter-reset-inline hidden>
             <span aria-hidden="true">×</span>
@@ -337,8 +328,8 @@ const dropdownGroups = [
       };
 
       const isEn = this.dataset.lang === "en";
-        const quickGroup = (this.dataset.quickGroup || "") as "" | Group;
-        const rowGroups = [quickGroup, "stop"];
+        // Le scelte senza una pill nella riga compaiono come chip rimovibili.
+        const rowKeys = new Set(Array.from(this.querySelectorAll<HTMLButtonElement>(".mobile-quick-filters [data-filter-key]"), (button) => `${button.dataset.filterGroup}:${button.dataset.filterKey}`));
         const secondaryChipsWrap = this.querySelector<HTMLElement>("[data-active-secondary-chips]");
 
         buttons.forEach((button) => {
@@ -390,7 +381,8 @@ const dropdownGroups = [
           if (!secondaryChipsWrap) return;
           secondaryChipsWrap.innerHTML = "";
           let rendered = 0;
-          groups.filter((group) => !rowGroups.includes(group)).forEach((group) => active[group].forEach((key) => {
+          groups.forEach((group) => active[group].forEach((key) => {
+            if (rowKeys.has(`${group}:${key}`)) return;
             const label = getOptionLabel(group, key);
             if (!label) return;
             const chip = document.createElement("button");
@@ -694,7 +686,11 @@ const dropdownGroups = [
       .has-mobile-sheet .mobile-filter-dialog[open] { animation: filter-sheet-enter .18s ease-out; }
       @keyframes filter-sheet-enter { from { transform: translateY(1rem); opacity: .85; } to { transform: translateY(0); opacity: 1; } }
     }
-      .filter-row-label { flex: 1 0 100%; margin: .2rem 0 -.2rem; color: var(--ink-soft); font-size: .78rem; font-weight: 650; }
-  .filter-row-label + .mobile-quick-filters { flex-basis: 100% !important; }
+      /* Icona e tipi di barca stanno in una sola riga anche sui telefoni stretti. */
+  @media (max-width: 599px) {
+    .has-mobile-sheet .mobile-filter-bar { column-gap: .4rem; }
+    .has-mobile-sheet .mobile-filter-bar .mobile-quick-filters { gap: .35rem; padding-right: 0; }
+    .has-mobile-sheet .mobile-filter-bar .mobile-quick-filters .mobile-quick-pill { padding-inline: .5rem; font-size: .8rem; }
+  }
 </style>
     
