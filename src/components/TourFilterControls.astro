@@ -432,7 +432,8 @@ const dropdownGroups = [
         if (!cardContainer) return;
         const sorted = [...cards].sort((a, b) => {
           if (sortMode === "price-asc") {
-            return (Number(a.dataset.sortPrice || 0) - Number(b.dataset.sortPrice || 0)) || ((initialOrder.get(a) ?? 0) - (initialOrder.get(b) ?? 0));
+            // Senza prezzo (0) va in fondo.
+            return (Number(a.dataset.sortPrice || 1e9) || 1e9) - (Number(b.dataset.sortPrice || 1e9) || 1e9) || ((initialOrder.get(a) ?? 0) - (initialOrder.get(b) ?? 0));
           }
           if (sortMode === "price-desc") {
             return (Number(b.dataset.sortPrice || 0) - Number(a.dataset.sortPrice || 0)) || ((initialOrder.get(a) ?? 0) - (initialOrder.get(b) ?? 0));

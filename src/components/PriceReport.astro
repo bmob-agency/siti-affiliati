@@ -1,0 +1,313 @@
+---
+/**
+ * Pagina «Quanto costa»: statistiche sui prezzi «da» calcolate dal catalogo, con grafici
+ * cliccabili che aprono l’elenco dei tour. Va dentro il layout del sito (vedi README).
+ */
+import StaticExperienceCard, { type Props as CardProps } from "./StaticExperienceCard.astro";
+
+export interface PriceTour {
+  /** Prezzo «da»; null se manca o non è credibile. */
+  price: number | null;
+  perGroup: boolean;
+  /** Chiavi dei tipi (es. tipo di barca) e delle partenze del tour. */
+  types: readonly string[];
+  ports: readonly string[];
+  /** "unknown" se la scheda non lo dice: non è la stessa cosa di "no". */
+  lunch?: "yes" | "no" | "unknown";
+  card: CardProps;
+}
+export interface Option { key: string; label: string; href?: string }
+export interface Props {
+  lang?: "it" | "en";
+  tours: readonly PriceTour[];
+  title: string;
+  types: readonly Option[];
+  ports?: readonly Option[];
+  /** Limiti delle fasce di prezzo. */
+  bands?: readonly number[];
+  /** Sotto questa soglia un porto non si confronta. */
+  minPortTours?: number;
+  typesTitle?: string;
+  groupLabel?: string;
+}
+
+const {
+  lang = "it", tours, title, types, ports = [],
+  bands = [75, 100, 125, 150, 200], minPortTours = 10,
+  typesTitle = lang === "en" ? "Median price by boat" : "Prezzo mediano per barca",
+  groupLabel = lang === "en" ? "Whole boat from" : "Barca tutta per voi da",
+} = Astro.props;
+const en = lang === "en";
+
+const eur = (n: number) => {
+  const v = n.toLocaleString(en ? "en-US" : "it-IT", { minimumFractionDigits: n % 1 ? 2 : 0 });
+  return en ? `€${v}` : `${v} €`;
+};
+const tourCount = (n: number) => `${n} tour${en && n !== 1 ? "s" : ""}`;
+const stat = (list: readonly PriceTour[]) => {
+  const v = list.map((t) => t.price ?? 0).filter((p) => p > 0).sort((a, b) => a - b);
+  const mid = Math.floor(v.length / 2);
+  return { count: v.length, min: v[0] ?? 0, median: v.length % 2 ? v[mid] : ((v[mid - 1] ?? 0) + (v[mid] ?? 0)) / 2 };
+};
+const priced = (t: PriceTour) => (t.price ?? 0) > 0;
+const person = tours.filter((t) => !t.perGroup && priced(t));
+const all = stat(person);
+const group = stat(tours.filter((t) => t.perGroup && priced(t)));
+const unpriced = tours.filter((t) => !priced(t)).length;
+
+const bins = [0, ...bands].map((from, i) => {
+  const to = bands[i] as number | undefined;
+  const inside = (p: number) => p >= from && (to === undefined || p < to);
+  return { from, to, inside, count: person.filter((t) => inside(t.price!)).length, label: to === undefined ? `${from}+` : from ? `${from}–${to - 1}` : `< ${to}` };
+});
+const typeRows = types.map((o) => ({ ...o, ...stat(person.filter((t) => t.types.includes(o.key))) })).filter((r) => r.count > 0);
+const portRows = ports.map((o) => ({ ...o, ...stat(person.filter((t) => t.ports.includes(o.key))) })).filter((r) => r.count >= minPortTours);
+const hasLunch = tours.some((t) => t.lunch === "yes" || t.lunch === "no");
+const lunchOf = (t: PriceTour) => t.lunch ?? "unknown";
+const lunch = (["yes", "no", "unknown"] as const).map((key) => ({ key, count: tours.filter((t) => lunchOf(t) === key).length }));
+const withLunch = stat(person.filter((t) => lunchOf(t) === "yes"));
+const without = stat(person.filter((t) => lunchOf(t) === "no"));
+const lunchNames = en ? { yes: "Included", no: "Not included", unknown: "Not stated" } : { yes: "Incluso", no: "Escluso", unknown: "Non indicato" };
+const share = tours.length ? Math.round((lunch[0].count / tours.length) * 100) : 0;
+const top = Math.max(1, ...typeRows.map((r) => r.median));
+const most = Math.max(1, ...bins.map((b) => b.count));
+
+// Ogni tour, dal meno caro, con le chiavi degli elenchi in cui compare.
+const items = [...tours]
+  .sort((a, b) => (a.price || 1e9) - (b.price || 1e9))
+  .map((t) => {
+    const single = !t.perGroup && priced(t);
+    return {
+      card: t.card,
+      keys: [
+        t.perGroup && priced(t) && "group",
+        single && `band-${bins.findIndex((b) => b.inside(t.price!))}`,
+        ...(single ? t.types.map((k) => `type-${k}`) : []),
+        ...(single ? t.ports.map((k) => `port-${k}`) : []),
+        `lunch-${lunchOf(t)}`,
+      ].filter(Boolean).join(" "),
+    };
+  });
+const perPerson = en ? "price per person" : "prezzo a persona";
+---
+
+<article class="prices">
+  <div class="section-shell">
+    <header>
+      <h1>{title}</h1>
+      <p class="lead">
+        {en ? `Tours start at ${eur(all.min)} per person. The median price is ${eur(all.median)}.` : `Si parte da ${eur(all.min)} a persona. Il prezzo mediano è di ${eur(all.median)}.`}
+        {group.count > 0 && (en ? ` A whole boat for your group starts at ${eur(group.min)}.` : ` Per avere tutta la barca si parte da ${eur(group.min)} a gruppo.`)}
+      </p>
+      <p class="sample">
+        {en
+          ? `${tours.length} tours: ${all.count} priced per person, ${group.count} per group, ${unpriced} without a price. Tap a number or a bar to see the tours.`
+          : `${tours.length} tour: ${all.count} con prezzo a persona, ${group.count} a gruppo, ${unpriced} senza prezzo. Tocca un numero o una barra per vedere i tour.`}
+      </p>
+    </header>
+
+    <div class="kpi">
+      <button type="button" class="card sea" data-show="band-0" data-title={en ? `Cheapest tours, under €${bands[0]} per person` : `I più economici, sotto i ${bands[0]} € a persona`}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z" /><circle cx="7.5" cy="7.5" r="1.2" /></svg>
+        <span>{en ? "Cheapest" : "Il più economico"}</span><b>{eur(all.min)}</b>
+      </button>
+      <div class="card sun">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5" /></svg>
+        <span>{en ? "Median price" : "Prezzo mediano"}</span><b>{eur(all.median)}</b>
+      </div>
+      {group.count > 0 && (
+        <button type="button" class="card coral" data-show="group" data-title={en ? "Price per group" : "Prezzo a gruppo"}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l2 3h14l2-3zM12 3v14M12 4l7 10h-7M12 7l-5 7h5" /></svg>
+          <span>{groupLabel}</span><b>{eur(group.min)}</b>
+        </button>
+      )}
+    </div>
+
+    <div class="grid">
+      <section class="card panel">
+        <h2>{typesTitle}</h2>
+        <ul class="bars">
+          {typeRows.map((r, i) => (
+            <li class={`tone-${i % 4}`}>
+              <button type="button" data-show={`type-${r.key}`} data-title={`${r.label}: ${perPerson}`}>
+                <span>{r.label}<small>{tourCount(r.count)}</small></span>
+                <span class="track" aria-hidden="true"><i style={`width:${(r.median / top) * 100}%`} /></span>
+                <b>{eur(r.median)}</b>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="card panel">
+        <h2>{en ? "Tours in each price band (€)" : "Quanti tour per fascia di prezzo (€)"}</h2>
+        <ul class="cols" style={`grid-template-columns:repeat(${bins.length},minmax(0,1fr))`}>
+          {bins.map((b, i) => (
+            <li>
+              <button type="button" disabled={!b.count} data-show={`band-${i}`} data-title={en ? `Per person, € ${b.label}` : `A persona, € ${b.label}`} aria-label={`${b.label} €: ${tourCount(b.count)}`}>
+                <span class="col"><b>{b.count}</b><i style={`height:${(b.count / most) * 100}px`} aria-hidden="true" /></span>
+                <span class="band">{b.label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {portRows.length > 1 && (
+        <section class="card panel">
+          <h2>{en ? "By departure port" : "Da quale porto"}</h2>
+          <table>
+            <thead><tr><th>{en ? "Port" : "Porto"}</th><th>Tour</th><th>{en ? "From" : "Da"}</th><th>{en ? "Median" : "Mediana"}</th></tr></thead>
+            <tbody>
+              {portRows.map((p) => (
+                <tr>
+                  <th scope="row">{p.href ? <a href={p.href}>{p.label}</a> : p.label}</th>
+                  <td><button type="button" class="count" data-show={`port-${p.key}`} data-title={`${p.label}: ${perPerson}`}>{p.count}</button></td>
+                  <td>{eur(p.min)}</td><td>{eur(p.median)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+
+      {hasLunch && (
+        <section class="card panel">
+          <h2>{en ? "Is lunch included?" : "Il pranzo è incluso?"}</h2>
+          <div class="donut">
+            <svg width="96" height="96" viewBox="0 0 42 42" role="img" aria-label={en ? `${share}% include lunch` : `${share}% con pranzo`}>
+              <circle cx="21" cy="21" r="15.9" fill="none" stroke="#f1ece3" stroke-width="6" />
+              <circle cx="21" cy="21" r="15.9" fill="none" stroke="#e8694a" stroke-width="6" stroke-linecap="round" stroke-dasharray={`${share} ${100 - share}`} transform="rotate(-90 21 21)" />
+              <text x="21" y="24" text-anchor="middle" font-size="9" font-weight="600" fill="currentColor">{share}%</text>
+            </svg>
+            <ul class="lunch">
+              {lunch.filter((l) => l.count > 0).map((l) => (
+                <li><button type="button" data-show={`lunch-${l.key}`} data-title={`${en ? "Lunch" : "Pranzo"}: ${lunchNames[l.key].toLowerCase()}`}><span>{lunchNames[l.key]}</span><b>{tourCount(l.count)}</b></button></li>
+              ))}
+            </ul>
+          </div>
+          {withLunch.count > 0 && without.count > 0 && (
+            <p class="medians">
+              {en
+                ? `Median per person: ${eur(withLunch.median)} with lunch, ${eur(without.median)} where it is excluded. They are different groups of tours: the gap is not the price of lunch.`
+                : `Mediana a persona: ${eur(withLunch.median)} con pranzo, ${eur(without.median)} dove è escluso. Sono tour diversi tra loro: la differenza non è il costo del pranzo.`}
+            </p>
+          )}
+        </section>
+      )}
+    </div>
+
+    <p class="note">
+      {en
+        ? "Starting prices of the tours listed on this site, not of the whole market. The total depends on date and options. Group rates are counted separately."
+        : "Prezzi «da» dei tour presenti su questo sito, non di tutto il mercato. Il totale dipende da data e opzioni. Le tariffe per gruppo sono calcolate a parte."}
+    </p>
+  </div>
+
+  <dialog class="tour-dialog" aria-labelledby="tour-dialog-title">
+    <div class="dialog-head">
+      <h2 id="tour-dialog-title"></h2>
+      <button type="button" data-close aria-label={en ? "Close" : "Chiudi"}>×</button>
+    </div>
+    <div class="dialog-list">
+      {items.map(({ card, keys }) => (
+        <div data-keys={keys} hidden><StaticExperienceCard {...card} /></div>
+      ))}
+    </div>
+  </dialog>
+</article>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>(".tour-dialog");
+  if (dialog) {
+    const heading = dialog.querySelector("h2")!;
+    const items = Array.from(dialog.querySelectorAll<HTMLElement>("[data-keys]"));
+    document.querySelectorAll<HTMLButtonElement>("[data-show]").forEach((button) => {
+      button.addEventListener("click", () => {
+        let found = 0;
+        items.forEach((item) => {
+          item.hidden = !item.dataset.keys!.split(" ").includes(button.dataset.show!);
+          if (!item.hidden) found += 1;
+        });
+        heading.textContent = `${button.dataset.title} (${found})`;
+        dialog.showModal();
+        dialog.querySelector(".dialog-list")!.scrollTop = 0;
+        document.documentElement.style.overflow = "hidden";
+      });
+    });
+    dialog.querySelector("[data-close]")!.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", () => { document.documentElement.style.overflow = ""; });
+  }
+</script>
+
+<style>
+  .prices { padding-block: 1.5rem 2.5rem; background: linear-gradient(180deg, #e8f4f5 0, #faf6ef 22rem); }
+  .prices .section-shell { padding-block: 0; }
+  .prices h1 { margin: 0 0 .6rem; }
+  .prices h2 { margin: 0 0 1.1rem; font-size: 1.15rem; }
+  .prices ul { margin: 0; padding: 0; list-style: none; }
+  .lead { margin: 0; color: var(--ink-soft); }
+  .card { border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgb(31 55 66 / 8%), 0 10px 28px -12px rgb(31 55 66 / 22%); }
+  .panel { min-width: 0; padding: 1.25rem 1.1rem; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+  .kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: 1.25rem; }
+  .kpi .card { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: .35rem; padding: .85rem .7rem; }
+  .kpi svg { width: 34px; height: 34px; padding: 7px; border-radius: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, #fff); }
+  .kpi span { flex: 1; color: var(--ink-soft); font-size: .78rem; line-height: 1.25; }
+  button.card { border-radius: 20px; background: #fff; transition: transform .15s; }
+  button.card:hover { transform: translateY(-2px); }
+  .kpi b { font-size: 1.45rem; font-weight: 700; }
+  .sea, .tone-0 { --tone: #0b8793; }
+  .sun, .tone-2 { --tone: #c98212; }
+  .coral, .tone-1 { --tone: #e8694a; }
+  .tone-3 { --tone: #3b72c4; }
+  button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .bars button { display: grid; grid-template-columns: 6.8rem 1fr 4.4rem; align-items: center; gap: .6rem; width: 100%; min-height: 44px; margin-top: .25rem; font-size: .9rem; }
+  .bars small { display: block; color: var(--ink-soft); font-size: .74rem; }
+  .bars b { text-align: right; font-weight: 700; }
+  .track { height: 16px; overflow: hidden; border-radius: 99px; background: #f4f0e8; }
+  .track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 55%, #fff), var(--tone)); }
+  .cols { display: grid; gap: .45rem; align-items: end; }
+  .cols button { display: flex; flex-direction: column; width: 100%; text-align: center; }
+  .cols button:hover i, .bars button:hover .track i { filter: brightness(1.1); }
+  .col { display: flex; flex-direction: column; justify-content: flex-end; min-height: 130px; }
+  .col b { margin-bottom: .25rem; font-size: .85rem; font-weight: 700; }
+  .col i { display: block; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #2fb3b8, #0b7782); }
+  .band { padding-top: .4rem; color: var(--ink-soft); font-size: .72rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: .8rem .25rem; border-bottom: 1px solid #f0ebe2; text-align: right; }
+  th:first-child { text-align: left; font-weight: 600; }
+  thead th { padding-top: 0; color: var(--ink-soft); font-size: .76rem; font-weight: 600; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  .donut { display: flex; align-items: center; gap: 1.25rem; }
+  .donut svg { flex: none; width: 112px; height: 112px; }
+  .lunch { flex: 1; }
+  .lunch button { display: flex; justify-content: space-between; align-items: center; gap: .5rem; width: 100%; min-height: 44px; border-bottom: 1px solid #f0ebe2; font-size: .9rem; }
+  .lunch li:last-child button { border-bottom: 0; }
+  .lunch b { white-space: nowrap; color: var(--link); }
+  .count { min-width: 44px; min-height: 32px; color: var(--link); font-weight: 600; text-align: right; text-decoration: underline; }
+  .sample { margin: .6rem 0 0; color: var(--ink-soft); font-size: .85rem; }
+  .medians { margin: 1rem 0 0; color: var(--ink-soft); font-size: .85rem; }
+  .tour-dialog { box-sizing: border-box; width: min(1100px, 100%); max-width: 100%; height: min(85dvh, 900px); margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: 20px; background: #faf6ef; color: inherit; }
+  .tour-dialog[open] { display: flex; flex-direction: column; }
+  .tour-dialog::backdrop { background: rgb(20 35 45 / 55%); }
+  .dialog-head { display: flex; align-items: center; gap: 1rem; padding: .8rem 1rem; background: #fff; box-shadow: 0 2px 8px rgb(31 55 66 / 8%); }
+  .dialog-head h2 { flex: 1; margin: 0; font-size: 1.05rem; }
+  .dialog-head button { flex: none; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; font-size: 1.4rem; text-align: center; }
+  .dialog-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); align-content: start; gap: .8rem; padding: 1rem; overflow-y: auto; overscroll-behavior: contain; }
+  .dialog-list > div { display: grid; min-width: 0; }
+  .dialog-list > [hidden] { display: none; }
+  @media (max-width: 640px) {
+    .tour-dialog { margin: auto 0 0; height: 88dvh; max-height: 88dvh; border-radius: 20px 20px 0 0; }
+  }
+  .note { margin: 1.5rem 0 0; color: var(--ink-soft); font-size: .85rem; }
+  @media (min-width: 800px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi { gap: 1rem; }
+    .kpi .card { padding: 1.2rem; }
+    .panel { padding: 1.5rem; }
+  }
+  .cols button:disabled { cursor: default; }
+</style>

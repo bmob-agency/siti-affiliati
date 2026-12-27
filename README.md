@@ -14,6 +14,84 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.13.0: pagina «Quanto costa»
+
+Una pagina IT + EN con i prezzi calcolati dal catalogo: tre numeri chiave, mediana per tipo di barca, tour per fascia di prezzo, confronto tra porti e pranzo. Toccando numeri, barre, fasce e conteggi si apre l’elenco dei tour. Risponde in una sola pagina alle ricerche «quanto costa un’escursione / un gommone / un catamarano a …», senza creare molti URL.
+
+Il componente `PriceReport.astro` contiene grafica, calcoli, elenco a comparsa e script. Il sito mette layout, dati e rotte. `TourFilterControls` ora mette in fondo, nell’ordinamento per prezzo crescente, le card senza prezzo.
+
+## Come creare la pagina «Quanto costa»
+
+### 1. Prepara i dati (prima del codice)
+
+- **Prezzi non credibili.** Cerca i valori anomali (es. 1.500 € «a persona» per un gommone in esclusiva). Controlla la scheda online; se resta dubbio, passa `price: null` e sulla card `price: "Vedi prezzo"` (“See price”). Il tour resta in elenco ma esce da intervalli, statistiche, JSON-LD (`offers`) e file LLM. Tieni gli ID in un file, es. `src/data/suspect-prices.json`, usato anche dagli script SEO. Segnalalo al proprietario.
+- **Persona e gruppo** non vanno mai nella stessa statistica (`perGroup`).
+- **Tipo di barca** su ogni tour (vedi «Novità 1.11.0»).
+- **Pranzo a tre stati:** `yes` se è incluso, `no` se è tra le esclusioni, `unknown` se la scheda non lo dice. Mai contare `unknown` come «senza pranzo».
+- **Niente dati inventati:** niente stagionalità, andamenti o prezzi per famiglie se il catalogo non li ha. Niente «dati aggiornati al …» se non conosci la data di raccolta.
+- Sono prezzi «da» del catalogo del sito, non del mercato: la nota in fondo lo dice.
+
+### 2. Il componente della pagina (`src/components/PriceReportPage.astro`)
+
+```astro
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PriceReport from "@workspace/landing-ui/PriceReport.astro";
+import { ALL_TOURS, SITE_YEAR, toStaticCards } from "../data/catalog";
+
+const { lang } = Astro.props;
+const en = lang === "en";
+const path = en ? "/en/boat-tour-prices/" : "/quanto-costa/";
+const altPath = en ? "/quanto-costa/" : "/en/boat-tour-prices/";
+const title = en ? "How much does a boat tour in X cost?" : "Quanto costa un’escursione a X?";
+const cards = toStaticCards(ALL_TOURS, lang); // stesso ordine di ALL_TOURS
+const tours = ALL_TOURS.map((t, i) => ({
+  price: t.priceAmount > 0 ? t.priceAmount : null,
+  perGroup: t.perGroup,
+  types: t.categories,
+  ports: t.departures,
+  lunch: t.categories.includes("pranzo") ? "yes" : t.lunchExcluded ? "no" : "unknown",
+  card: cards[i],
+}));
+---
+<BaseLayout lang={lang} path={path} altPath={altPath} pageKind="content" pageTours={[]} pageFaqs={[]}
+  title={en ? `X boat tour prices (${SITE_YEAR})` : `Quanto costa un tour a X (${SITE_YEAR})`}
+  description="… 110–155 caratteri, nella lingua della pagina …"
+  focusKeyword={title}
+  breadcrumbs={[{ name: "Home", path: en ? "/en/" : "/" }, { name: en ? "Prices" : "Quanto costa", path }]}>
+  <PriceReport lang={lang} title={title} tours={tours}
+    types={[{ key: "motore", label: en ? "Motorboat" : "Barca a motore" }, { key: "gommone", label: en ? "RIB boat" : "Gommone" },
+            { key: "vela", label: en ? "Sailing boat" : "Barca a vela" }, { key: "catamarano", label: en ? "Catamaran" : "Catamarano" }]}
+    ports={[{ key: "palau", label: "Palau", href: en ? "/en/boat-tours-from-palau/" : "/escursioni-barca-palau/" },
+            { key: "la-maddalena", label: "La Maddalena" }]} />
+</BaseLayout>
+```
+
+`lunchExcluded` nel catalogo: `!categories.includes("pranzo") && /pranzo/i.test((act.details?.exclusions || []).join(" "))`.
+Un porto senza pagina propria non ha `href`. `bands`, `minPortTours` (10), `typesTitle` e `groupLabel` si possono cambiare; scegli fasce adatte ai prezzi del sito. Per siti senza barche passa i propri `types`, `typesTitle` e `groupLabel`.
+
+### 3. Rotte e collegamenti
+
+1. `src/pages/quanto-costa/index.astro` → `<PriceReportPage lang="it" />` e `src/pages/en/boat-tour-prices/index.astro` → `lang="en"`.
+2. Link nel footer, colonna «Pianifica»: «Quanto costa» / “Tour prices”.
+3. Aggiungi la coppia IT/EN a `sitemap.xml`, `llms.txt` e `llms-full.txt`.
+4. Se il sito usa riscritture esatte in produzione, aggiungi le quattro (con e senza `/` finale) in `artifact.toml`.
+5. Controllo del sito: aggiorna il numero di URL in sitemap ed escludi le due pagine dai controlli delle pagine catalogo (FAQ, mappa, ItemList). Se ci sono card senza `offers`, ignorale nel conteggio di `AggregateOffer`.
+
+Non ripetere le stesse statistiche generali nelle pagine secondarie.
+
+### 4. Verifica
+
+- I conti tornano: a persona + a gruppo + senza prezzo = totale.
+- Ogni elenco a comparsa contiene il numero di tour indicato sul grafico.
+- Telefono a 360 px senza scorrimento orizzontale; computer su due colonne; IT ed EN.
+- Numeri presenti come testo nell’HTML; elenco chiudibile con ×, Esc e tocco fuori.
+- L’ordinamento per prezzo mette in fondo i tour senza prezzo.
+
+### Richiesta pronta da incollare all’agente del sito
+
+> Aggiorna `@workspace/landing-ui` alla 1.13.0 e crea la pagina «Quanto costa» seguendo tutti i passi di «Come creare la pagina “Quanto costa”» nel README. Controlla prima prezzi anomali, tipo di barca e pranzo. Verifica IT e EN su telefono e computer e mostrami l’anteprima.
+
 ## Novità 1.12.0: icona + tipi di barca
 
 Con `mobileSheet={true}` la riga sempre visibile contiene solo l’icona dei filtri e le pill dei **tipi di barca** (le chiavi di `anyOfCategories`). Formule, soste, durata e porti stanno nel pannello; le scelte fatte lì compaiono sotto come chip rimovibili. Se non si passano `categoryOptions` (pagine di un tipo di barca) la riga mostra le partenze. Se le categorie non contengono tipi di barca, resta solo l’icona.
@@ -341,7 +419,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.5.2, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0 e 1.12.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.5.2, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0, 1.12.0 e 1.13.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
