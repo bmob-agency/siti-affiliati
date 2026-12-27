@@ -15,6 +15,12 @@ interface Props {
   categoryHeading?: string;
   categoryAriaLabel?: string;
   categoryOptions?: readonly FilterOption[];
+  /** Luoghi in cui il tour fa tappa: gruppo separato da barche e formule (tag `stop-<key>`). */
+  stopHeading?: string;
+  stopAriaLabel?: string;
+  stopOptions?: readonly FilterOption[];
+  /** Chiavi `category` che si sommano (una o l’altra); le altre devono esserci tutte. */
+  anyOfCategories?: readonly string[];
   durationHeading?: string;
   durationAriaLabel?: string;
   durationOptions?: readonly FilterOption[];
@@ -40,6 +46,10 @@ const {
   categoryHeading = "",
   categoryAriaLabel = categoryHeading,
   categoryOptions = [],
+  stopHeading = lang === "en" ? "Stops" : "Soste",
+  stopAriaLabel = stopHeading,
+  stopOptions = [],
+  anyOfCategories = ["gommone", "catamarano", "vela", "gozzo", "yacht", "motoscafo", "motonave", "barca"],
   durationHeading = "",
   durationAriaLabel = durationHeading,
   durationOptions = [],
@@ -63,7 +73,9 @@ const cleanDepartureOptions = departureOptions.filter((option) => option.key !==
     const hasDepartureOptions = cleanDepartureOptions.length > 0;
     const hasCategoryOptions = cleanCategoryOptions.length > 0;
     const hasDurationOptions = cleanDurationOptions.length > 0;
-const groupCount = Number(hasDepartureOptions) + Number(hasCategoryOptions) + Number(hasDurationOptions);
+const cleanStopOptions = stopOptions.filter((option) => option.key !== "all");
+const hasStopOptions = cleanStopOptions.length > 0;
+const groupCount = Number(hasDepartureOptions) + Number(hasCategoryOptions) + Number(hasStopOptions) + Number(hasDurationOptions);
 const singleGroup = groupCount === 1;
     const quickGroup: "departure" | "category" | "duration" | null = hasDepartureOptions
     ? "departure"
@@ -114,6 +126,9 @@ const dropdownGroups = [
   ...(hasCategoryOptions
     ? [{ group: "category" as const, heading: categoryHeading, ariaLabel: categoryAriaLabel, options: cleanCategoryOptions }]
     : []),
+  ...(hasStopOptions
+    ? [{ group: "stop" as const, heading: stopHeading, ariaLabel: stopAriaLabel, options: cleanStopOptions }]
+    : []),
   ...(hasDurationOptions
     ? [{ group: "duration" as const, heading: durationHeading, ariaLabel: durationAriaLabel, options: cleanDurationOptions }]
     : []),
@@ -132,6 +147,7 @@ const dropdownGroups = [
     data-result-many={copy.resultMany}
     data-lang={lang}
     data-quick-group={quickGroup ?? ""}
+    data-any-of={anyOfCategories.join(" ")}
   >
     {groupCount > 0 && (
       <div class:list={["tour-filter-groups", "tour-filter-bar-row", singleGroup && "is-single-group"]} data-filter-variant="inline">
@@ -194,6 +210,18 @@ const dropdownGroups = [
                 ))}
               </div>
             )}
+          {hasStopOptions && (
+            <>
+              <p class="filter-row-label">{stopHeading}</p>
+              <div class="mobile-quick-filters is-stop-row" role="group" aria-label={stopAriaLabel}>
+                {cleanStopOptions.map((option) => (
+                  <button type="button" class="mobile-quick-pill" data-filter-group="stop" data-filter-key={option.key} data-filter-variant="inline" aria-pressed="false">
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           <div class="active-secondary-chips" data-active-secondary-chips hidden></div>
           <button type="button" class="filter-reset-inline" data-filter-reset-inline hidden>
             <span aria-hidden="true">×</span>
@@ -212,6 +240,7 @@ const dropdownGroups = [
           <div class="tour-filter-groups mobile-filter-groups" data-filter-variant="sheet">
             {hasDepartureOptions && <TourFilterGroup group="departure" variant="sheet" heading={departureHeading} ariaLabel={departureAriaLabel} options={cleanDepartureOptions} />}
             {hasCategoryOptions && <TourFilterGroup group="category" variant="sheet" heading={categoryHeading} ariaLabel={categoryAriaLabel} options={cleanCategoryOptions} />}
+            {hasStopOptions && <TourFilterGroup group="stop" variant="sheet" heading={stopHeading} ariaLabel={stopAriaLabel} options={cleanStopOptions} />}
             {hasDurationOptions && <TourFilterGroup group="duration" variant="sheet" heading={durationHeading} ariaLabel={durationAriaLabel} options={cleanDurationOptions} />}
           </div>
           <footer class="mobile-filter-actions">
@@ -275,18 +304,30 @@ const dropdownGroups = [
       const controller = new AbortController();
       const options = { signal: controller.signal };
       const initialVisible = Number(this.dataset.initialVisible || "19");
-      const active = { departure: "all", category: "all", duration: "all" };
-      let draft = { ...active };
+      type Group = "departure" | "category" | "stop" | "duration";
+      type Selection = Record<Group, Set<string>>;
+      const groups: Group[] = ["departure", "category", "stop", "duration"];
+      const anyOf = (this.dataset.anyOf || "").split(" ");
+      const empty = (): Selection => ({ departure: new Set(), category: new Set(), stop: new Set(), duration: new Set() });
+      const clone = (s: Selection): Selection => ({ departure: new Set(s.departure), category: new Set(s.category), stop: new Set(s.stop), duration: new Set(s.duration) });
+      const toggle = (s: Selection, group: Group, key: string) => { if (!s[group].delete(key)) s[group].add(key); };
+      let active = empty();
+      let draft = empty();
       let visibleLimit = initialVisible;
       let sortMode = sortSelect?.value || "reviews";
 
-      const isAll = () => active.departure === "all" && active.category === "all" && active.duration === "all";
-      const matches = (card: HTMLElement, selection = active) => {
-        const tags = (card.dataset.filterTags || "").split(/\s+/).filter(Boolean);
-        const departureMatches = selection.departure === "all" || tags.includes(`departure-${selection.departure}`);
-        const categoryMatches = selection.category === "all" || tags.includes(`category-${selection.category}`);
-        const durationMatches = selection.duration === "all" || tags.includes(`duration-${selection.duration}`);
-        return departureMatches && categoryMatches && durationMatches;
+      const isAll = () => groups.every((group) => active[group].size === 0);
+      // Partenze, barche e durate si sommano; formule e soste devono esserci tutte.
+      const matches = (card: HTMLElement, selection: Selection = active) => {
+        const tags = new Set((card.dataset.filterTags || "").split(/\s+/).filter(Boolean));
+        const some = (group: Group, keys: string[]) => !keys.length || keys.some((key) => tags.has(`${group}-${key}`));
+        const every = (group: Group, keys: string[]) => keys.every((key) => tags.has(`${group}-${key}`));
+        const categories = [...selection.category];
+        return some("departure", [...selection.departure])
+          && some("category", categories.filter((key) => anyOf.includes(key)))
+          && every("category", categories.filter((key) => !anyOf.includes(key)))
+          && every("stop", [...selection.stop])
+          && some("duration", [...selection.duration]);
       };
 
       const closeOtherDropdowns = (keep?: HTMLDetailsElement) => {
@@ -296,7 +337,8 @@ const dropdownGroups = [
       };
 
       const isEn = this.dataset.lang === "en";
-        const quickGroup = (this.dataset.quickGroup || "") as "" | keyof typeof active;
+        const quickGroup = (this.dataset.quickGroup || "") as "" | Group;
+        const rowGroups = [quickGroup, "stop"];
         const secondaryChipsWrap = this.querySelector<HTMLElement>("[data-active-secondary-chips]");
 
         buttons.forEach((button) => {
@@ -308,12 +350,12 @@ const dropdownGroups = [
           }
         });
 
-        const getOptionLabel = (group: "departure" | "category" | "duration", key: string) => {
+        const getOptionLabel = (group: Group, key: string) => {
           const btn = buttons.find((button) => button.dataset.filterGroup === group && button.dataset.filterKey === key);
           return btn?.dataset.baseLabel || btn?.textContent?.trim() || "";
         };
 
-        const syncApplyLabel = (selection: typeof active) => {
+        const syncApplyLabel = (selection: Selection) => {
           if (!applyButton) return;
           const count = cards.filter((card) => matches(card, selection)).length;
           applyButton.textContent = isEn
@@ -321,21 +363,20 @@ const dropdownGroups = [
             : `Mostra ${count} tour`;
         };
 
-        const syncButtons = (selection: typeof active, variant?: "inline" | "sheet") => {
+        const syncButtons = (selection: Selection, variant?: "inline" | "sheet") => {
           buttons.forEach((button) => {
             if (variant && button.dataset.filterVariant !== variant) return;
-            const group = button.dataset.filterGroup as keyof typeof active;
+            const group = button.dataset.filterGroup as Group;
             const key = button.dataset.filterKey || "all";
-            const selected = selection[group] === key;
-            const matchCount = key === "all"
-              ? cards.length
-              : cards.filter((card) => matches(card, { ...selection, [group]: key })).length;
-            const hasResults = matchCount > 0;
+            const selected = selection[group].has(key);
+            const next = clone(selection);
+            next[group].add(key);
+            const matchCount = cards.filter((card) => matches(card, next)).length;
             if (button.dataset.hasCountSuffix === "true" && button.dataset.baseLabel) {
               const textHost = button.querySelector("span") ?? button;
               textHost.textContent = `${button.dataset.baseLabel} (${matchCount})`;
             }
-            button.disabled = !hasResults && !selected;
+            button.disabled = !matchCount && !selected;
             button.setAttribute("aria-disabled", button.disabled ? "true" : "false");
             button.classList.toggle("is-active", selected);
             button.setAttribute("aria-pressed", selected ? "true" : "false");
@@ -348,11 +389,9 @@ const dropdownGroups = [
         const syncSecondaryChips = () => {
           if (!secondaryChipsWrap) return;
           secondaryChipsWrap.innerHTML = "";
-          const groups: Array<keyof typeof active> = ["departure", "category", "duration"];
           let rendered = 0;
-          groups.forEach((group) => {
-            if (group === quickGroup || active[group] === "all") return;
-            const label = getOptionLabel(group, active[group]);
+          groups.filter((group) => !rowGroups.includes(group)).forEach((group) => active[group].forEach((key) => {
+            const label = getOptionLabel(group, key);
             if (!label) return;
             const chip = document.createElement("button");
             chip.type = "button";
@@ -360,37 +399,35 @@ const dropdownGroups = [
             chip.setAttribute("aria-label", isEn ? `Remove ${label} filter` : `Rimuovi filtro ${label}`);
             chip.innerHTML = `<span>${label}</span><span aria-hidden="true">×</span>`;
             chip.addEventListener("click", () => {
-              active[group] = "all";
+              active[group].delete(key);
               visibleLimit = initialVisible;
               apply();
             }, options);
             secondaryChipsWrap.appendChild(chip);
             rendered += 1;
-          });
+          }));
           secondaryChipsWrap.hidden = rendered === 0;
         };
 
           const syncDropdownLabels = () => {
         dropdowns.forEach((dd) => {
-          const group = dd.dataset.dropdownGroup as keyof typeof active;
+          const group = dd.dataset.dropdownGroup as Group;
           const labelEl = dd.querySelector<HTMLElement>("[data-pill-label]");
-          const isFiltered = active[group] !== "all";
-          dd.classList.toggle("is-filtered", isFiltered);
+          const keys = [...active[group]];
+          dd.classList.toggle("is-filtered", keys.length > 0);
           if (labelEl) {
-            labelEl.textContent = isFiltered
-              ? getOptionLabel(group, active[group])
-              : (dd.dataset.defaultLabel || "");
+            labelEl.textContent = keys.length === 0
+              ? (dd.dataset.defaultLabel || "")
+              : keys.length === 1
+                ? getOptionLabel(group, keys[0])
+                : `${dd.dataset.defaultLabel} (${keys.length})`;
           }
         });
         resetInlineButtons.forEach((btn) => { btn.hidden = isAll(); });
       };
 
       const syncMobileSummary = () => {
-        const selected = [
-          active.departure !== "all" ? getOptionLabel("departure", active.departure) : "",
-          active.category !== "all" ? getOptionLabel("category", active.category) : "",
-          active.duration !== "all" ? getOptionLabel("duration", active.duration) : "",
-        ].filter(Boolean);
+        const selected = groups.flatMap((group) => [...active[group]].map((key) => getOptionLabel(group, key)));
         const activeCount = selected.length;
         if (summary) summary.textContent = selected.join(" · ") || this.dataset.mobileAllSummary || "";
         if (countBadge) {
@@ -421,13 +458,6 @@ const dropdownGroups = [
       };
 
       const apply = () => {
-        if (active.duration !== "all" && !cards.some((card) => matches(card))) {
-          active.duration = "all";
-        }
-        if (active.category !== "all" && !cards.some((card) => matches(card))) {
-          active.category = "all";
-        }
-
         sortCards();
 
         let matchCount = 0;
@@ -444,8 +474,7 @@ const dropdownGroups = [
         });
 
         syncButtons(active);
-        const quickWrap = this.querySelector<HTMLElement>(".mobile-quick-filters");
-        if (quickWrap && quickGroup && active[quickGroup] !== "all") quickWrap.scrollLeft = 0;
+        syncApplyLabel(active);
         syncDropdownLabels();
         syncMobileSummary();
         syncSecondaryChips();
@@ -488,25 +517,23 @@ const dropdownGroups = [
       buttons.forEach((button) => {
         button.addEventListener("click", () => {
           if (button.disabled) return;
-          const group = button.dataset.filterGroup as keyof typeof active;
+          const group = button.dataset.filterGroup as Group;
           const key = button.dataset.filterKey || "all";
           if (button.dataset.filterVariant === "sheet") {
-              draft[group] = draft[group] === key ? "all" : key;
-              syncButtons(draft, "sheet");
-              return;
-            }
-            active[group] = active[group] === key ? "all" : key;
+            toggle(draft, group, key);
+            syncButtons(draft, "sheet");
+            return;
+          }
+          toggle(active, group, key);
           visibleLimit = initialVisible;
-          closeOtherDropdowns();
+          // Il menu resta aperto per scegliere più voci.
           apply();
         }, options);
       });
 
       resetInlineButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
-          active.departure = "all";
-          active.category = "all";
-          active.duration = "all";
+          active = empty();
           visibleLimit = initialVisible;
           closeOtherDropdowns();
           apply();
@@ -520,7 +547,7 @@ const dropdownGroups = [
 
       openButton?.addEventListener("click", () => {
         if (!dialog) return;
-        draft = { ...active };
+        draft = clone(active);
         syncButtons(draft, "sheet");
         dialog.showModal();
         openButton.setAttribute("aria-expanded", "true");
@@ -528,7 +555,7 @@ const dropdownGroups = [
 
       closeButton?.addEventListener("click", () => dialog?.close(), options);
       dialog?.addEventListener("close", () => {
-        draft = { ...active };
+        draft = clone(active);
         syncButtons(active, "sheet");
         openButton?.setAttribute("aria-expanded", "false");
       }, options);
@@ -537,14 +564,12 @@ const dropdownGroups = [
       }, options);
 
       resetButton?.addEventListener("click", () => {
-        draft = { departure: "all", category: "all", duration: "all" };
+        draft = empty();
         syncButtons(draft, "sheet");
       }, options);
 
       applyButton?.addEventListener("click", () => {
-        active.departure = draft.departure;
-        active.category = draft.category;
-        active.duration = draft.duration;
+        active = clone(draft);
         visibleLimit = initialVisible;
         apply();
         dialog?.close();
@@ -562,8 +587,9 @@ const dropdownGroups = [
           const departure = trigger.dataset.tourFilterTrigger;
           if (!category && !departure) return;
           event.preventDefault();
-          if (category) active.category = category;
-          if (departure) active.departure = departure;
+          active = empty();
+          if (category) active.category.add(category);
+          if (departure) active.departure.add(departure);
           visibleLimit = initialVisible;
           apply();
           if (location.hash !== "#esperienze") history.pushState(null, "", "#esperienze");
@@ -668,5 +694,7 @@ const dropdownGroups = [
       .has-mobile-sheet .mobile-filter-dialog[open] { animation: filter-sheet-enter .18s ease-out; }
       @keyframes filter-sheet-enter { from { transform: translateY(1rem); opacity: .85; } to { transform: translateY(0); opacity: 1; } }
     }
-    </style>
+      .filter-row-label { flex: 1 0 100%; margin: .2rem 0 -.2rem; color: var(--ink-soft); font-size: .78rem; font-weight: 650; }
+  .filter-row-label + .mobile-quick-filters { flex-basis: 100% !important; }
+</style>
     
