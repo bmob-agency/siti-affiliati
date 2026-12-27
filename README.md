@@ -14,13 +14,25 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.11.0: pill «Barca a motore» e tipo di barca
+
+Senza questa voce motonavi, motoscafi, battelli, yacht a motore e gozzi spariscono appena si filtra per tipo.
+
+1. Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`): `motore` è già tra le chiavi che si sommano (una **o** l’altra).
+2. Aggiungi l’opzione in `categoryOptions`, dopo «Barca a vela»: `{ key: "motore", label: "Barca a motore" }` (EN `"Motorboat"`). Sulle card il tag è `category-motore`.
+3. **Ogni tour deve avere un tipo di barca.** Il titolo spesso non lo dice («tour in barca»): leggi descrizione, tappe e inclusioni, nei casi dubbi guarda la foto, e salva il tipo in un unico file dati che prevale sul titolo.
+4. Nelle traduzioni «giro in barca a vela» compare anche per battelli a motore: da solo non basta per assegnare `vela`.
+5. Aggiungi al controllo del sito un errore se una card non ha nessun tag di tipo.
+
+> Aggiorna `@workspace/landing-ui` alla 1.11.0 e applica «Novità 1.11.0» del README: classifica a mano il tipo di barca di tutti i tour, aggiungi la pill «Barca a motore» e controlla conteggi e pagine per tipo di barca in IT e EN.
+
 ## Novità 1.10.0: filtri a scelta multipla e soste
 
 1. Aggiorna il pacchetto (`pnpm update @workspace/landing-ui`).
 2. La scelta multipla è automatica. Rimuovi le copie locali del filtro e i controlli QA che si aspettano una sola voce attiva per gruppo.
 3. Facoltativo: aggiungi le soste seguendo «Filtri a scelta multipla e soste».
 
-**Cambio di comportamento:** se il sito ha chiavi di barca diverse da `gommone`, `catamarano`, `vela`, `gozzo`, `yacht`, `motoscafo`, `motonave`, `barca`, passale in `anyOfCategories`; altrimenti due tipi di barca selezionati insieme non danno risultati.
+**Cambio di comportamento:** se il sito ha chiavi di barca diverse da `gommone`, `catamarano`, `vela`, `motore`, `gozzo`, `yacht`, `motoscafo`, `motonave`, `barca`, passale in `anyOfCategories`; altrimenti due tipi di barca selezionati insieme non danno risultati.
 
 ## Filtri a scelta multipla e soste
 
@@ -323,7 +335,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.5.2, 1.6.0, 1.7.0, 1.8.0, 1.9.0 e 1.10.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.5.2, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0 e 1.11.0 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui
