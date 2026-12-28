@@ -137,6 +137,7 @@ export interface DestinationContextConfig {
   id?: string;
   title: string;
   intro?: string;
+  /** @deprecated Compatibility for existing sites; omit from new templates. */
   facts?: readonly { label: string; value: string; icon?: "pin" | "unesco" | "compass" | "waves" | "shield" }[];
   map?: {
     ariaLabel: string;
@@ -156,6 +157,7 @@ export interface DestinationContextConfig {
       dy?: number;
     }[];
   };
+  /** @deprecated Compatibility for existing sites; omit from new templates. */
   photo?: {
     src: string;
     srcSet?: string;
@@ -289,7 +291,7 @@ export interface Destination {
   faq: { title: string; items: { question: string; answer: string }[] };
   /** Facoltativo: schema visivo della rotta costiera / porti di imbarco. */
   coastalMap?: CoastalMapConfig | null;
-  /** Facoltativo: contesto geografico e culturale della destinazione (dove si trova e perché è famosa). */
+  /** Facoltativo: contesto geografico e culturale; il template predefinito non include fascia di dati né foto panoramica. */
   destinationContext?: DestinationContextConfig | null;
   /** Facoltativo: località aggregate da cui partono le attività. */
   departures?: DepartureLocationsConfig | null;
@@ -413,7 +415,7 @@ export const destination: Destination = {
     ctaUrl: "",
   },
   experiencesTitle: "Categorie da esplorare",
-  /** Facoltativo: attiva la sezione "Dove si trova e perché visitare" (intro SEO/LLM, 4 facts, mappa neutra SVG, foto verificata e schede con icone). */
+  /** Facoltativo: attiva il contesto geografico con testo e card storia; mappa opzionale, senza fascia di dati né foto panoramica nel template. */
   destinationContext: null,
   departures: null,
   planningSections: null,

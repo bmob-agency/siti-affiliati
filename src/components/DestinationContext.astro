@@ -56,8 +56,10 @@ interface Props {
   id?: string;
   title: string;
   intro?: string;
+  /** @deprecated Retained for existing sites; omit from new landing templates. */
   facts?: readonly ContextFact[];
   map?: ContextMap;
+  /** @deprecated Retained for existing sites; omit from new landing templates. */
   photo?: ContextPhoto;
   basePath?: string;
   moreLabel?: string;
