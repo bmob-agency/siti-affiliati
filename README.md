@@ -14,6 +14,10 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.14.2: confronto tra tipi nelle domande sui prezzi
+
+`priceFaqs` nomina il tipo meno caro solo se i tipi a confronto sono almeno due e il suo prezzo tipico non supera quello di tutti i tour. Prima, con un solo tipo, poteva definire «la scelta più economica» una formula più cara della media. Basta aggiornare il pacchetto (`pnpm update @workspace/landing-ui`); i siti che passano un array `faqs` scritto a mano devono controllare la frase a mano.
+
 ## Novità 1.14.1: larghezza di pagina prezzi e sintesi
 
 La pagina prezzi (`PriceReport`) e la sintesi in home (`PriceSummary`) occupavano tutta la larghezza dello schermo: ora seguono il contenitore del sito (`--max`, 1180 px). Basta aggiornare il pacchetto (`pnpm update @workspace/landing-ui`) e **rimuovere** eventuali contenitori `.wrap` aggiunti dal sito attorno a `PriceSummary`.
@@ -474,7 +478,7 @@ pnpm run build && pnpm run qa && pnpm run typecheck
 
 ## Pubblicazione di nuovi aggiornamenti dal monorepo
 
-> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.5.2, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0 e 1.14.1 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
+> **Attenzione:** le versioni 1.1.92, 1.2.0, 1.2.1, 1.2.2, 1.2.3, 1.2.4, 1.2.5, 1.2.6, 1.2.7, 1.2.8, 1.2.9, 1.2.10, 1.2.11, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.5.2, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0, 1.12.0, 1.13.0, 1.14.0, 1.14.1 e 1.14.2 sono state modificate direttamente in questo repository. Prima di pubblicare dal monorepo, riportarvi queste modifiche, compreso il nuovo ordine della home con 8 tour iniziali, altrimenti verranno sovrascritte.
 
 ```bash
 pnpm run publish:landing-ui

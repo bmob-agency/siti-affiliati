@@ -91,7 +91,9 @@ export function priceFaqs(
   const { all, group, half, full, budget, underBudget, person, tours } = stats;
   if (!all.count) return [];
   const cheapestTour = [...person].sort((a, b) => a.price! - b.price!)[0];
-  const cheapestType = [...stats.types].filter((t) => t.ask).sort((a, b) => a.median - b.median)[0];
+  // «Il meno caro» è un confronto: servono almeno due tipi, e il primo deve stare sotto il prezzo tipico di tutti i tour.
+  const compared = stats.types.filter((t) => t.ask).sort((a, b) => a.median - b.median);
+  const cheapestType = compared.length > 1 && compared[0].median <= all.median ? compared[0] : undefined;
   const list: { q: string; a: string }[] = [];
   const add = (q: string, a: string) => list.push({ q, a });
 
@@ -102,8 +104,8 @@ export function priceFaqs(
       : `Nel ${year} le escursioni in barca ${place.at} presenti su questo sito partono da ${eur(all.min)} a persona e di solito costano circa ${eur(all.median)}.`)
       + (cheapestType
         ? en
-          ? ` The cheapest type is “${cheapestType.label}”, usually around ${eur(cheapestType.median)} per person.`
-          : ` La scelta più economica è «${cheapestType.label}», in genere intorno a ${eur(cheapestType.median)} a persona.`
+          ? ` Of the types compared here, the cheapest is “${cheapestType.label}”, usually around ${eur(cheapestType.median)} per person.`
+          : ` Tra i tipi confrontati qui, il meno caro è «${cheapestType.label}», in genere intorno a ${eur(cheapestType.median)} a persona.`
         : ""),
   );
   add(
