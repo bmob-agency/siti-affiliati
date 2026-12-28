@@ -59,7 +59,7 @@ La direzione visiva segue la landing aggiornata: **sfondi bianchi, testo scuro, 
 La procedura completa, anche per i siti esistenti, è nel README della libreria, sezione «Aggiornare un sito affiliato».
 
 - **Dove si trova** (`destinationContext.items`): per le card storia aggiungere a **tutti** gli items `image` (con `alt`) e, se sostenuto dal testo, `big`; `title` resta completo e descrittivo.
-- **Quale escursione scegliere?** (`tourChooser`): configurare in IT e EN le partenze e le priorità editoriali; ogni priorità indica da uno a tre ID presenti in `staticTours`. La sezione appare solo se almeno una combinazione ha risultati verificati.
+- **Quale escursione scegliere?** (`tourChooser`): usare un titolo senza icone decorative e configurare in IT e EN le partenze e le priorità editoriali; ogni priorità indica da uno a tre ID presenti in `staticTours`. La sezione appare solo se almeno una combinazione ha risultati verificati.
 - **Link interni:** `link: { href, label }` negli items di «Dove si trova» e «Cosa vedere», solo verso pagine esistenti, pertinenti e nella stessa lingua.
 - **Tipologie:** foto tutte diverse e pertinenti.
 - **Guide** (`GuideMagazine`): solo se esistono pagine guida reali; in quel caso creare l’indice delle guide e passare `guidesHref` a `SiteHeader` (vedi «Novità 1.4.0» nel README principale).
@@ -131,7 +131,7 @@ Personalizzare **`src/config/destination.ts`**:
 | `cardImage`, `experiences[].image` | Segnaposto predefinito e immagine facoltativa per singola esperienza; `kind`, `path`, `alt`, `source` |
 | `experiences` | Da 3 a 6 alternative, con ID univoci |
 | `staticTours` | Schede tour verificate; `categoryKey` collega ogni tour alla tipologia configurata |
-| `tourChooser` | Titolo, partenze e priorità; ogni priorità ordina gli ID dei tour statici verificati da mostrare |
+| `tourChooser` | Titolo senza icone decorative, partenze e priorità; ogni priorità ordina gli ID dei tour statici verificati da mostrare |
 | `tourTypes` | Titolo sezione, etichette dei filtri e da 3 a 6 card tipologia con foto, descrizione e URL HTTPS |
 | `tourFilters` | Filtro per località di partenza e impostazioni «Mostra altri» |
 | `operators` | Titolo, testo, etichetta del conteggio e lista vuota finché i fornitori non sono verificati |
@@ -150,7 +150,7 @@ La sezione `operators` è facoltativa; `sights` (“Cosa vedere”) è obbligato
 
 Quando `tourTypes` è configurato, ogni `staticTours[].categoryKey` deve corrispondere a una categoria e ogni categoria deve avere almeno un tour verificato. Il template calcola i conteggi dalle schede, filtra i tour combinando partenza e tipologia e deseleziona la tipologia se non ci sono risultati per la partenza scelta. Le card delle tipologie restano fuori dalla pagina predefinita finché non sono configurate; nessun link o tour del pilota viene ereditato.
 
-Quando `tourChooser` è configurato, il template accetta solo ID presenti in `staticTours`, tag di partenza esistenti e combinazioni con almeno un risultato. Prezzi, foto, valutazioni e link vengono presi dalle schede statiche verificate; senza questa configurazione la sezione resta assente.
+Quando `tourChooser` è configurato, il template accetta solo ID presenti in `staticTours`, tag di partenza esistenti e combinazioni con almeno un risultato. Prezzi, foto, valutazioni e link vengono presi dalle schede statiche verificate; senza questa configurazione la sezione resta assente. Il componente rimuove l’eventuale emoji lampadina iniziale dal titolo per uniformare i siti già configurati.
 
 I controlli bloccano la compilazione se il numero di esperienze non è tra 3 e 6, se gli ID sono duplicati o se si tenta di abilitare l'indicizzazione con il dominio `.invalid`. Questo non sostituisce una revisione editoriale dei placeholder.
 
