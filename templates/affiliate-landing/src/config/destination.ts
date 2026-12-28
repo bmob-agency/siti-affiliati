@@ -88,6 +88,23 @@ export interface TourTypesConfig {
   categories: readonly TourTypeCategoryConfig[];
 }
 
+export interface TourChooserConfig {
+  title: string;
+  intro?: string;
+  departures: readonly {
+    key: string;
+    label: string;
+    link: { href: string; label: string };
+  }[];
+  priorities: readonly {
+    key: string;
+    label: string;
+    note: string;
+    /** Fino a tre ID di tour verificati, ordinati dal più pertinente. */
+    tourIds: readonly string[];
+  }[];
+}
+
 export interface SightImage {
   src: string;
   srcSet?: string;
@@ -303,6 +320,8 @@ export interface Destination {
   tourFilters?: TourFilterConfig | null;
   /** Facoltativo: card delle tipologie sopra le esperienze statiche e relativo filtro combinato. */
   tourTypes?: TourTypesConfig | null;
+  /** Facoltativo: suggerimenti per partenza e priorità, basati su tour statici verificati. */
+  tourChooser?: TourChooserConfig | null;
   /** Facoltativo: configurare solo con testi, foto e collegamento approvati per il nuovo sito; nei testi del banner finale non inserire riferimenti a GetYourGuide o GYG. */
   finalCta: {
     title: string;
@@ -437,6 +456,7 @@ export const destination: Destination = {
     { id: "categoria-3", title: "[Categoria 3]", description: "[Descrizione generale della categoria, non di un tour fittizio.]", suitableFor: "[Profilo del viaggiatore]", toCheck: "[Restrizioni e condizioni da controllare]" },
   ],
   staticTours: [],
+  tourChooser: null,
   operators: {
     title: "[Operatori delle esperienze]",
     intro: "[Descrivere in modo neutro gli operatori inclusi nella selezione.]",
@@ -568,6 +588,7 @@ export const destinationEn: Destination = {
     { id: "categoria-3", title: "[Category 3]", description: "[General category description, not a fictional tour.]", suitableFor: "[Traveler profile]", toCheck: "[Restrictions and terms to verify]" },
   ],
   staticTours: [],
+  tourChooser: null,
   operators: {
     title: "[Experience operators]",
     intro: "[Describe the included operators neutrally.]",
@@ -654,7 +675,7 @@ for (const entry of [destination, destinationEn]) {
   if (new Set(entry.experiences.map((item) => item.id)).size !== entry.experiences.length) {
     throw new Error(`Gli identificativi delle esperienze devono essere univoci (${entry.language}).`);
   }
-  const reservedSectionIds = new Set(["tipologie", "esperienze", "operatori", "itinerari", "faq", "partner"]);
+  const reservedSectionIds = new Set(["tipologie", "esperienze", "quale-barca", "operatori", "itinerari", "faq", "partner"]);
   const configuredSectionIds = [
     ...(entry.departures ? [entry.departures.id ?? "partenza"] : []),
     ...(entry.destinationContext ? [entry.destinationContext.id ?? "territorio"] : []),
@@ -763,6 +784,44 @@ for (const entry of [destination, destinationEn]) {
     }
     if (!tour.departureTags.length || tour.departureTags.some((tag) => !tag.key.trim() || !tag.label.trim() || /\s/.test(tag.key))) {
       throw new Error(`Ogni tour deve avere tag di partenza con chiave e nome validi (${entry.language}).`);
+    }
+  }
+  if (entry.tourChooser) {
+    const chooser = entry.tourChooser;
+    if (!tours.length) {
+      throw new Error(`TourChooser richiede tour statici verificati (${entry.language}).`);
+    }
+    if (!chooser.title.trim() || !chooser.departures.length || !chooser.priorities.length) {
+      throw new Error(`TourChooser richiede titolo, partenze e priorità (${entry.language}).`);
+    }
+    const departureKeys = new Set<string>();
+    for (const departure of chooser.departures) {
+      if (!departure.key.trim() || departure.key.includes(" ") || departureKeys.has(departure.key) || !departure.label.trim() || !departure.link.href.trim() || !departure.link.label.trim()) {
+        throw new Error(`Partenza non valida o duplicata in TourChooser (${entry.language}).`);
+      }
+      departureKeys.add(departure.key);
+      if (!tours.some((tour) => tour.departureTags.some((tag) => tag.key === departure.key))) {
+        throw new Error(`La partenza ${departure.key} non ha tour verificati in TourChooser (${entry.language}).`);
+      }
+    }
+    const priorityKeys = new Set<string>();
+    const tourById = new Map(tours.map((tour) => [tour.id, tour]));
+    for (const priority of chooser.priorities) {
+      if (!priority.key.trim() || priority.key.includes(" ") || priorityKeys.has(priority.key) || !priority.label.trim() || !priority.note.trim() || priority.tourIds.length < 1 || priority.tourIds.length > 3) {
+        throw new Error(`Priorità non valida o duplicata in TourChooser (${entry.language}).`);
+      }
+      priorityKeys.add(priority.key);
+      if (new Set(priority.tourIds).size !== priority.tourIds.length || priority.tourIds.some((id) => !tourById.has(id))) {
+        throw new Error(`Tour non validi o duplicati nella priorità ${priority.key} (${entry.language}).`);
+      }
+    }
+    const hasSelectableTour = chooser.departures.some((departure) =>
+      chooser.priorities.some((priority) =>
+        priority.tourIds.some((id) => tourById.get(id)?.departureTags.some((tag) => tag.key === departure.key)),
+      ),
+    );
+    if (!hasSelectableTour) {
+      throw new Error(`TourChooser non ha combinazioni partenza/priorità disponibili (${entry.language}).`);
     }
   }
 }
