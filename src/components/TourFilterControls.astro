@@ -629,12 +629,13 @@ const dropdownGroups = [
   .filter-reset-inline { display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; padding: .4rem .75rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); font: 600 .86rem/1.2 var(--font-body); cursor: pointer; }
   .filter-reset-inline[hidden] { display: none; }
   .filter-reset-inline:hover, .filter-reset-inline:focus-visible { color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
-  .tour-filter-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-top: .95rem; padding-top: .75rem; border-top: 1px solid var(--line-soft); }
-  .tour-results-count { margin: 0; color: var(--ink); font: 600 .9rem/1.3 var(--font-body); }
-  .tour-sort-control { display: inline-flex; align-items: center; gap: .45rem; color: var(--ink-soft); font-size: .88rem; }
+  .tour-filter-meta { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-top: .95rem; padding-top: .75rem; border-top: 1px solid var(--line-soft); }
+  /* `width: auto` resiste alle regole del sito come `main p { width: 100% }`. */
+  .tour-results-count { flex: none; width: auto; white-space: nowrap; margin: 0; color: var(--ink); font: 600 .9rem/1.3 var(--font-body); }
+  .tour-sort-control { min-width: 0; display: inline-flex; align-items: center; gap: .45rem; color: var(--ink-soft); font-size: .88rem; }
   .tour-sort-label { white-space: nowrap; }
-  .tour-sort-select-wrap { position: relative; display: inline-flex; align-items: center; }
-  .tour-sort-select { appearance: none; min-height: 36px; padding: .35rem 1.75rem .35rem .5rem; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); font: 600 .88rem/1.2 var(--font-body); cursor: pointer; }
+  .tour-sort-select-wrap { min-width: 0; position: relative; display: inline-flex; align-items: center; }
+  .tour-sort-select { min-width: 0; max-width: 100%; text-overflow: ellipsis; appearance: none; min-height: 36px; padding: .35rem 1.75rem .35rem .5rem; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ink); font: 600 .88rem/1.2 var(--font-body); cursor: pointer; }
   .tour-sort-select:hover, .tour-sort-select:focus-visible { border-color: var(--line); background: var(--card); }
   .tour-sort-select:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
   .tour-sort-chevron { position: absolute; right: .4rem; pointer-events: none; color: var(--ink-soft); }
