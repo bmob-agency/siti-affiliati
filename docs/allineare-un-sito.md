@@ -1,4 +1,4 @@
-# Allineare un sito affiliato (versione 1.27.x)
+# Allineare un sito affiliato (versione 1.28.x)
 
 ## 1. Prima di iniziare
 - Leggi le istruzioni del sito (`replit.md`) e annota la versione installata del pacchetto.
@@ -10,7 +10,7 @@
 
 ```bash
 pnpm add "@workspace/landing-ui@github:bmob-agency/siti-affiliati"
-grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.27.x
+grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.28.x
 ```
 
 ## 3. Modifiche, nell’ordine

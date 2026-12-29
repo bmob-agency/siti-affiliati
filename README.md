@@ -26,6 +26,10 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.28.0
+
+`DestinationSights boxed` con `kicker` e `price`: nell’archivio dei luoghi ogni card è un unico riquadro cliccabile.
+
 ## Novità 1.27.3
 
 Solo istruzioni: passi ed esempio di codice per l’archivio dei luoghi; chiarito che un tour si collega a un luogo solo se la scheda lo nomina.
