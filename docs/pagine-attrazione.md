@@ -71,7 +71,7 @@ Usa `AttractionPageContent` con `story` e `faq`, `TourFilterControls` nello slot
 
 ## Richiesta pronta da incollare
 
-> Aggiorna `@workspace/landing-ui` e segui `docs/pagine-attrazione.md`. Analizza tutto il JSON dei listing, proponimi i luoghi con il numero di tour, poi crea o correggi tutte le pagine attrazione in italiano e inglese. Controllale tutte e dimmi se sono già pubblicate.
+> Aggiorna `@workspace/landing-ui` e segui `docs/pagine-attrazione.md`. Analizza tutto il JSON dei listing, proponimi i luoghi con il numero di tour, poi crea o correggi tutte le pagine attrazione in italiano e inglese. Se sono almeno quattro, crea anche l’archivio dei luoghi. Controllale tutte e dimmi se sono già pubblicate.
 
 ## Archivio dei luoghi (`/attrazioni/`, `/en/attractions/`)
 
@@ -111,7 +111,7 @@ Title: «Cosa vedere in barca a {destinazione}: {tipi di luogo}». H1: «Cosa ve
 
 ### Esempio
 
-`rows` è l’elenco dei luoghi con i dati già calcolati; `t(it, en)` sceglie la lingua; `money` è `formatEuro`.
+È lo schema del componente del sito (passo 3), da mettere dentro il suo layout. Il frontmatter deve definire le variabili usate: `rows` (luoghi con i dati già calcolati), `choices`, `faqs`, i testi, `ctaImage`, `labels` (le etichette della mappa già usate in home) e `t(it, en)`, che sceglie la lingua.
 
 ```astro
 ---
@@ -178,6 +178,10 @@ Collegamenti:
 ```
 
 Controlla il menu a 320 px e tra 900 e 1180 px: con sette voci non deve esserci testo sovrapposto.
+
+Prezzi e durate:
+- `from` è il prezzo più basso **a persona** tra i tour collegati. Se un luogo ha solo tour con prezzo per gruppo, ometti `price` sulla card, scrivi nella tabella «… a gruppo» e nel consiglio passa `perGroup: true`.
+- In inglese i decimali della durata usano il punto («3.5 hours»).
 
 Regole:
 - **Un tour conta per un luogo solo se titolo, descrizione, punti salienti o itinerario lo nominano.** Le etichette geografiche della fonte non bastano: un tramonto di 2 ore può risultare collegato a luoghi dove non arriva. Controlla prima di calcolare prezzi e durate.

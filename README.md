@@ -22,9 +22,17 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 
 ## Aggiornamento all’ultima versione
 
+`pnpm update` non sposta una dipendenza fissata a un commit. Usa:
+
 ```bash
-pnpm update @workspace/landing-ui
+pnpm add "@workspace/landing-ui@github:bmob-agency/siti-affiliati"
 ```
+
+Poi segui docs/allineare-un-sito.md.
+
+## Novità 1.28.1
+
+Solo istruzioni: comando di aggiornamento corretto, esempio dell’archivio compilato e chiarito, casi senza prezzo a persona.
 
 ## Novità 1.28.0
 
