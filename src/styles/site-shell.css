@@ -621,6 +621,11 @@
     .mobile-icon-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.14rem; min-height: 44px; padding: 0.2rem 0.1rem; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font-family: inherit; text-decoration: none; font-size: 0.66rem; font-weight: 550; letter-spacing: 0.01em; line-height: 1.08; white-space: nowrap; cursor: pointer; transition: color 0.15s ease, background-color 0.15s ease; }
     .mobile-icon-item:hover, .mobile-icon-item:focus-visible, .mobile-icon-item.is-active { color: var(--link); background: var(--paper-2); }
     .mobile-icon-item--brand { color: var(--link); font-weight: 650; }
+    /* Con sei voci, sugli schermi molto stretti le etichette non devono toccarsi. */
+    @media (max-width: 374px) {
+      .mobile-icon-bar { gap: 0.05rem; }
+      .mobile-icon-bar .mobile-icon-item { min-width: 0; padding-inline: 0; font-size: 0.56rem; letter-spacing: -0.02em; }
+    }
     .mobile-brand-icon { display: block; width: 20px; height: 20px; object-fit: contain; }
     }
     .mobile-nav-sheet { box-sizing: border-box; position: fixed; inset: auto 0 0 0; margin: 0; padding: 0; width: 100%; max-width: 100%; max-height: 82vh; max-height: 82dvh; border: 0; border-radius: 20px 20px 0 0; background: var(--card); color: var(--ink); box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.18); overflow: hidden; }
