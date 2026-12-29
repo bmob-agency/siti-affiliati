@@ -18,13 +18,13 @@ pnpm update @workspace/landing-ui
 
 Le pagine POI aprono con link di ritorno e H1 compatto; il primo contenuto dopo il titolo è la griglia dei tour associati. Non inserire prima della griglia una foto hero, una descrizione introduttiva o un H2 che ripeta il titolo. In questo modo la prima riga di listing resta visibile senza perdere i contenuti editoriali.
 
-`AttractionPageContent.astro` rendeva gli slot nell’ordine `associated-listings`, `attraction-media` (facoltativo), descrizione. Dalla versione 1.18.0 «Altre attrazioni» e i consigli sono inseriti tra i listing e il contenuto editoriale. Inserisci la foto rappresentativa nello slot `attraction-media`; la sintesi e l’approfondimento restano dopo i listing. Mantieni il testo alternativo e i crediti della foto.
+`AttractionPageContent.astro` rendeva gli slot nell’ordine `associated-listings`, `attraction-media` (facoltativo), descrizione. Dalla versione 1.18.0 «Altre attrazioni» e le card sul motivo della visita seguono i listing. Inserisci la foto rappresentativa nello slot `attraction-media` solo quando serve; la sintesi e l’approfondimento restano dopo i listing.
 
-## Novità 1.18.0: consigli POI e fonti visibili facoltative
+## Novità 1.18.0: card POI, fonti facoltative e testo aperto
 
-`AttractionPageContent.astro` mostra l’ordine `associated-listings` → «Altre attrazioni» → `tips` (se forniti) → `attraction-media` (se fornito) → descrizione. In questo modo le attrazioni correlate seguono i tour associati invece di finire dopo il testo editoriale.
+`AttractionPageContent.astro` mostra l’ordine `associated-listings` → «Altre attrazioni» → `reasons` (se forniti) → `attraction-media` (se fornito) → descrizione. Le card `reasons={{ heading, items: [{ title, text }] }}` spiegano con fatti verificati perché vedere quel POI; non inserire consigli generici per riempire la pagina.
 
-La prop facoltativa `tips={{ heading, items: [{ title, text }] }}` aggiunge una sezione di consigli localizzati. Passa indicazioni pratiche specifiche e verificabili; il componente non genera copy automatico. La prop `showSources` è `true` per impostazione predefinita. Impostala a `false` quando si vogliono mantenere le fonti nei dati editoriali per la verifica e i file LLM, ma non mostrare i relativi link nella pagina.
+La prop `showSources` è `true` per impostazione predefinita. Impostala a `false` per conservare le fonti verificate nei dati e nei file LLM senza mostrare i link nella pagina. `descriptionExpandable` è `true` per impostazione predefinita; impostala a `false` per lasciare l’approfondimento aperto come testo normale, senza accordion.
 
 ```astro
 <AttractionPageContent ...>
@@ -61,11 +61,12 @@ const matchingTours = tours.filter((tour) => tour.poiIds.includes(poi.id));
   associatedToursCount={matchingTours.length}
   relatedTitle="Altre attrazioni"
   relatedAttractions={relatedPois}
-  tips={{
-    heading: "Consigli per scegliere un’escursione",
-    items: [{ title: "Verifica le soste", text: "Controlla il programma specifico." }],
+  reasons={{
+    heading: "Perché vedere questa attrazione",
+    items: [{ title: "Falesie sul mare", text: "Il promontorio supera i 180 metri." }],
   }}
   showSources={false}
+  descriptionExpandable={false}
   description={{
     id: `descrizione-${poi.slug}`,
     heading: `Cosa sapere su ${poi.name}`,

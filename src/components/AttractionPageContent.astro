@@ -29,7 +29,7 @@ interface AttractionDescription {
   sourcesLabel: string;
 }
 
-interface AttractionTip {
+interface AttractionReason {
   title: string;
   text: string;
 }
@@ -39,11 +39,12 @@ interface Props {
   associatedToursCount: number;
   relatedTitle: string;
   relatedAttractions: readonly RelatedAttraction[];
-  tips?: {
+  reasons?: {
     heading: string;
-    items: readonly AttractionTip[];
+    items: readonly AttractionReason[];
   };
   showSources?: boolean;
+  descriptionExpandable?: boolean;
   basePath?: string;
 }
 
@@ -52,8 +53,9 @@ const {
   associatedToursCount,
   relatedTitle,
   relatedAttractions,
-  tips,
+  reasons,
   showSources = true,
+  descriptionExpandable = true,
   basePath = "/",
 } = Astro.props;
 
@@ -72,8 +74,8 @@ if (!description.paragraphs.length || description.paragraphs.some((paragraph) =>
 if (!description.sources.length) {
   throw new Error("La descrizione dell’attrazione richiede almeno una fonte ufficiale.");
 }
-if (tips && (!tips.heading.trim() || !tips.items.length || tips.items.some((tip) => !tip.title.trim() || !tip.text.trim()))) {
-  throw new Error("I consigli dell’attrazione richiedono titolo, intestazione e testi non vuoti.");
+if (reasons && (!reasons.heading.trim() || !reasons.items.length || reasons.items.some((reason) => !reason.title.trim() || !reason.text.trim()))) {
+  throw new Error("Le card sul motivo della visita richiedono titolo, intestazione e testi non vuoti.");
 }
 for (const source of description.sources) {
   if (!source.label.trim() || new URL(source.href).protocol !== "https:") {
@@ -148,14 +150,14 @@ const resolveSrcSet = (srcSet?: string) =>
   </section>
 )}
 
-{tips && (
-  <section class="attraction-tips wrap" id="attraction-tips" aria-labelledby="attraction-tips-heading">
-    <h2 id="attraction-tips-heading">{tips.heading}</h2>
-    <ul class="attraction-tips-grid">
-      {tips.items.map((tip) => (
-        <li class="attraction-tip-card">
-          <h3>{tip.title}</h3>
-          <p>{tip.text}</p>
+{reasons && (
+  <section class="attraction-reasons wrap" id="why-visit" aria-labelledby="why-visit-heading">
+    <h2 id="why-visit-heading">{reasons.heading}</h2>
+    <ul class="attraction-reasons-grid">
+      {reasons.items.map((reason) => (
+        <li class="attraction-reason-card">
+          <h3>{reason.title}</h3>
+          <p>{reason.text}</p>
         </li>
       ))}
     </ul>
@@ -167,30 +169,36 @@ const resolveSrcSet = (srcSet?: string) =>
 <section class="attraction-description wrap" id={id} aria-labelledby={`${id}-heading`}>
   <h2 id={`${id}-heading`}>{description.heading}</h2>
   <p class="attraction-description-summary">{description.summary}</p>
-  <details class="attraction-description-details">
-    <summary>{description.readMoreLabel}</summary>
+  {descriptionExpandable ? (
+    <details class="attraction-description-details">
+      <summary>{description.readMoreLabel}</summary>
+      <div class="attraction-description-body">
+        {description.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        {showSources && (
+          <div class="attraction-description-sources">
+            <h3>{description.sourcesLabel}</h3>
+            <ul>
+              {description.sources.map((source) => (
+                <li>
+                  <a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </details>
+  ) : (
     <div class="attraction-description-body">
       {description.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-      {showSources && (
-        <div class="attraction-description-sources">
-          <h3>{description.sourcesLabel}</h3>
-          <ul>
-            {description.sources.map((source) => (
-              <li>
-                <a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </div>
-  </details>
+  )}
 </section>
 
 <style>
   .attraction-description,
   .related-attractions,
-  .attraction-tips {
+  .attraction-reasons {
     padding-block: clamp(1.75rem, 4vw, 2.75rem);
     border-top: 1px solid var(--line);
     scroll-margin-top: 90px;
@@ -198,7 +206,7 @@ const resolveSrcSet = (srcSet?: string) =>
 
   .attraction-description h2,
   .related-attractions h2,
-  .attraction-tips h2 {
+  .attraction-reasons h2 {
     width: 100%;
     max-width: none;
     margin: 0 0 0.9rem;
@@ -206,7 +214,7 @@ const resolveSrcSet = (srcSet?: string) =>
     line-height: 1.2;
   }
 
-  .attraction-tips-grid {
+  .attraction-reasons-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.9rem;
@@ -215,7 +223,7 @@ const resolveSrcSet = (srcSet?: string) =>
     list-style: none;
   }
 
-  .attraction-tip-card {
+  .attraction-reason-card {
     min-width: 0;
     padding: 1rem;
     border: 1px solid var(--line);
@@ -223,7 +231,7 @@ const resolveSrcSet = (srcSet?: string) =>
     background: var(--card);
   }
 
-  .attraction-tip-card h3 {
+  .attraction-reason-card h3 {
     width: 100%;
     max-width: none;
     margin: 0 0 0.5rem;
@@ -231,7 +239,7 @@ const resolveSrcSet = (srcSet?: string) =>
     line-height: 1.35;
   }
 
-  .attraction-tip-card p {
+  .attraction-reason-card p {
     width: 100%;
     max-width: none;
     margin: 0;
@@ -382,7 +390,7 @@ const resolveSrcSet = (srcSet?: string) =>
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .attraction-tips-grid {
+    .attraction-reasons-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
@@ -393,7 +401,7 @@ const resolveSrcSet = (srcSet?: string) =>
       gap: 0.5rem;
     }
 
-    .attraction-tips-grid {
+    .attraction-reasons-grid {
       grid-template-columns: minmax(0, 1fr);
       gap: 0.65rem;
     }
