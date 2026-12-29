@@ -24,7 +24,7 @@ Le pagine POI aprono con link di ritorno e H1 compatto; il primo contenuto dopo 
 
 `AttractionPageContent.astro` mostra l’ordine `associated-listings` → «Altre attrazioni» → `reasons` (se forniti) → `attraction-media` (se fornito) → descrizione → `final-cta` (se fornito). Inserisci l’invito all’azione finale nello slot `final-cta`, dopo tutto il contenuto editoriale e prima del footer; non collocarlo dentro la griglia dei listing. Le card `reasons={{ heading, items: [{ title, text, highlight? }] }}` spiegano con fatti verificati perché vedere quel POI; non inserire consigli generici per riempire la pagina.
 
-Le card `reasons` sono compatte e senza foto: tre colonne su desktop, due su tablet e una su mobile, con lo stesso bordo e lo stesso sfondo del sito. `highlight` è un dato breve e localizzato mostrato in un piccolo badge; omettilo se non aggiunge un fatto utile. Le immagini dei POI vanno nello slot separato `attraction-media`, non dentro le card `reasons`.
+Le card `reasons` sono compatte e senza foto: tre riquadri stretti su desktop e tablet, due colonne su mobile con la terza card centrata. Usano fondi grafici graduati e testo bianco; `highlight` è un dato breve e localizzato mostrato in un piccolo badge, da omettere se non aggiunge un fatto utile. Le immagini dei POI vanno nello slot separato `attraction-media`, non dentro le card `reasons`.
 
 La prop `showSources` è `true` per impostazione predefinita. Impostala a `false` per conservare le fonti verificate nei dati e nei file LLM senza mostrare i link nella pagina. `descriptionExpandable` è `true` per impostazione predefinita; impostala a `false` per lasciare l’approfondimento aperto come testo normale, senza accordion.
 
