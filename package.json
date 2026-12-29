@@ -1,6 +1,6 @@
 {
   "name": "@workspace/landing-ui",
-  "version": "1.14.2",
+  "version": "1.15.0",
   "type": "module",
   "exports": {
     "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
@@ -8,6 +8,7 @@
     "./DepartureLocations.astro": "./src/components/DepartureLocations.astro",
     "./DestinationContext.astro": "./src/components/DestinationContext.astro",
     "./DestinationSights.astro": "./src/components/DestinationSights.astro",
+    "./AttractionPageContent.astro": "./src/components/AttractionPageContent.astro",
     "./FinalActivityCta.astro": "./src/components/FinalActivityCta.astro",
     "./GuideNavigation.astro": "./src/components/GuideNavigation.astro",
     "./HeaderTourLink.astro": "./src/components/HeaderTourLink.astro",
