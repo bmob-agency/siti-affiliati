@@ -8,6 +8,8 @@ La direzione visiva segue la landing aggiornata: **sfondi bianchi, testo scuro, 
 
 > **Ambito di questo file:** descrive la base di partenza a landing singola, con affiliazione disattivata. Quando diventa un sito reale con affiliazione attiva prevalgono le regole del [README principale](../../README.md): pagine tematiche, guide, articoli e nessuna disclosure scritta a mano. I requisiti di disclosure qui sotto valgono solo per la base non ancora attivata.
 
+> **Pagine POI nei siti reali:** questa base resta una landing singola e non genera rotte di attrazione da contenuti dimostrativi. Quando un sito affiliato reale ha POI curati con tour associati verificati, creare le pagine IT/EN secondo «Novità 1.15.0: pagine per i POI curati» nel README principale e riusare `AttractionPageContent.astro`.
+
 ## Contratto del template
 
 - Doppia lingua predefinita: italiano su `/` e inglese su `/en/`, con sezioni raggiungibili tramite ancore, selettore compatto `IT / EN` nell’header (`aria-current="page"` sulla lingua attiva), tag `<link rel="alternate" hreflang>` reciproci (`it-IT`, `en`, `x-default`), `og:locale` / `og:locale:alternate`, `sitemap.xml` con `xhtml:link` e `routes.mjs` per la normalizzazione dello slash senza ereditare rotte dismesse del pilota.
@@ -34,7 +36,7 @@ La direzione visiva segue la landing aggiornata: **sfondi bianchi, testo scuro, 
 - `PlanningSections.astro` supporta `layout: "cards"` per consigli visivi: foto accreditata, etichetta breve, titolo e testo per ogni blocco. Le card si impilano su mobile; niente contatori o interazioni social fittizie.
 - Copy SEO orientato al cliente: rispondere alle domande su scelta e preparazione dell’attività con consigli diretti, titoli descrittivi e parole chiave naturali. Non elencare ciò che dichiarano i fornitori; conservare le verifiche nei dati editoriali, senza promettere servizi non confermati.
 - Se pertinente alla nuova destinazione, “Quando andare” può essere un breve blocco delle informazioni pratiche, senza una nuova pagina: verificare le indicazioni stagionali su fonti locali autorevoli, distinguere paesaggio e visita a terra dalle condizioni dell’uscita in barca e non garantire meteo, partenze o disponibilità. Non ereditare le stagioni consigliate per l’Asinara.
-- Non mostrare link esterni di approfondimento verso siti non commerciali (eccezione: le guide e gli articoli citano le fonti nel testo, vedi «Struttura di un articolo» nel README principale). Conservare le fonti nei dati editoriali e i collegamenti necessari ai crediti e alle licenze delle foto; i link commerciali si attivano solo quando approvati.
+- Non mostrare link esterni di approfondimento verso siti non commerciali, salvo le fonti ufficiali visibili nelle guide, negli articoli e nelle descrizioni dei POI curati (vedi «Novità 1.15.0» nel README principale). Conservare le fonti nei dati editoriali e i collegamenti necessari ai crediti e alle licenze delle foto; i link commerciali si attivano solo quando approvati.
 - Le partenze si presentano per località aggregate, non con una riga per tour o un elenco di indirizzi e punti d’incontro. Nel pilota: Stintino e Porto Torres. Il punto preciso si verifica nella prenotazione.
 - `DepartureLocations.astro` è il componente riutilizzabile delle partenze: riceve `title`, `intro`, `locations` e `note`, senza dati del pilota. Mette in evidenza le prime tre località (tre colonne su desktop, una su mobile) e raccoglie le altre in un gruppo apribile; le località vanno passate già ordinate per numero di tour.
 - Il titolo delle partenze mantiene la stessa tipografia degli H2 di `PlanningSections`: Outfit 600, dimensione `clamp(1.6rem, 3vw, 2.3rem)`, interlinea `1.15` e spaziatura `-.035em`, senza imporre la stessa larghezza alle sezioni.
@@ -47,7 +49,7 @@ La direzione visiva segue la landing aggiornata: **sfondi bianchi, testo scuro, 
 - `noindex, nofollow` e `Disallow: /` come impostazioni iniziali.
 - Nessun dominio definitivo configurato: `SITE_URL` usa provvisoriamente l’URL preview; impostare il dominio corretto prima della pubblicazione.
 - Tutti i testi editoriali e i metadati di destinazione si modificano in un unico file.
-- “Cosa vedere” è obbligatoria: punti di interesse con descrizioni, fonti e foto accreditate. La sezione operatori resta facoltativa.
+- “Cosa vedere” è obbligatoria: punti di interesse con descrizioni, fonti e foto accreditate. Nei siti reali, i POI selezionati e associati a listing verificati hanno una pagina bilingue; non creare pagine per ogni luogo menzionato in un itinerario. La landing singola di questa base non genera rotte POI e non contiene abbinamenti demo. La sezione operatori resta facoltativa.
 - **Ogni modifica riutilizzabile al pilota deve valere anche per questo template**, così i prossimi siti ne ereditano il comportamento senza dipendere dalla destinazione del pilota.
 - **Nessun contenuto specifico di La Maddalena o di un'altra destinazione hardcoded nei componenti.** Il contenuto specifico va esclusivamente in `src/config/destination.ts` e nei dati; i componenti restano generici.
 - **Nome e logo predefiniti derivano dalla focus keyword del sito**, impostata nella configurazione unica. Un marchio o dominio visuale diverso è ammesso solo se scelto dall’utente: documentarlo separatamente, senza cambiare implicitamente keyword, canonical o indicizzazione.
@@ -60,7 +62,7 @@ La procedura completa, anche per i siti esistenti, è nel README della libreria,
 
 - **Dove si trova** (`destinationContext.items`): per le card storia aggiungere a **tutti** gli items `image` (con `alt`) e, se sostenuto dal testo, `big`; `title` resta completo e descrittivo.
 - **Quale escursione scegliere?** (`tourChooser`): usare un titolo senza icone decorative e configurare in IT e EN le partenze e le priorità editoriali; ogni priorità indica da uno a tre ID presenti in `staticTours`. La sezione appare solo se almeno una combinazione ha risultati verificati.
-- **Link interni:** `link: { href, label }` negli items di «Dove si trova» e «Cosa vedere», solo verso pagine esistenti, pertinenti e nella stessa lingua.
+- **Link interni:** `link: { href, label }` negli items di «Dove si trova» e «Cosa vedere», solo verso pagine esistenti, pertinenti e nella stessa lingua. Per ogni POI curato di un sito reale, crea prima le pagine IT/EN richieste dal README principale e collega la card alla rotta corrispondente.
 - **Tipologie:** foto tutte diverse e pertinenti.
 - **Guide** (`GuideMagazine`): solo se esistono pagine guida reali; in quel caso creare l’indice delle guide e passare `guidesHref` a `SiteHeader` (vedi «Novità 1.4.0» nel README principale).
 
@@ -136,7 +138,7 @@ Personalizzare **`src/config/destination.ts`**:
 | `tourFilters` | Filtro per località di partenza e impostazioni «Mostra altri» |
 | `operators` | Titolo, testo, etichetta del conteggio e lista vuota finché i fornitori non sono verificati |
 | `departures` | Località aggregate, titolo, introduzione e nota sul punto d’incontro |
-| `sights` | Sezione obbligatoria: titolo con `{destinazione}`, introduzione e punti di interesse con descrizione, fonte e foto accreditata |
+| `sights` | Sezione obbligatoria: titolo con `{destinazione}`, introduzione e punti di interesse con descrizione, fonte e foto accreditata; `link` è facoltativo e va usato solo per una pagina esistente e pertinente |
 | `destinationContext` | Titolo, introduzione e card storia; mappa facoltativa. Nei nuovi siti niente fascia di dati o foto panoramica |
 | `planningSections` | Blocchi pratici e checklist; verificare trasporti, accessi e condizioni per la destinazione e la data |
 | `tourComparison` | Righe e testi della tabella: titolo, partenza, imbarcazione, durata e aree nominate, con link HTTPS facoltativi |
@@ -146,7 +148,7 @@ Personalizzare **`src/config/destination.ts`**:
 
 `SITE_URL` deve contenere soltanto l’origine HTTPS del sito, senza percorso, query o frammento. Se non è impostata, viene usato l’URL preview configurato in `seo.siteUrl`. Il percorso della landing viene aggiunto da `basePath`, così canonical, Open Graph, sitemap e configurazione Astro condividono la stessa origine e lo stesso percorso. Prima di pubblicare, impostare `SITE_URL` sul dominio definitivo.
 
-La sezione `operators` è facoltativa; `sights` (“Cosa vedere”) è obbligatoria e un elenco vuoto blocca la compilazione. La sezione è una griglia di card fotografiche con nome sulla foto e descrizione apribile. Ogni punto di interesse conserva nome, descrizione, fonte e metadati della foto: autore, fonte, licenza, dimensioni e alt. Le immagini remote Wikimedia non vengono scaricate. La configurazione fotografica attuale illustra l’Asinara: per un’altra destinazione sostituire le foto e le attribuzioni, senza presentarle come immagini dei tour. Nell’anteprima corrente, su richiesta dell’utente, i crediti non sono mostrati sotto le foto; tutti i dati restano salvati. Prima di pubblicare, definire una presentazione delle attribuzioni conforme alle licenze. I luoghi non sono tappe garantite dei tour e non richiedono pagine dedicate.
+La sezione `operators` è facoltativa; `sights` (“Cosa vedere”) è obbligatoria e un elenco vuoto blocca la compilazione. La sezione è una griglia di card fotografiche con nome sulla foto e descrizione apribile. Ogni punto di interesse conserva nome, descrizione, fonte e metadati della foto: autore, fonte, licenza, dimensioni e alt. Le immagini remote Wikimedia non vengono scaricate. La configurazione fotografica attuale illustra l’Asinara: per un’altra destinazione sostituire le foto e le attribuzioni, senza presentarle come immagini dei tour. Nell’anteprima corrente, su richiesta dell’utente, i crediti non sono mostrati sotto le foto; tutti i dati restano salvati. Prima di pubblicare, definire una presentazione delle attribuzioni conforme alle licenze. I luoghi non sono tappe garantite dei tour. Nei siti reali, selezionare come POI curati solo i luoghi con descrizione verificabile e almeno un listing associato; ogni POI curato ha una pagina IT/EN con `AttractionPageContent.astro`, listing associati e link alle altre attrazioni. I luoghi citati incidentalmente non ricevono una pagina. Le fonti ufficiali vanno mostrate nell’approfondimento apribile; la landing singola di questa base non crea tali rotte.
 
 Quando `tourTypes` è configurato, ogni `staticTours[].categoryKey` deve corrispondere a una categoria e ogni categoria deve avere almeno un tour verificato. Il template calcola i conteggi dalle schede, filtra i tour combinando partenza e tipologia e deseleziona la tipologia se non ci sono risultati per la partenza scelta. Le card delle tipologie restano fuori dalla pagina predefinita finché non sono configurate; nessun link o tour del pilota viene ereditato.
 
@@ -299,6 +301,7 @@ Il template imposta `build.inlineStylesheets: "always"` in `astro.config.ts`: As
 - [ ] Norme locali e informazioni logistiche verificate con fonte e data quando applicabili.
 - [ ] Nessuna immagine generata con AI: segnaposto neutri dichiarati oppure foto autentiche con fonte, autore, licenza e testo alternativo.
 - [ ] “Cosa vedere” presente, con titolo e introduzione a tutta larghezza e testi delle card fuori dalle immagini; luoghi non presentati come tappe garantite.
+- [ ] Se il progetto è un sito affiliato reale con rotte POI: una pagina IT e una EN per ogni POI curato con almeno un listing verificato; card e link interni puntano alla lingua corretta, i listing associati sono pertinenti e le altre attrazioni sono collegate. Nessuna pagina per luoghi citati solo incidentalmente.
 - [ ] Crediti non reinseriti automaticamente nell’anteprima; metadati conservati e attribuzioni conformi organizzate prima della pubblicazione.
 
 ### SEO e accessibilità
@@ -306,7 +309,7 @@ Il template imposta `build.inlineStylesheets: "always"` in `astro.config.ts`: As
 - [ ] Title e description unici; un solo H1 coerente con il tema della landing.
 - [ ] Introduzione del catalogo breve e originale a tutta larghezza nel contenitore, senza spazi vuoti inutili su desktop o overflow su mobile; `og:image` compatibile (non SVG), `twitter:card` `summary_large_image` e `BreadcrumbList` validi.
 - [ ] Canonical, Open Graph e sitemap utilizzano la stessa origine e lo stesso percorso.
-- [ ] La sitemap contiene soltanto la landing, senza ancore o URL inesistenti.
+- [ ] Nel template di partenza la sitemap contiene soltanto la landing, senza ancore o URL inesistenti. Nei siti reali con pagine POI, aggiungere tutte le rotte IT/EN effettivamente pubblicate alla sitemap e ai file LLM.
 - [ ] `llms.txt` e `llms-full.txt` contengono un H1 e link Markdown assoluti nel formato `[testo](https://...)`; il riepilogo collega le home IT/EN, il catalogo completo e la sitemap.
 - [ ] Indicizzazione bloccata fino all'approvazione; `robots.txt` non è una misura di riservatezza.
 - [ ] Nessun `Offer` o `Review` strutturato non verificato.
