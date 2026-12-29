@@ -18,6 +18,16 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.23.0: stesse domande in home e nelle pagine attrazione
+
+**Regola attuale:** le domande frequenti della home usano `FaqAccordion`, lo stesso elemento delle pagine attrazione. Non usare `PortableSection` + `PortableQaList` in home e non aggiungere CSS locale.
+
+```astro
+import FaqAccordion from "@workspace/landing-ui/FaqAccordion.astro";
+
+<FaqAccordion id="faq" heading={title} items={faqs.map(({ q, a }) => ({ question: q, answer: a }))} />
+```
+
 ## Novità 1.22.0: card «Cosa vedere» solo foto
 
 **Regola attuale:** le card di `DestinationSights` mostrano foto, nome e freccia, senza testo descrittivo. Il racconto sta nella pagina dell’attrazione.
