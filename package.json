@@ -1,6 +1,6 @@
 {
   "name": "@workspace/landing-ui",
-  "version": "1.29.1",
+  "version": "1.29.2",
   "type": "module",
   "exports": {
     "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
