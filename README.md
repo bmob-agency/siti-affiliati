@@ -18,7 +18,13 @@ pnpm update @workspace/landing-ui
 
 Le pagine POI aprono con link di ritorno e H1 compatto; il primo contenuto dopo il titolo è la griglia dei tour associati. Non inserire prima della griglia una foto hero, una descrizione introduttiva o un H2 che ripeta il titolo. In questo modo la prima riga di listing resta visibile senza perdere i contenuti editoriali.
 
-`AttractionPageContent.astro` rende gli slot nell’ordine `associated-listings`, `attraction-media` (facoltativo), descrizione con fonti, altre attrazioni. Inserisci la foto rappresentativa nello slot `attraction-media`; la sintesi e l’approfondimento restano nella sezione descrizione dopo i listing. Mantieni il testo alternativo e i crediti della foto.
+`AttractionPageContent.astro` rendeva gli slot nell’ordine `associated-listings`, `attraction-media` (facoltativo), descrizione. Dalla versione 1.18.0 «Altre attrazioni» e i consigli sono inseriti tra i listing e il contenuto editoriale. Inserisci la foto rappresentativa nello slot `attraction-media`; la sintesi e l’approfondimento restano dopo i listing. Mantieni il testo alternativo e i crediti della foto.
+
+## Novità 1.18.0: consigli POI e fonti visibili facoltative
+
+`AttractionPageContent.astro` mostra l’ordine `associated-listings` → «Altre attrazioni» → `tips` (se forniti) → `attraction-media` (se fornito) → descrizione. In questo modo le attrazioni correlate seguono i tour associati invece di finire dopo il testo editoriale.
+
+La prop facoltativa `tips={{ heading, items: [{ title, text }] }}` aggiunge una sezione di consigli localizzati. Passa indicazioni pratiche specifiche e verificabili; il componente non genera copy automatico. La prop `showSources` è `true` per impostazione predefinita. Impostala a `false` quando si vogliono mantenere le fonti nei dati editoriali per la verifica e i file LLM, ma non mostrare i relativi link nella pagina.
 
 ```astro
 <AttractionPageContent ...>
@@ -55,6 +61,11 @@ const matchingTours = tours.filter((tour) => tour.poiIds.includes(poi.id));
   associatedToursCount={matchingTours.length}
   relatedTitle="Altre attrazioni"
   relatedAttractions={relatedPois}
+  tips={{
+    heading: "Consigli per scegliere un’escursione",
+    items: [{ title: "Verifica le soste", text: "Controlla il programma specifico." }],
+  }}
+  showSources={false}
   description={{
     id: `descrizione-${poi.slug}`,
     heading: `Cosa sapere su ${poi.name}`,
@@ -74,7 +85,7 @@ const matchingTours = tours.filter((tour) => tour.poiIds.includes(poi.id));
 </AttractionPageContent>
 ```
 
-Questo snippet mostra la rotta italiana: nella rotta inglese passa i testi, gli slug e le etichette EN. `SiteTourCard` rappresenta l’adattatore di card già usato dal sito; sostituiscilo con il componente reale del progetto, mantenendo una card per ogni elemento di `matchingTours`. `associatedToursCount` deve corrispondere ai listing realmente renderizzati e serve a bloccare pagine senza tour; non viene mostrato sopra la lista. Le card delle altre attrazioni mostrano invece il conteggio dei soli tour associati esplicitamente e verificati, insieme alla località. Se non esistono altre attrazioni curate, passa `relatedAttractions={[]}`; la sezione non apparirà.
+Questo snippet mostra la rotta italiana: nella rotta inglese passa i testi, gli slug e le etichette EN. `SiteTourCard` rappresenta l’adattatore di card già usato dal sito; sostituiscilo con il componente reale del progetto, mantenendo una card per ogni elemento di `matchingTours`. `associatedToursCount` deve corrispondere ai listing realmente renderizzati e serve a bloccare pagine senza tour; non viene mostrato sopra la lista. Le card delle altre attrazioni mostrano invece il conteggio dei soli tour associati esplicitamente e verificati, insieme alla località. Se non esistono altre attrazioni curate, passa `relatedAttractions={[]}`; la sezione non apparirà. Imposta `showSources={false}` solo se le fonti restano disponibili nei dati e nei file LLM.
 
 Per ogni lingua, la pagina deve inoltre avere slug, `title`, `description`, canonical e alternate `hreflang` propri; dati JSON-LD `TouristAttraction`, `BreadcrumbList` e lista dei tour associati; un link dalla card «Cosa vedere» e link interni pertinenti alle altre pagine POI. Aggiungere gli URL alla sitemap, a `llms.txt` e `llms-full.txt`. Le fonti devono sostenere i fatti, il testo deve essere originale e scritto con la voce di un esperto locale. Non mostrare conteggi delle menzioni incidentali nel catalogo, non descrivere una tappa come sosta garantita e non usare recensioni o rating strutturati non verificati. Nelle card delle attrazioni correlate è consentito mostrare solo il conteggio dei tour associati esplicitamente e verificati. I link alle fonti ufficiali sono l’eccezione consentita alla regola sui link esterni non commerciali.
 
