@@ -100,7 +100,7 @@ if (categoriesLabel) {
   copy.mobileTypes = categoriesLabel;
 }
 ---
-<header class="site-header" id="site-header" data-site-header>
+<header class:list={["site-header", attractionsHref && operatorsHref && "site-header--dense"]} id="site-header" data-site-header>
   <div class="wrap site-header-inner">
     <a class="brand" href={homeHref} aria-label={brandLabel}>
       <span class="logo-mark">
