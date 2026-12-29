@@ -14,6 +14,77 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.20.0: pagine POI con filtri, foto, racconto e domande
+
+Schema da usare per **ogni nuova pagina POI**. Sostituisce le card «Perché vedere» e la descrizione lunga (1.19.0 e precedenti restano solo per compatibilità).
+
+Ordine: H1 → filtri → tour → foto e racconto → domande → «Altre attrazioni» → invito finale.
+
+```astro
+---
+import AttractionPageContent from "@workspace/landing-ui/AttractionPageContent.astro";
+import TourFilterControls from "@workspace/landing-ui/TourFilterControls.astro";
+import { faqPlainText, faqMarkdown } from "@workspace/landing-ui/faq-links";
+---
+
+<AttractionPageContent
+  basePath={basePath}
+  associatedToursCount={matchingTours.length}
+  relatedTitle="Altre attrazioni"
+  relatedAttractions={relatedPois}
+  story={{
+    heading: `${poi.name} visto dal mare`,
+    paragraphs: [poi.story],
+    place: poi.place,
+    image: poi.storyImage, // { src, srcSet, alt, width, height }
+  }}
+  faq={{ heading: `Domande su ${poi.name}`, items: poi.faqs }}
+>
+  <section slot="associated-listings" id="esperienze" aria-label={`Escursioni vicino a ${poi.name}`}>
+    {matchingTours.length > 1 && <TourFilterControls target="#esperienze" lang="it" mobileSheet {...filterOptions} />}
+    <StaticExperienceGrid items={cards} columns={4} />
+  </section>
+  <FinalActivityCta slot="final-cta" {...ctaProps} />
+</AttractionPageContent>
+```
+
+In inglese usa `target="#tours"`, `id="tours"`, `lang="en"`.
+
+### Filtri
+
+Passa a `TourFilterControls` solo le opzioni presenti tra i tour della pagina (tipo di barca, formula, partenza, durata). Con un solo tour non mostrare i filtri.
+
+### Foto
+
+- Foto vera, luminosa, preferibilmente scattata dal mare, con licenza che permette l’uso commerciale. Mai immagini generate con AI.
+- Salva autore, fonte, licenza e URL e mostrali nei crediti fotografici del sito.
+- Almeno 1024 px di larghezza, in WebP con `srcSet`. Il titolo può dire «visto dal mare» solo se la foto e il testo lo sostengono.
+
+### Racconto
+
+- Un solo paragrafo di 25–50 parole che descrive cosa si vede: niente elenco di numeri ripetuti altrove.
+- `place` è una riga con parco o località. Nessun link a Google Maps.
+- Solo fatti verificati; una tappa citata in un programma non è una sosta garantita.
+
+### Domande
+
+- Da tre a cinque domande che aiutano a scegliere: prezzo, tempo o distanza, cosa è incluso, mare o terra, ingresso, parcheggio, periodo.
+- Prezzi calcolati dal catalogo, mai scritti a mano. Controlla che «con il pranzo» non includa uscite brevi classificate male.
+- Non ripetere nel racconto e nelle risposte la stessa informazione.
+- Informazioni pratiche (biglietti, parcheggi, accessi) verificate su fonti affidabili e ricontrollate a ogni stagione.
+- Link interni nel formato `[testo](/percorso)`: solo pagine esistenti, nella stessa lingua, una volta per destinazione.
+- JSON-LD `FAQPage` con `faqPlainText(answer)`; in `llms-full.txt` usa `faqMarkdown(answer, origin)`. Le domande non garantiscono i riquadri FAQ su Google.
+
+### Aggiornare un sito esistente
+
+1. `pnpm update @workspace/landing-ui`.
+2. In ogni pagina POI passa `story` e `faq`, aggiungi i filtri nello slot `associated-listings` e togli `reasons`, `description` e lo slot `attraction-media`.
+3. Rimuovi copie locali di racconto, domande, «Altre attrazioni» e il CSS che li ridefinisce.
+4. Aggiorna i controlli QA (ordine delle sezioni, link delle risposte, foto e crediti).
+5. Esegui build e QA e controlla ogni coppia IT/EN su computer e telefono.
+
+Dalla 1.20.0 l’invito finale non usa più `content-visibility`: risultava un rettangolo nero nelle catture a pagina intera.
+
 ## Novità 1.19.0: sezione «Perché vedere» con card bianche
 
 La sezione `reasons` di `AttractionPageContent.astro` usa card **bianche con bordo grigio sottile**, con **solo titolo e testo**: niente foto, icone, numeri, badge, fondi scuri o sfumature. Sono su tre colonne da 601 px in su e su una colonna su telefono, a tutta la larghezza del contenitore.
@@ -500,7 +571,7 @@ La regola riguarda i POI **curati**, non ogni luogo menzionato in un itinerario.
 
 1. Un POI è curato quando il team lo sceglie per la sezione «Cosa vedere», raccoglie una descrizione verificabile e associa almeno un listing che lo nomina davvero nel programma. Ogni POI curato ha una pagina IT e una EN; non è richiesta una soglia minima di domanda SEO o di listing oltre a uno.
 2. Le tappe citate solo incidentalmente restano nella guida o nell’articolo pertinente. Non creare una pagina per ogni grotta, baia o scoglio menzionato e non trasformare il passaggio in sosta, sbarco o visita garantita.
-3. Usa `AttractionPageContent.astro` per la sintesi, l’approfondimento apribile con fonti ufficiali, la sezione dei listing verificati e i link alle altre attrazioni curate. Mantieni le descrizioni complete nel codice HTML; il contenuto apribile deve funzionare senza JavaScript.
+3. Usa `AttractionPageContent.astro` secondo «Novità 1.20.0»: filtri e listing verificati, foto e racconto, domande a fisarmonica (funzionano senza JavaScript) e link alle altre attrazioni curate. Conserva le fonti nei dati e nei file LLM.
 4. Collega la card `DestinationSights` alla pagina nella stessa lingua con `link: { href, label }`. Nella pagina, riusa la stessa foto accreditata della card per rappresentare quel POI e imposta testo alternativo descrittivo.
 5. Verifica gli ID dei tour contro il catalogo e mostra solo listing associati davvero. Non mostrare quanti listing citano il POI; non aggiungere frasi come «controlla se è prevista una sosta» o «la scheda consiglia».
 6. Completa title e description unici, canonical e `hreflang`, JSON-LD, sitemap, `llms.txt` e `llms-full.txt` per entrambe le lingue. Elenca le fonti ufficiali visibili nell’approfondimento; non copiare lo stesso testo né gli stessi abbinamenti di tour da un’altra destinazione.
@@ -517,7 +588,7 @@ Segui questo flusso, nell’ordine:
 1. **Seleziona i POI editoriali.** Parti dai luoghi scelti per «Cosa vedere». Una menzione incidentale nel programma non basta. Per ogni luogo scelto, verifica almeno un listing nel catalogo e salva i suoi ID nell’associazione specifica del sito. La fonte deve provare che il tour include il POI nel programma, ma non autorizza a descrivere una sosta o uno sbarco come garantiti se non sono dichiarati.
 2. **Prepara i dati per lingua.** In un file dati del sito conserva, per ogni POI, un ID stabile, slug IT ed EN, nome, sintesi, descrizione completa, fonti ufficiali HTTPS, foto con attribuzione e gli ID esatti dei listing associati. Traduci contenuti e slug: non riusare il testo italiano nella pagina inglese. Mantieni l’associazione dei tour come selezione editoriale verificata, non dedurla automaticamente da parole chiave o dal solo nome del luogo.
 3. **Genera le rotte statiche.** Crea una rotta italiana e una inglese per ogni POI valido. Puoi usare una rotta Astro dinamica con `getStaticPaths()` per ciascun prefisso linguistico, oppure file statici espliciti; in entrambi i casi la fonte deve essere lo stesso elenco dei POI curati. Non creare una rotta se manca la traduzione o un listing verificato. Usa URL distinti, stabili, senza collisioni e coerenti con le convenzioni del sito.
-4. **Renderizza la pagina condivisa.** Calcola i listing filtrando il catalogo pulito per gli ID associati; passa il numero effettivo di card a `associatedToursCount` e renderizza quelle stesse card nello slot `associated-listings`. Crea `relatedAttractions` dagli altri POI curati e usa solo link interni alla lingua corrente. Ogni card correlata richiede titolo, località, immagine, link interno, numero di tour associati da ID espliciti e relativa etichetta localizzata; non dedurre conteggi dalle menzioni nel catalogo. Se hai tre fatti verificati e utili sul POI, passali in `reasons` seguendo «Novità 1.19.0». Se non ci sono altri POI, passa `[]`. `associatedToursCount` verifica che la lista corrente contenga tour e non appare ai visitatori.
+4. **Renderizza la pagina condivisa.** Calcola i listing filtrando il catalogo pulito per gli ID associati; passa il numero effettivo di card a `associatedToursCount` e renderizza quelle stesse card nello slot `associated-listings`. Crea `relatedAttractions` dagli altri POI curati e usa solo link interni alla lingua corrente. Ogni card correlata richiede titolo, località, immagine, link interno, numero di tour associati da ID espliciti e relativa etichetta localizzata; non dedurre conteggi dalle menzioni nel catalogo. Per racconto, foto, domande e filtri segui «Novità 1.20.0» (non usare più `reasons` né `description`). Se non ci sono altri POI, passa `[]`. `associatedToursCount` verifica che la lista corrente contenga tour e non appare ai visitatori.
 5. **Collega card e pagine.** Aggiungi alla card `DestinationSights` un `link: { href, label }` verso la pagina POI nella stessa lingua. Nella pagina usa una foto autentica coerente con la card e il relativo testo alternativo; conserva autore, fonte, licenza e URL di attribuzione.
 6. **Completa indicizzazione e scoperta.** Imposta title, description, canonical, alternate `hreflang` reciproci e breadcrumb per entrambe le lingue. Aggiungi dati strutturati `TouristAttraction`, `BreadcrumbList` e un `ItemList` dei soli tour effettivamente mostrati, senza rating o recensioni non verificati. Inserisci tutte le URL pubblicate, con gli alternate linguistici e `lastmod` reale, in `sitemap.xml`; aggiorna anche `llms.txt` e `llms-full.txt`. Mantieni le regole d’indicizzazione e dominio già approvate per il sito: l’aggiunta dei POI non deve aprire `robots.txt` né cambiare canonical globali da sola.
 7. **Verifica il risultato.** Fai fallire la build o il QA se un ID non esiste nel catalogo, una pagina non ha listing, mancano traduzioni o fonti, la card punta alla lingua sbagliata, una rotta non compare nei file SEO o un tour JSON-LD non è visibile nella pagina. Esegui build e controlli del sito, poi verifica ogni coppia IT/EN su desktop e telefono.
@@ -528,7 +599,8 @@ Segui questo flusso, nell’ordine:
 |---|---|
 | `id` | Identificatore stabile, non tradotto |
 | `slug.it` / `slug.en` | Percorsi distinti e stabili per le due lingue |
-| `name`, `summary`, `description` | Versioni originali complete in italiano e inglese |
+| `name`, `summary` | Versioni originali in italiano e inglese |
+| `story`, `place`, `faqs` | Racconto, riga del luogo e 3–5 domande, in italiano e inglese |
 | `sources` | Una o più fonti ufficiali HTTPS che sostengono i fatti, con etichette tradotte |
 | `image` | Foto pertinente con alt localizzato, dimensioni, autore, fonte e licenza |
 | `tourIds` | Elenco manuale degli ID di catalogo verificati; almeno uno |
