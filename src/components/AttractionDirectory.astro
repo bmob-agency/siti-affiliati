@@ -1,5 +1,5 @@
 ---
-/* Archivio dei luoghi («Cosa vedere»): intestazione, card, mappa, consigli, confronto, domande, link ai tour.
+/* Archivio dei luoghi («Cosa vedere»): intestazione, card, mappa, consigli, confronto, domande, banner finale.
    Card = DestinationSights, mappa = TourMeetingPointMap (link `internal`), consigli = QuickChoice. */
 interface Props {
   lang: "it" | "en";
@@ -14,9 +14,8 @@ interface Props {
     /** Come si associano tour e luoghi, e data dei dati. */
     note: string;
   };
-  allTours: { href: string; label: string };
 }
-const { lang, crumbs, title, intro, comparison, allTours } = Astro.props as Props;
+const { lang, crumbs, title, intro, comparison } = Astro.props as Props;
 const t = (it: string, en: string) => (lang === "en" ? en : it);
 if (comparison.rows.some((row) => row.values.length !== comparison.columns.length - 1)) throw new Error("Ogni riga richiede un valore per colonna, oltre al nome.");
 ---
@@ -47,11 +46,11 @@ if (comparison.rows.some((row) => row.values.length !== comparison.columns.lengt
     <p class="note">{comparison.note}</p>
   </section>
   <slot name="faq" />
-  <p class="wrap all"><a href={allTours.href}>{allTours.label}</a></p>
+  <slot name="final-cta" />
 </main>
 
 <style>
-  .attraction-directory { padding-block: 1.5rem 2.5rem; }
+  .attraction-directory { padding-top: 1.5rem; }
   .crumbs { font-size: 0.9rem; color: var(--ink-soft); }
   a { color: var(--link); }
   h1 { margin: 1rem 0 0.75rem; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; }
@@ -64,6 +63,5 @@ if (comparison.rows.some((row) => row.values.length !== comparison.columns.lengt
   thead th { background: var(--paper-2); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .note { color: var(--ink-soft); font-size: 0.85rem; line-height: 1.6; }
-  .all { margin-top: 1.5rem; font-weight: 600; }
   @media (max-width: 560px) { table { font-size: 0.8rem; } th, td { padding: 0.55rem 0.4rem; } }
 </style>

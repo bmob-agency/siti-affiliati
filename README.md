@@ -22,6 +22,10 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.27.1
+
+`AttractionDirectory`: al posto del link `allTours`, lo slot `final-cta` con `FinalActivityCta`.
+
 ## Novità 1.27.0: archivio dei luoghi
 
 Nuovo `AttractionDirectory` per `/attrazioni/`. `SiteHeader` accetta `attractionsHref` (su tutte le pagine), `DestinationSights` il link `more`, `QuickChoice` e la mappa i link `internal`. Istruzioni in docs/pagine-attrazione.md, sezione «Archivio dei luoghi».
