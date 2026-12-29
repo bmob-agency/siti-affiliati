@@ -30,6 +30,10 @@ pnpm add "@workspace/landing-ui@github:bmob-agency/siti-affiliati"
 
 Poi segui docs/allineare-un-sito.md.
 
+## Novità 1.28.2
+
+Solo istruzioni: con l’archivio dei luoghi, in home «Cosa vedere» mostra i quattro principali e il link «Vedi tutte le attrazioni».
+
 ## Novità 1.28.1
 
 Solo istruzioni: comando di aggiornamento corretto, esempio dell’archivio compilato e chiarito, casi senza prezzo a persona.
