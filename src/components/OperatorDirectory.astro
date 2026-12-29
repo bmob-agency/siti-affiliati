@@ -1,0 +1,120 @@
+---
+/* Corpo della pagina «Operatori»: tabella, una scheda per operatore, metodo. Slot `faq` in fondo. */
+interface Props {
+  lang: "it" | "en";
+  back: { href: string; label: string };
+  title: string;
+  intro: string;
+  cardsTitle: string;
+  operators: readonly {
+    anchor: string;
+    name: string;
+    /** Pagina dell’operatore, se esiste. */
+    href?: string;
+    logo?: string;
+    ratingText: string;
+    reviewCount: number;
+    price: string;
+    boats: string;
+    departures: string;
+    places: readonly { label: string; href: string }[];
+    tours: readonly { title: string; href: string; price: string }[];
+  }[];
+  method: { title: string; items: readonly string[] };
+}
+const { lang, back, title, intro, cardsTitle, operators, method } = Astro.props as Props;
+const t = (it: string, en: string) => (lang === "en" ? en : it);
+---
+<main id="main" class="operators-page">
+  <div class="wrap">
+    <a class="back-to-tours" href={back.href}>{back.label}</a>
+    <h1>{title}</h1>
+    <p class="operators-intro">{intro}</p>
+
+    <div class="operators-table" tabindex="0" role="region" aria-label={t("Confronto degli operatori, tabella scorrevole", "Operator comparison, scrollable table")}>
+      <table>
+        <thead><tr>
+          <th scope="col">{t("Operatore", "Operator")}</th><th scope="col">{t("Voto", "Rating")}</th><th scope="col">{t("Recensioni", "Reviews")}</th>
+          <th scope="col">{t("Prezzo da", "From")}</th><th scope="col">{t("Barche", "Boats")}</th>
+        </tr></thead>
+        <tbody>
+          {operators.map((operator) => (
+            <tr>
+              <th scope="row"><a href={`#${operator.anchor}`}>{operator.name}</a></th>
+              <td>{operator.ratingText}</td>
+              <td>{operator.reviewCount || "—"}</td>
+              <td>{operator.price}</td>
+              <td>{operator.boats}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>{cardsTitle}</h2>
+    <div class="operator-list">
+      {operators.map((operator) => (
+        <article class="operator-card" id={operator.anchor}>
+          <header>
+            {operator.logo && <img src={operator.logo} alt="" width="48" height="48" loading="lazy" decoding="async" />}
+            <div>
+              <h3>{operator.href ? <a href={operator.href}>{operator.name} →</a> : operator.name}</h3>
+              <p>{operator.ratingText}{operator.reviewCount > 0 && ` · ${operator.reviewCount} ${operator.reviewCount === 1 ? t("recensione", "review") : t("recensioni", "reviews")}`}</p>
+            </div>
+          </header>
+          <dl>
+            <dt>{t("Partenza", "Departure")}</dt><dd>{operator.departures}</dd>
+            <dt>{t("Barche", "Boats")}</dt><dd>{operator.boats}</dd>
+            <dt>{t("Prezzo da", "From")}</dt><dd>{operator.price}</dd>
+            {operator.places.length > 0 && (
+              <Fragment>
+                <dt>{t("Luoghi", "Places")}</dt>
+                <dd>{operator.places.map((place, index) => <Fragment>{index > 0 && ", "}<a href={place.href}>{place.label}</a></Fragment>)}</dd>
+              </Fragment>
+            )}
+          </dl>
+          <ul>
+            {operator.tours.map((tour) => (
+              <li><a href={tour.href} target="_blank" rel="sponsored noopener noreferrer"><span>{tour.title}</span><span>{tour.price} ↗</span></a></li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+
+    <section class="operators-method" aria-labelledby="method-h">
+      <h2 id="method-h">{method.title}</h2>
+      <ul>{method.items.map((item) => <li>{item}</li>)}</ul>
+    </section>
+  </div>
+  <slot name="faq" />
+</main>
+
+<style>
+  .operators-page { padding-block: 1.5rem 2rem; }
+  .operators-page h1 { margin: 1rem 0; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; }
+  .operators-page h2 { margin: 2.5rem 0 1rem; font-size: clamp(1.55rem, 3vw, 2rem); }
+  .operators-intro { font-size: 1.1rem; line-height: 1.6; color: var(--ink-soft); }
+  .operators-page a { color: var(--link); }
+  .operators-table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  thead th { background: var(--paper-2); }
+  .operator-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+  .operator-card { min-width: 0; padding: 1.1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); scroll-margin-top: 90px; }
+  .operator-card header { display: flex; align-items: center; gap: 0.75rem; }
+  .operator-card header div { min-width: 0; }
+  .operator-card img { width: 48px; height: 48px; object-fit: contain; }
+  .operator-card h3 { margin: 0; font-size: 1.15rem; }
+  .operator-card header p { margin: 0.15rem 0 0; color: var(--ink-soft); font-size: 0.9rem; }
+  dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.35rem 0.9rem; margin: 1rem 0; font-size: 0.9rem; }
+  dt { color: var(--ink-soft); }
+  dd { margin: 0; }
+  .operator-card ul { margin: 0; padding: 0; list-style: none; }
+  .operator-card li { border-top: 1px solid var(--line); }
+  .operator-card li a { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.65rem 0; font-size: 0.9rem; text-decoration: none; }
+  .operator-card li span:last-child { flex: none; }
+  .operators-method { margin-top: 1rem; line-height: 1.65; }
+  .operators-method ul { padding-left: 1.2rem; }
+  @media (max-width: 720px) { .operator-list { grid-template-columns: minmax(0, 1fr); } }
+</style>

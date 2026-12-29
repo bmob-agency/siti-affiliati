@@ -18,6 +18,18 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.25.0: operatori (home, confronto, pagina singola)
+
+Nuovi: `TopOperators`, `OperatorDirectory`, `OperatorPageContent`, `buildOperators` (`./operators`), `formatEuro` (`./money`). Istruzioni complete in **[docs/pagine-operatore.md](docs/pagine-operatore.md)**.
+
+Regole valide per tutti i siti:
+- **Prezzi:** un solo formato, `formatEuro`: «83,50 €», «55 €». Mai un solo decimale né «,00», anche in FAQ, `llms.txt` e testi.
+- **Consigli di scelta:** sempre `QuickChoice`, mai blocchi fatti a mano.
+- **Operatori in evidenza:** sempre `TopOperators`, in home e nelle pagine operatore.
+- **Menu:** `operatorsHref` su tutte le pagine (vedi 1.24.0).
+
+**Aggiornare un sito:** `pnpm update @workspace/landing-ui`, sostituisci eventuali copie locali con questi componenti, poi compila e controlla home, pagina Operatori e pagina di un operatore a 320 px e desktop, in tutte le lingue.
+
 ## Novità 1.24.0: voce «Operatori» nel menu
 
 `SiteHeader` accetta `operatorsHref`: se il sito ha una pagina di confronto degli operatori, passala in **tutte** le pagine, nella stessa lingua. La voce compare nel menu desktop e nella barra mobile. Non passarla se la pagina non esiste.
@@ -871,7 +883,7 @@ Tutti i siti basati su questa libreria seguono la stessa sequenza verticale (ome
 8. **Guide** (`GuideMagazine.astro`, facoltativa) — solo se esistono pagine guida reali; sta prima delle informazioni pratiche.
 9. **Informazioni pratiche / Cosa portare** (`#preparare`, `PlanningSections.astro`) — checklist con icone SVG e note utili.
 10. **Confronto tour** (`#confronta-tour`, `TourComparisonTable.astro`) — tabella orizzontale accessibile con partenza, imbarcazione, durata e aree nominate; nessuna colonna per attività, prezzi o valutazioni.
-11. **I migliori fornitori** (`#operatori`, `OperatorLinks.astro`) — nella parte bassa della home, dopo il confronto tour e prima delle FAQ, con link tracciati agli operatori reali verificati. Con `reviewCount` su tutti gli elementi, il componente ordina i fornitori dal conteggio maggiore al minore.
+11. **I migliori fornitori** (`#operatori`; con una pagina Operatori usare `TopOperators.astro`, vedi docs/pagine-operatore.md, altrimenti `OperatorLinks.astro`) — nella parte bassa della home, dopo il confronto tour e prima delle FAQ, con link tracciati agli operatori reali verificati. Con `reviewCount` su tutti gli elementi, il componente ordina i fornitori dal conteggio maggiore al minore.
 12. **Domande frequenti** (`#faq`, `PortableQaList.astro`) — FAQ aperte nell’HTML iniziale e coerenti con JSON-LD `FAQPage`.
 13. **Elenco tour** (`SourceLinks.astro`) — elenco dei tour reali con link tracciati, subito prima del banner CTA finale. Titoli e link solo dalle schede verificate del sito.
 14. **Banner CTA finale** (`FinalActivityCta.astro`) — invito finale verso le attività della destinazione (senza citare piattaforme o nomi partner nel testo).

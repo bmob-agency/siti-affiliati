@@ -1,0 +1,48 @@
+---
+/* Tre operatori in evidenza: in home e in fondo alle pagine operatore. */
+interface Props {
+  title: string;
+  intro: string;
+  items: readonly { name: string; meta: string; logo?: string; href: string; /** Profilo esterno affiliato: apre in una nuova scheda. */ external?: boolean }[];
+  moreHref: string;
+  moreLabel: string;
+}
+const { title, intro, items, moreHref, moreLabel } = Astro.props as Props;
+if (items.length > 3) throw new Error("TopOperators mostra al massimo tre operatori.");
+---
+<section class="top-operators wrap" id="operatori" aria-labelledby="operators-h">
+  <h2 id="operators-h">{title}</h2>
+  <p>{intro}</p>
+  <ul>
+    {items.map((item) => (
+      <li>
+        <a href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "sponsored noopener noreferrer" : undefined}>
+          {item.logo && <img src={item.logo} alt="" width="40" height="40" loading="lazy" decoding="async" />}
+          <span class="top-operator-copy">
+            <span class="top-operator-name">{item.name}</span>
+            <span class="top-operator-meta">{item.meta}</span>
+          </span>
+          <span aria-hidden="true">{item.external ? "↗" : "→"}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="top-operators-more"><a href={moreHref}>{moreLabel}</a></p>
+</section>
+
+<style>
+  .top-operators { padding-block: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+  h2 { margin: 0 0 0.5rem; font-size: clamp(1.8rem, 3.4vw, 2.5rem); line-height: 1.15; letter-spacing: -0.025em; }
+  p { margin: 0 0 1.25rem; color: var(--ink-soft); }
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  li { min-width: 0; }
+  li a { display: flex; align-items: center; gap: 0.7rem; height: 100%; padding: 0.85rem 1rem; border: 1px solid var(--line); background: var(--card); color: var(--link); text-decoration: none; }
+  li a:hover, li a:focus-visible { border-color: var(--link); }
+  img { flex: 0 0 40px; width: 40px; height: 40px; object-fit: contain; }
+  .top-operator-copy { display: grid; flex: 1; min-width: 0; gap: 0.15rem; }
+  .top-operator-name { font-weight: 600; }
+  .top-operator-meta { color: var(--ink-soft); font-size: 0.85rem; }
+  .top-operators-more { margin: 1rem 0 0; }
+  .top-operators-more a { color: var(--link); font-weight: 600; }
+  @media (max-width: 720px) { ul { grid-template-columns: minmax(0, 1fr); } }
+</style>
