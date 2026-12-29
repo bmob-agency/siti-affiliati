@@ -75,12 +75,12 @@ Usa `AttractionPageContent` con `story` e `faq`, `TourFilterControls` nello slot
 
 ## Archivio dei luoghi (`/attrazioni/`, `/en/attractions/`)
 
-Riferimento: sito di Alghero. Si crea quando ci sono almeno quattro pagine attrazione. Richiede il pacchetto 1.27.2 o successivo. Questa pagina è un’eccezione alla regola «card solo foto» di «Cosa vedere»: qui le card hanno descrizione e prezzo.
+Riferimento: sito di Alghero. Si crea quando ci sono almeno quattro pagine attrazione. Richiede il pacchetto 1.28.0 o successivo. Questa pagina è un’eccezione alla regola «card solo foto» di «Cosa vedere»: qui le card hanno descrizione e prezzo.
 
 | Parte (`AttractionDirectory`) | Contenuto |
 |---|---|
 | intestazione | percorso, H1 «Cosa vedere in barca a …», breve introduzione |
-| slot `cards` | `DestinationSights showDescriptions`: foto, nome, «Tipo · una riga», link alla scheda; `price` («Da 55 €», tour a persona più economico che nomina il luogo). **Nessun conteggio di tour** |
+| slot `cards` | `DestinationSights boxed`: un unico riquadro cliccabile con foto e nome, tipo (`kicker`), una riga (`text`) e in fondo `price` («Da 55 €», tour a persona più economico che nomina il luogo). **Nessun conteggio di tour** |
 | slot `map` | `TourMeetingPointMap`, un punto per luogo, `precision: "area"`, link `internal`. Coordinate da fonte verificabile (itinerario delle schede o OpenStreetMap), mai a memoria |
 | slot `choices` | `QuickChoice` con link `internal`: «se cerchi X, guarda Y»; il prezzo è il tour più economico per quel luogo |
 | `comparison` | luogo, tipo, tour da, durata minima, tipo di visita (passaggio, sosta bagno, sbarco, ingresso) |
@@ -136,12 +136,13 @@ import { formatEuro } from "@workspace/landing-ui/money";
     note: methodNote, // come si collegano tour e luoghi, e data dei dati
   }}
 >
-  <DestinationSights slot="cards" name={destination} basePath="/" showDescriptions sights={{
+  <DestinationSights slot="cards" name={destination} basePath="/" boxed sights={{
     titleTemplate: t("Luoghi da non perdere", "Places not to miss"),
     intro: cardsIntro,
     items: rows.map((r) => ({
       title: r.name,
-      text: `${r.type} · ${r.line}`,
+      kicker: r.type,
+      text: r.line,
       price: `${t("Da", "From")} ${formatEuro(lang, r.from)}`,
       image: r.image,   // src, srcSet, alt, width, height e crediti, come in «Cosa vedere»
       source: r.source, // { name, url }

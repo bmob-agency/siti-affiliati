@@ -1,6 +1,6 @@
 ---
 interface SightImage { src: string; srcSet?: string; alt: string; width: number; height: number; author: string; sourceName: string; sourceUrl: string; license: string; licenseUrl: string }
-interface SightItem { title: string; text: string; image: SightImage; source: { name: string; url: string }; link?: { href: string; label: string }; /** Riga sotto la descrizione, collegata a `link` (es. «Da 55 €»). Mai conteggi di tour. */ price?: string }
+interface SightItem { title: string; text: string; image: SightImage; source: { name: string; url: string }; link?: { href: string; label: string }; /** Riga in fondo alla card `boxed` (es. «Da 55 €»). Mai conteggi di tour. */ price?: string; /** Tipo di luogo, sopra la descrizione nella card `boxed`. */ kicker?: string }
 interface Sights { titleTemplate: string; intro: string; items: readonly SightItem[] }
 /** Props legacy mantenute per compatibilità; DestinationSights non rende più disclosure. */
 interface Labels {
@@ -17,8 +17,11 @@ interface Props {
   showDescriptions?: boolean;
   /** Link sotto le card verso la pagina che raccoglie tutti i luoghi. */
   more?: { href: string; label: string };
+  /** Archivio dei luoghi: foto, tipo, descrizione e prezzo in un unico riquadro, tutto cliccabile. Richiede `link`. */
+  boxed?: boolean;
 }
-const { name, sights, basePath = "/", showDescriptions = false, more } = Astro.props;
+const { name, sights, basePath = "/", showDescriptions = false, more, boxed = false } = Astro.props;
+if (boxed && sights.items.some((item) => !item.link)) throw new Error("Le card in riquadro richiedono un link per ogni luogo.");
 if (!sights.items.length) throw new Error("La sezione Cosa vedere richiede punti di interesse verificati.");
 const title = sights.titleTemplate.split('{destinazione}').join(name);
 const headingId = 'itinerari-h';
@@ -32,7 +35,7 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
       <h2 id={headingId}>{title}</h2>
       <p>{sights.intro}</p>
     </header>
-    <ol class:list={["ds-grid", columns === 3 && "ds-grid--three"]}>
+    <ol class:list={["ds-grid", columns === 3 && "ds-grid--three", boxed && "ds-grid--boxed"]}>
       {sights.items.map((item) => (
         <li>
           <div class="ds-card">
@@ -48,8 +51,13 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
             />
             <h3>{item.title}</h3>
           </div>
-          {(showDescriptions || !item.link) && <p class="ds-description">{item.text}</p>}
-          {item.link && item.price && <a class="ds-price" href={item.link.href} aria-label={`${item.title}: ${item.price}`}>{item.price} <span aria-hidden="true">→</span></a>}
+          {boxed ? (
+            <div class="ds-body">
+              {item.kicker && <p class="ds-kicker">{item.kicker}</p>}
+              <p class="ds-description">{item.text}</p>
+              <p class="ds-foot"><span>{item.price}</span><span aria-hidden="true">→</span></p>
+            </div>
+          ) : (showDescriptions || !item.link) && <p class="ds-description">{item.text}</p>}
           {item.link && <a class="ds-link" href={item.link.href}>{item.link.label} →</a>}
         </li>
       ))}
@@ -68,8 +76,6 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
   .ds-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: .85rem; margin: 0; padding: 0; list-style: none; }
   .ds-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ds-grid li { min-width: 0; display: flex; flex-direction: column; }
-  .ds-price { align-self: flex-start; display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; margin-top: auto; color: var(--link); font-weight: 600; text-decoration: none; }
-  .ds-price:hover { text-decoration: underline; }
   .ds-card { position: relative; display: flex; align-items: flex-end; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 18px; background: var(--paper-2); }
   .ds-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .ds-card h3 { position: relative; width: 100%; margin: 0; padding: 4rem 1rem 1rem; background: linear-gradient(transparent, rgb(0 0 0 / 80%) 60%); color: #fff; font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
@@ -83,4 +89,18 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
   .ds-link:hover::after,
   .ds-link:focus-visible::after { background: var(--link); color: #fff; }
   .ds-link:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+  /* Riquadro unico (archivio dei luoghi): il link copre tutta la card. */
+  .ds-grid--boxed li { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); transition: border-color .16s ease, box-shadow .16s ease; }
+  .ds-grid--boxed li:hover { border-color: var(--link); box-shadow: 0 8px 24px rgb(0 0 0 / 10%); }
+  .ds-grid--boxed li:focus-within { outline: 3px solid var(--link); outline-offset: 2px; }
+  .ds-grid--boxed .ds-card { aspect-ratio: 1; border-radius: 0; }
+  .ds-grid--boxed .ds-card img { border-radius: 0; }
+  .ds-body { flex: 1; display: flex; flex-direction: column; padding: .85rem 1rem 0; }
+  .ds-kicker { margin: 0 0 .35rem; color: var(--ink-soft); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .ds-grid--boxed .ds-description { margin: 0 0 .85rem; color: var(--ink); }
+  .ds-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 48px; margin: auto 0 0; border-top: 1px solid var(--line); color: var(--link); font-weight: 600; }
+  .ds-grid--boxed .ds-link { inset: 0; height: 100%; aspect-ratio: auto; }
+  .ds-grid--boxed .ds-link::after { content: none; }
+  .ds-grid--boxed .ds-link:focus-visible { outline: 0; }
+  @media (max-width: 560px) { .ds-body { padding: .65rem .7rem 0; } .ds-grid--boxed .ds-description { font-size: .85rem; line-height: 1.5; } .ds-kicker { font-size: .65rem; } }
 </style>
