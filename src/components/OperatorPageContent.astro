@@ -1,0 +1,131 @@
+---
+/* Pagina di un singolo operatore. L’ordine delle sezioni è fissato qui:
+   intestazione, tour, «Quale scegliere» (QuickChoice), consiglio, in breve, confronto,
+   cosa si vede, punti d’imbarco, domande, altri operatori, presentazione in piccolo. */
+import QuickChoice from "./QuickChoice.astro";
+import type { QuickChoiceItem } from "./QuickChoice.astro";
+
+interface Props {
+  lang: "it" | "en";
+  crumbs: readonly { label: string; href?: string }[];
+  name: string;
+  logo?: string;
+  /** «★ 4,86 · 772 recensioni dei tour … · 5 escursioni». */
+  stats: string;
+  /** Solo il luogo di partenza. */
+  departures: string;
+  toursTitle: string;
+  choicesTitle: string;
+  choices: readonly QuickChoiceItem[];
+  tip?: string;
+  factsTitle: string;
+  facts: readonly { label: string; value: string }[];
+  comparison: {
+    title: string;
+    intro: string;
+    caption: string;
+    /** Un operatore per colonna, al massimo quattro. */
+    columns: readonly { name: string; href?: string; current?: boolean }[];
+    /** Un dato per riga: `values` segue l’ordine delle colonne. */
+    rows: readonly { label: string; values: readonly (string | number)[] }[];
+    note: string;
+    method: { href: string; label: string };
+  };
+  /** Presentazione e riepilogo: in fondo alla pagina, piccolo e grigio. */
+  about: string;
+}
+
+const { lang, crumbs, name, logo, stats, departures, toursTitle, choicesTitle, choices, tip, factsTitle, facts, comparison, about } = Astro.props as Props;
+const t = (it: string, en: string) => (lang === "en" ? en : it);
+if (comparison.columns.length > 4) throw new Error("Il confronto dell’operatore ammette al massimo quattro colonne.");
+if (comparison.rows.some((row) => row.values.length !== comparison.columns.length)) throw new Error("Ogni riga del confronto richiede un valore per colonna.");
+---
+<main id="main" class="operator-page">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      {crumbs.map((crumb, index) => <Fragment>{index > 0 && " › "}{crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}</Fragment>)}
+    </nav>
+    <header class="operator-head">
+      {logo && <img src={logo} alt={`Logo ${name}`} width="80" height="80" decoding="async" />}
+      <div>
+        <h1>{name}</h1>
+        <p>{stats}</p>
+        <p>📍 {departures}</p>
+      </div>
+    </header>
+    <section aria-labelledby="op-tours">
+      <h2 id="op-tours">{toursTitle}</h2>
+      <slot name="listings" />
+    </section>
+  </div>
+
+  <QuickChoice lang={lang} title={choicesTitle} items={choices} />
+
+  <div class="wrap">
+    {tip && <p class="tip">💡 {tip}</p>}
+    <section aria-labelledby="op-facts">
+      <h2 id="op-facts">{factsTitle}</h2>
+      <dl class="facts">
+        {facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
+      </dl>
+    </section>
+    <section aria-labelledby="op-compare">
+      <h2 id="op-compare">{comparison.title}</h2>
+      <p>{comparison.intro}</p>
+      <div class="table" tabindex="0" role="region" aria-label={t("Confronto tra operatori", "Operator comparison")}>
+        <table>
+          <caption class="sr-only">{comparison.caption}</caption>
+          <thead><tr>
+            <th scope="col"><span class="sr-only">{t("Dato", "Measure")}</span></th>
+            {comparison.columns.map((column) => <th scope="col" class:list={{ current: column.current }}>{column.href ? <a href={column.href}>{column.name}</a> : column.name}</th>)}
+          </tr></thead>
+          <tbody>
+            {comparison.rows.map((row) => (
+              <tr>
+                <th scope="row">{row.label}</th>
+                {row.values.map((value, index) => <td class:list={{ current: comparison.columns[index].current }}>{value}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="note">{comparison.note} <a href={comparison.method.href}>{comparison.method.label}</a></p>
+    </section>
+  </div>
+
+  <slot name="sights" />
+  <slot name="map" />
+  <slot name="faq" />
+  <slot name="others" />
+  <p class="wrap about">{about}</p>
+</main>
+
+<style>
+  .operator-page { padding-block: 1.5rem 2rem; }
+  .operator-page div.wrap > section { margin-top: 2.5rem; }
+  /* La mappa arriva dallo slot: la sezione con id «partenza» mantiene la stessa distanza. */
+  .operator-page > :global(#partenza) { margin-top: 2.5rem; }
+  h2 { margin: 0 0 1rem; font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.15; }
+  a { color: var(--link); }
+  .crumbs { font-size: 0.9rem; color: var(--ink-soft); }
+  .operator-head { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; }
+  .operator-head img { flex: none; width: 80px; height: 80px; object-fit: contain; }
+  .operator-head div { min-width: 0; }
+  h1 { margin: 0 0 0.35rem; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; }
+  .operator-head p { margin: 0.2rem 0 0; color: var(--ink-soft); }
+  .about { margin-top: 1rem; font-size: 0.85rem; line-height: 1.6; color: var(--ink-soft); }
+  .tip { margin: 0; padding: 1rem 1.1rem; border-radius: 12px; background: var(--paper-2); line-height: 1.65; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin: 0; padding: 1.4rem; border-radius: 14px; background: var(--paper-2); }
+  .facts dt { color: var(--ink-soft); font-size: 0.85rem; }
+  .facts dd { margin: 0.2rem 0 0; font-weight: 600; }
+  .table { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  thead th, .current { background: var(--paper-2); }
+  thead th:first-child { width: 7.5rem; }
+  tbody th { font-weight: 500; color: var(--ink-soft); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .note { color: var(--ink-soft); font-size: 0.85rem; }
+  @media (max-width: 720px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { table { font-size: 0.8rem; } th, td { padding: 0.6rem 0.4rem; } thead th:first-child { width: 4.9rem; } }
+</style>

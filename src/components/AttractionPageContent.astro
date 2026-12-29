@@ -1,5 +1,5 @@
 ---
-import { faqParts } from "./faq-links";
+import FaqAccordion from "./FaqAccordion.astro";
 interface AttractionSource {
   label: string;
   href: string;
@@ -175,17 +175,7 @@ const resolveSrcSet = (srcSet?: string) =>
   </section>
 )}
 
-{faq && (
-  <section class="attraction-faq wrap" id={faq.id ?? "domande"} aria-labelledby="attraction-faq-heading">
-    <h2 id="attraction-faq-heading">{faq.heading}</h2>
-    {faq.items.map((item) => (
-      <details>
-        <summary><h3>{item.question}</h3></summary>
-        <p>{faqParts(item.answer).map((part) => part.href ? <a href={resolveImage(part.href)}>{part.text}</a> : part.text)}</p>
-      </details>
-    ))}
-  </section>
-)}
+{faq && <FaqAccordion id={faq.id ?? "domande"} heading={faq.heading} items={faq.items} basePath={basePath} />}
 
 {relatedAttractions.length > 0 && (
   <section class="related-attractions wrap" id="related-attractions" aria-labelledby="related-attractions-heading">
@@ -282,17 +272,6 @@ const resolveSrcSet = (srcSet?: string) =>
   .attraction-story h2 { margin: 0 0 1rem; font-size: clamp(1.75rem, 3.2vw, 2.4rem); line-height: 1.15; }
   .attraction-story p { margin: 0 0 1.25rem; font-size: 1.125rem; line-height: 1.65; color: var(--ink); }
   .attraction-story .attraction-story-place { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
-
-  .attraction-faq { padding-block: clamp(1.75rem, 4vw, 2.75rem); border-top: 1px solid var(--line); scroll-margin-top: 90px; }
-  .attraction-faq h2 { margin: 0 0 1.1rem; font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.2; }
-  .attraction-faq details { border-bottom: 1px solid var(--line); }
-  .attraction-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding: 0.9rem 0; cursor: pointer; list-style: none; }
-  .attraction-faq summary::-webkit-details-marker { display: none; }
-  .attraction-faq summary::after { content: "+"; flex: none; color: var(--ink-soft); font-size: 1.4rem; line-height: 1; }
-  .attraction-faq details[open] summary::after { content: "−"; }
-  .attraction-faq h3 { margin: 0; font-size: 1.05rem; line-height: 1.35; }
-  .attraction-faq details p { margin: 0 0 1.1rem; line-height: 1.65; }
-  .attraction-faq details p a { color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
 
   @media (max-width: 720px) {
     .attraction-story { grid-template-columns: minmax(0, 1fr); }

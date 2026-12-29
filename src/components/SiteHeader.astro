@@ -26,6 +26,8 @@ interface Props {
   totalTours?: number;
   /** Pagina che raccoglie le guide: se presente compare la voce «Guide» nel menu. */
   guidesHref?: string;
+  /** Pagina di confronto degli operatori: se presente compare la voce «Operatori» nel menu. */
+  operatorsHref?: string;
   /** Sostituisce «Tipologie» nei menu desktop e mobile (es. «Esperienze»). */
   categoriesLabel?: string;
   /** Nella barra mobile la prima voce diventa «Tutti i tour» e porta a allToursHref. */
@@ -47,6 +49,7 @@ const {
   allToursHref = "#esperienze",
   departuresHref,
   guidesHref,
+  operatorsHref,
   categoriesLabel,
   mobileBrandAsAllTours = false,
 } = Astro.props;
@@ -157,6 +160,9 @@ if (categoriesLabel) {
       {guidesHref && (
         <a class="site-nav-item" href={guidesHref} aria-current={Astro.url.pathname === guidesHref ? "page" : undefined}>{en ? "Guides" : "Guide"}</a>
       )}
+      {operatorsHref && (
+        <a class="site-nav-item" href={operatorsHref} aria-current={Astro.url.pathname === operatorsHref ? "page" : undefined}>{en ? "Operators" : "Operatori"}</a>
+      )}
       <a class="site-nav-item" href={allToursHref}>{copy.allTours}</a>
     </nav>
 
@@ -167,7 +173,7 @@ if (categoriesLabel) {
       </nav>
     </div>
 
-    <nav class:list={["mobile-icon-bar", hasDeparturesNavigation && "mobile-icon-bar--with-departures", guidesHref && "mobile-icon-bar--with-guides"]} aria-label={copy.mobileNavLabel}>
+    <nav class:list={["mobile-icon-bar", hasDeparturesNavigation && "mobile-icon-bar--with-departures", (guidesHref || operatorsHref) && "mobile-icon-bar--with-guides"]} aria-label={copy.mobileNavLabel}>
       <a class="mobile-icon-item mobile-icon-item--brand" href={mobileBrandAsAllTours ? allToursHref : homeHref} aria-label={mobileBrandAsAllTours ? copy.allTours : brandLabel}>
         <img class="mobile-brand-icon" src={iconSrc} width="20" height="20" alt="" aria-hidden="true" />
         <span>{mobileBrandAsAllTours ? copy.allTours : mobileBrandLabel}</span>
@@ -230,6 +236,15 @@ if (categoriesLabel) {
             <path d="M12 6c-2-1.5-4.5-2-8-2v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2V4c-3.5 0-6 .5-8 2zM12 6v14" />
           </svg>
           <span>{en ? "Guides" : "Guide"}</span>
+        </a>
+      )}
+      {operatorsHref && (
+        <a class:list={["mobile-icon-item", Astro.url.pathname === operatorsHref && "is-active"]} href={operatorsHref} aria-current={Astro.url.pathname === operatorsHref ? "page" : undefined}>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.5" />
+            <path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.5 3.5 5.2" />
+          </svg>
+          <span>{en ? "Operators" : "Operatori"}</span>
         </a>
       )}
       <a

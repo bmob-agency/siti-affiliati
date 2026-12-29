@@ -56,7 +56,7 @@ Usa `AttractionPageContent` con `story` e `faq`, `TourFilterControls` nello slot
 
 - [ ] Dati dell’attrazione: nome, slug IT/EN, ID dei tour, foto.
 - [ ] Testi IT/EN: titolo, meta description (120–155 caratteri), racconto, domande.
-- [ ] Card in «Cosa vedere» e «Altre attrazioni».
+- [ ] Card in «Cosa vedere» (solo foto e nome: foto luminosa e leggibile in verticale 3:4) e «Altre attrazioni».
 - [ ] Sitemap, `llms.txt`, `llms-full.txt`, dati strutturati, canonical e `hreflang`.
 - [ ] Riscritture di produzione per ogni percorso, con e senza `/` finale, se l’hosting le richiede.
 - [ ] Controlli QA e documentazione del sito.
