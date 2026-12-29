@@ -30,6 +30,10 @@ pnpm add "@workspace/landing-ui@github:bmob-agency/siti-affiliati"
 
 Poi segui docs/allineare-un-sito.md.
 
+## Novità 1.29.2
+
+`FaqAccordion`: più spazio sotto l’ultima domanda, così il divisore della sezione successiva non resta attaccato. Nessuna modifica nei siti.
+
 ## Novità 1.29.1
 
 Solo istruzioni: con l’archivio dei luoghi, in home «Cosa vedere» mostra i quattro principali e il link «Vedi tutte le attrazioni».
