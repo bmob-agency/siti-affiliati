@@ -190,7 +190,7 @@ const resolveSrcSet = (srcSet?: string) =>
       </div>
     </details>
   ) : (
-    <div class="attraction-description-body">
+    <div class="attraction-description-body attraction-description-body--open">
       {description.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
     </div>
   )}
@@ -289,6 +289,10 @@ const resolveSrcSet = (srcSet?: string) =>
 
   .attraction-description-body {
     padding: 0 1rem 1rem;
+  }
+
+  .attraction-description-body--open {
+    padding: 0;
   }
 
   .attraction-description-body p {
