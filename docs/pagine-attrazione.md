@@ -29,7 +29,7 @@ Con un solo tour i filtri (e con loro risultati e ordinamento) non si mostrano: 
 ## 3. Collegare i tour
 
 - Elenca gli ID dei tour a mano, uno per attrazione. Mai aggiunte automatiche.
-- Ogni ID deve essere nel catalogo verificato e nominare il luogo: nel campo strutturato oppure, se manca, nel testo del tour. In questo secondo caso il QA controlla il testo (per esempio con un’espressione sul nome del luogo).
+- Ogni ID deve essere nel catalogo verificato e la sua scheda deve nominare il luogo (titolo, descrizione, punti salienti o itinerario). **Un’etichetta geografica nel campo strutturato non basta da sola.** Il QA controlla il testo (per esempio con un’espressione sul nome del luogo).
 - «Si costeggia» o «mare permettendo» non diventa mai «sosta garantita».
 
 ## 4. Foto e racconto
@@ -75,7 +75,7 @@ Usa `AttractionPageContent` con `story` e `faq`, `TourFilterControls` nello slot
 
 ## Archivio dei luoghi (`/attrazioni/`, `/en/attractions/`)
 
-Riferimento: sito di Alghero. Si crea quando ci sono almeno quattro pagine attrazione.
+Riferimento: sito di Alghero. Si crea quando ci sono almeno quattro pagine attrazione. Richiede il pacchetto 1.27.2 o successivo. Questa pagina è un’eccezione alla regola «card solo foto» di «Cosa vedere»: qui le card hanno descrizione e prezzo.
 
 | Parte (`AttractionDirectory`) | Contenuto |
 |---|---|
@@ -98,6 +98,85 @@ Titoli delle sezioni (l’H1 resta quello ottimizzato per la ricerca; i titoli i
 | domande (`FaqAccordion heading`) | Prima di partire | Before you set off |
 
 Dove non c’è una costa, adatta il titolo della mappa (es. «Esplora la zona»).
+
+### Passi
+
+1. Controlla i collegamenti tour–luogo (regola qui sotto) **prima** di calcolare prezzi e durate.
+2. Metti in un file dati del sito (es. `src/data/attraction-places.ts`), per ogni luogo: tipo, una riga, tipo di visita, coordinate, eventuale consiglio; più le domande. IT ed EN.
+3. Crea il componente del sito e le due rotte `/attrazioni/` e `/en/attractions/`, dentro lo stesso layout (menu, footer, `<head>`) delle altre pagine.
+4. Collega: menu, home, footer.
+5. Aggiorna sitemap, `llms.txt`, `llms-full.txt`, riscritture di produzione e controlli.
+
+Title: «Cosa vedere in barca a {destinazione}: {tipi di luogo}». H1: «Cosa vedere in barca a {destinazione}». Se le escursioni non sono in barca, adatta entrambi.
+
+### Esempio
+
+`rows` è l’elenco dei luoghi con i dati già calcolati; `t(it, en)` sceglie la lingua; `money` è `formatEuro`.
+
+```astro
+---
+import AttractionDirectory from "@workspace/landing-ui/AttractionDirectory.astro";
+import DestinationSights from "@workspace/landing-ui/DestinationSights.astro";
+import TourMeetingPointMap from "@workspace/landing-ui/TourMeetingPointMap.astro";
+import QuickChoice from "@workspace/landing-ui/QuickChoice.astro";
+import FaqAccordion from "@workspace/landing-ui/FaqAccordion.astro";
+import FinalActivityCta from "@workspace/landing-ui/FinalActivityCta.astro";
+import { formatEuro } from "@workspace/landing-ui/money";
+---
+<AttractionDirectory
+  lang={lang}
+  crumbs={[{ label: "Home", href: home }, { label: t("Attrazioni", "Attractions") }]}
+  title={h1}
+  intro={intro}
+  comparison={{
+    title: t("Confronta le destinazioni", "Compare the destinations"),
+    caption: captionText,
+    columns: [t("Luogo", "Place"), t("Tour da", "Tours from"), t("Durata minima", "Shortest"), t("Visita", "Visit")],
+    rows: rows.map((r) => ({ name: r.name, href: r.path, values: [formatEuro(lang, r.from), r.duration, r.visit] })),
+    note: methodNote, // come si collegano tour e luoghi, e data dei dati
+  }}
+>
+  <DestinationSights slot="cards" name={destination} basePath="/" showDescriptions sights={{
+    titleTemplate: t("Luoghi da non perdere", "Places not to miss"),
+    intro: cardsIntro,
+    items: rows.map((r) => ({
+      title: r.name,
+      text: `${r.type} · ${r.line}`,
+      price: `${t("Da", "From")} ${formatEuro(lang, r.from)}`,
+      image: r.image,   // src, srcSet, alt, width, height e crediti, come in «Cosa vedere»
+      source: r.source, // { name, url }
+      link: { href: r.path, label: `${t("Scopri", "Discover")} ${r.name}` },
+    })),
+  }} />
+  <section slot="map" class="wrap">
+    <TourMeetingPointMap
+      title={t("Esplora la costa", "Explore the coast")} headingLevel={2} showList={true}
+      intro={mapIntro} ariaLabel={mapLabel} toursLabel={t("Scheda", "Page")}
+      loadingLabel={labels.mapLoading} errorLabel={labels.mapError} reportMapIssueLabel={labels.mapIssue}
+      variableLabel={labels.mapVariable} addressLabel={t("Zona", "Area")}
+      areaNote={t("Posizione indicativa del luogo, non è un punto d’imbarco.", "Approximate location, not a boarding point.")}
+      places={rows.map((r) => ({
+        id: r.key, name: r.name, address: r.type, latitude: r.lat, longitude: r.lng, precision: "area",
+        tours: [{ title: `${t("Scopri", "Discover")} ${r.name}`, activityUrl: r.path, internal: true }],
+      }))}
+    />
+  </section>
+  <QuickChoice slot="choices" lang={lang} id="quale-luogo"
+    title={t("Che giornata hai in mente?", "What kind of day do you have in mind?")}
+    items={choices.map((c) => ({ when: c.when, pick: c.pick, href: c.path, internal: true, price: formatEuro(lang, c.from) }))} />
+  <FaqAccordion slot="faq" id="faq" heading={t("Prima di partire", "Before you set off")} items={faqs} />
+  <FinalActivityCta slot="final-cta" title={ctaTitle} text={ctaText} button={ctaButton} href={allToursHref} image={ctaImage} />
+</AttractionDirectory>
+```
+
+Collegamenti:
+
+```astro
+<SiteHeader attractionsHref={t("/attrazioni/", "/en/attractions/")} … />
+<DestinationSights more={{ href: attractionsPath, label: t("Scopri tutte le attrazioni →", "See all attractions →") }} … />
+```
+
+Controlla il menu a 320 px e tra 900 e 1180 px: con sette voci non deve esserci testo sovrapposto.
 
 Regole:
 - **Un tour conta per un luogo solo se titolo, descrizione, punti salienti o itinerario lo nominano.** Le etichette geografiche della fonte non bastano: un tramonto di 2 ore può risultare collegato a luoghi dove non arriva. Controlla prima di calcolare prezzi e durate.

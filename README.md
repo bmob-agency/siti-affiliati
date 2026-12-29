@@ -10,6 +10,10 @@ Parti da **[docs/allineare-un-sito.md](docs/allineare-un-sito.md)**: procedura u
 
 Per creare o correggere una pagina attrazione segui **[docs/pagine-attrazione.md](docs/pagine-attrazione.md)**. Sostituisce le procedure delle note di versione precedenti.
 
+## Archivio dei luoghi
+
+Con almeno quattro pagine attrazione crea `/attrazioni/`: [docs/pagine-attrazione.md, «Archivio dei luoghi»](docs/pagine-attrazione.md#archivio-dei-luoghi-attrazioni-enattractions), con passi ed esempio di codice.
+
 ## Installazione in qualsiasi progetto Replit / Astro
 
 ```bash
@@ -21,6 +25,10 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 ```bash
 pnpm update @workspace/landing-ui
 ```
+
+## Novità 1.27.3
+
+Solo istruzioni: passi ed esempio di codice per l’archivio dei luoghi; chiarito che un tour si collega a un luogo solo se la scheda lo nomina.
 
 ## Novità 1.27.2
 
