@@ -14,6 +14,10 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.20.1
+
+Il numero di risultati e «Ordina per» restano sempre sulla stessa riga, anche se il sito impone `width: 100%` ai paragrafi. Non serve CSS locale.
+
 ## Novità 1.20.0: pagine POI con filtri, foto, racconto e domande
 
 Schema da usare per **ogni nuova pagina POI**. Sostituisce le card «Perché vedere» e la descrizione lunga (1.19.0 e precedenti restano solo per compatibilità).
