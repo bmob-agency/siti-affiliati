@@ -32,6 +32,7 @@ interface AttractionDescription {
 interface AttractionReason {
   title: string;
   text: string;
+  highlight?: string;
   image?: {
     src: string;
     srcSet?: string;
@@ -177,6 +178,7 @@ const resolveSrcSet = (srcSet?: string) =>
               {reasons.items.map((_, barIndex) => <span class:list={{ "is-current": barIndex === index, "is-past": barIndex < index }} />)}
             </span>
           </span>
+          {reason.highlight && <span class="attraction-reason-highlight" aria-hidden="true">{reason.highlight}</span>}
           <div class="attraction-reason-copy">
             <h3>{reason.title}</h3>
             <p>{reason.text}</p>
@@ -339,6 +341,20 @@ const resolveSrcSet = (srcSet?: string) =>
   .attraction-reason-bars .is-past,
   .attraction-reason-bars .is-current {
     background: #fff;
+  }
+
+  .attraction-reason-highlight {
+    position: absolute;
+    z-index: 1;
+    inset: 50% 1.1rem auto;
+    color: #fff;
+    font-size: clamp(2.35rem, 4.5vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+    text-shadow: 0 2px 24px rgb(0 0 0 / 24%);
+    transform: translateY(-50%);
+    text-wrap: balance;
   }
 
   .attraction-reason-copy {
