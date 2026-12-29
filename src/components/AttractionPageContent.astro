@@ -113,7 +113,7 @@ if (!story && description) {
 if (reasons && (!reasons.heading.trim() || !reasons.items.length || reasons.items.some((reason) => !reason.title.trim() || !reason.text.trim()))) {
   throw new Error("Le card sul motivo della visita richiedono titolo, intestazione e testi non vuoti.");
 }
-for (const source of description.sources) {
+for (const source of story ? [] : description?.sources ?? []) {
   if (!source.label.trim() || new URL(source.href).protocol !== "https:") {
     throw new Error("Ogni fonte dell’attrazione richiede un’etichetta e un URL HTTPS.");
   }
