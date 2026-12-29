@@ -37,7 +37,7 @@ Almeno due tour recensiti (o un solo tour con molte recensioni, se è tra i tre 
 | `facts` | 6 dati: prezzi, durata, barche, pranzo, gruppo minimo, mobilità (solo se verificati) |
 | `comparison` | **operatori in colonna, dati in riga** (voto, recensioni, prezzo, partenza, barche); al massimo 4, con barche simili; nessuna media di catalogo |
 | slot `sights` | `DestinationSights`: card con foto e nome, link alle pagine attrazione, nessun conteggio |
-| slot `map` | `TourMeetingPointMap` con nomi riconoscibili per ogni punto d’imbarco |
+| slot `map` | `<section slot="map" id="partenza" class="wrap">` con `TourMeetingPointMap` e nomi riconoscibili per ogni punto d’imbarco |
 | slot `faq` | `FaqAccordion`: prezzi e recensioni calcolati dal catalogo + 4 domande specifiche |
 | slot `others` | `TopOperators` escluso l’operatore corrente |
 | `about` | presentazione + riepilogo (n. tour, prezzo minimo, voto, recensioni, data): **in fondo, piccolo e grigio** |

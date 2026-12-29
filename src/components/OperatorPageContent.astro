@@ -103,6 +103,8 @@ if (comparison.rows.some((row) => row.values.length !== comparison.columns.lengt
 <style>
   .operator-page { padding-block: 1.5rem 2rem; }
   .operator-page div.wrap > section { margin-top: 2.5rem; }
+  /* La mappa arriva dallo slot: la sezione con id «partenza» mantiene la stessa distanza. */
+  .operator-page > :global(#partenza) { margin-top: 2.5rem; }
   h2 { margin: 0 0 1rem; font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.15; }
   a { color: var(--link); }
   .crumbs { font-size: 0.9rem; color: var(--ink-soft); }
