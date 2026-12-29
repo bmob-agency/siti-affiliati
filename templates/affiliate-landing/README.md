@@ -8,6 +8,8 @@ La direzione visiva segue la landing aggiornata: **sfondi bianchi, testo scuro, 
 
 > **Ambito di questo file:** descrive la base di partenza a landing singola, con affiliazione disattivata. Quando diventa un sito reale con affiliazione attiva prevalgono le regole del [README principale](../../README.md): pagine tematiche, guide, articoli e nessuna disclosure scritta a mano. I requisiti di disclosure qui sotto valgono solo per la base non ancora attivata.
 
+> **Pagine attrazione: segui [la guida](../../docs/pagine-attrazione.md).**
+>
 > **Pagine POI nei siti reali:** questa base resta una landing singola e non genera rotte di attrazione da contenuti dimostrativi. Aggiornare `@workspace/landing-ui` rende disponibile `AttractionPageContent.astro`, ma non crea le rotte o gli abbinamenti specifici del sito. Quando il sito reale ha POI curati con listing verificati, seguire nell’ordine la procedura «Applicare le pagine POI a un sito affiliato» nel [README principale](../../README.md): dati bilingui, rotte statiche, card dei tour e relative verifiche.
 
 ## Contratto del template
@@ -302,7 +304,7 @@ Il template imposta `build.inlineStylesheets: "always"` in `astro.config.ts`: As
 - [ ] Nessuna immagine generata con AI: segnaposto neutri dichiarati oppure foto autentiche con fonte, autore, licenza e testo alternativo.
 - [ ] “Cosa vedere” presente, con titolo e introduzione a tutta larghezza e testi delle card fuori dalle immagini; luoghi non presentati come tappe garantite.
 - [ ] Se il progetto è un sito affiliato reale con rotte POI: una pagina IT e una EN per ogni POI curato con almeno un listing verificato; card e link interni puntano alla lingua corretta, i listing associati sono pertinenti e le altre attrazioni sono collegate. Nessuna pagina per luoghi citati solo incidentalmente.
-- [ ] Ogni pagina POI segue «Novità 1.20.0» del README del pacchetto: filtri (se più di un tour) e tour, foto vera e accreditata con racconto breve, 3–5 domande a fisarmonica con link interni nella stessa lingua, «Altre attrazioni», invito finale. Nessuna card «Perché vedere», nessun link a mappe, nessun CSS locale che ne cambi lo stile.
+- [ ] Ogni pagina attrazione rispetta [la guida](../../docs/pagine-attrazione.md), compresi i controlli finali su **tutte** le pagine e sul sito pubblicato.
 - [ ] Crediti non reinseriti automaticamente nell’anteprima; metadati conservati e attribuzioni conformi organizzate prima della pubblicazione.
 
 ### SEO e accessibilità

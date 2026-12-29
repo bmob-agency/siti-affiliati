@@ -1,0 +1,74 @@
+# Pagine attrazione: la guida da seguire
+
+È l’unica procedura valida per creare o correggere le pagine attrazione (POI). Le note di versione nel README servono solo come storico: se dicono cose diverse, vale questa guida.
+
+## 1. Com’è fatta la pagina
+
+Sempre in quest’ordine, uguale per tutte le attrazioni, in italiano e in inglese:
+
+1. Link «← Tutte le escursioni…» e H1.
+2. Filtri, numero di risultati e «Ordina per» (sulla stessa riga).
+3. Card dei tour collegati.
+4. Foto e racconto breve.
+5. Da 3 a 5 domande a fisarmonica.
+6. «Altre attrazioni»: tutte le altre, esclusa quella aperta.
+7. Invito finale.
+
+Niente card «Perché vedere», sezione «Dove si trova», link a Google Maps, descrizione lunga apribile, copie locali o CSS che cambiano questi componenti.
+
+Con un solo tour i filtri (e con loro risultati e ordinamento) non si mostrano: è corretto.
+
+## 2. Quali luoghi meritano una pagina
+
+1. Leggi **tutto** il JSON dei listing inclusi, non solo il campo dei luoghi: titolo, riassunto, descrizione, punti salienti e programma. Molte baie e isole compaiono solo nel testo.
+2. Prepara una tabella: luogo, numero di tour, cosa si fa lì (sosta, bagno, solo passaggio) e proposta.
+3. Hanno una pagina i luoghi scelti per «Cosa vedere» con almeno 1 tour verificato. Per un luogo nuovo trovato nel JSON servono di norma almeno 3 tour.
+4. Non creare una pagina che ripete una guida esistente o la pagina di partenza: rafforza quella.
+5. Mostra la tabella all’utente e fai scegliere, se non ha già indicato i luoghi.
+
+## 3. Collegare i tour
+
+- Elenca gli ID dei tour a mano, uno per attrazione. Mai aggiunte automatiche.
+- Ogni ID deve essere nel catalogo verificato e nominare il luogo: nel campo strutturato oppure, se manca, nel testo del tour. In questo secondo caso il QA controlla il testo (per esempio con un’espressione sul nome del luogo).
+- «Si costeggia» o «mare permettendo» non diventa mai «sosta garantita».
+
+## 4. Foto e racconto
+
+- Foto vera del luogo, luminosa, meglio se dal mare, con licenza per uso commerciale. Mai foto generate con AI. Guardala prima di usarla.
+- Autore, fonte e licenza nei crediti fotografici.
+- Racconto: un titolo, un paragrafo di 25–50 parole che descrive cosa si vede, una riga 📍 con il luogo. Voce di un esperto del posto, senza frasi generiche.
+- Fatti verificati su fonti affidabili. Conserva le fonti nei dati.
+- Controlla la grammatica dei nomi: «a Cala Dragunara», «alla Maddalenetta», «all’Isola Foradada». Vale per H1, titolo SEO, domande e pulsanti.
+
+## 5. Domande
+
+- Scegli quelle che aiutano a decidere: prezzo, distanza, cosa è incluso, sosta o passaggio, mare o terra, ingresso, parcheggio, servizi, periodo.
+- La prima è sul prezzo, calcolato dal catalogo. Prezzi a persona e per gruppo restano separati; controlla che «con il pranzo» sia vero per ogni tour contato.
+- Non ripetere quello che dice già il racconto.
+- Link interni `[testo](/percorso)`: solo pagine esistenti, stessa lingua, una volta per destinazione.
+- Orari, biglietti, parcheggi e servizi cambiano con la stagione: segnala all’utente quelli presi da fonti non ufficiali.
+
+## 6. Codice
+
+Usa `AttractionPageContent` con `story` e `faq`, `TourFilterControls` nello slot dei tour e `FinalActivityCta` nello slot `final-cta`. L’esempio completo è nel README, «Novità 1.20.0». Per i dati strutturati usa `faqPlainText`, per `llms-full.txt` `faqMarkdown`.
+
+## 7. Da aggiornare a ogni pagina nuova
+
+- [ ] Dati dell’attrazione: nome, slug IT/EN, ID dei tour, foto.
+- [ ] Testi IT/EN: titolo, meta description (120–155 caratteri), racconto, domande.
+- [ ] Card in «Cosa vedere» e «Altre attrazioni».
+- [ ] Sitemap, `llms.txt`, `llms-full.txt`, dati strutturati, canonical e `hreflang`.
+- [ ] Riscritture di produzione per ogni percorso, con e senza `/` finale, se l’hosting le richiede.
+- [ ] Controlli QA e documentazione del sito.
+
+## 8. Quando il lavoro è finito
+
+1. Build, QA e typecheck superati.
+2. **Tutte** le pagine attrazione controllate, non solo quella nuova: ordine delle sezioni, foto, domande, riga risultati/ordinamento, computer e telefono, IT ed EN.
+3. Le correzioni comuni vanno nel template, non nel singolo sito.
+4. Il sito online cambia solo con la pubblicazione. Dire sempre se è stata fatta.
+5. Dopo la pubblicazione, aprire gli indirizzi pubblici: le pagine nuove non devono dare 404 e quelle vecchie devono avere il nuovo schema.
+
+## Richiesta pronta da incollare
+
+> Aggiorna `@workspace/landing-ui` e segui `docs/pagine-attrazione.md`. Analizza tutto il JSON dei listing, proponimi i luoghi con il numero di tour, poi crea o correggi tutte le pagine attrazione in italiano e inglese. Controllale tutte e dimmi se sono già pubblicate.
