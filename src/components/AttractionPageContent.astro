@@ -159,7 +159,7 @@ const resolveSrcSet = (srcSet?: string) =>
     <h2 id="why-visit-heading">{reasons.heading}</h2>
     <ul class="attraction-reasons-grid">
       {reasons.items.map((reason, index) => (
-        <li class="attraction-reason-card">
+        <li class:list={{ "attraction-reason-card": true, "has-image": Boolean(reason.image) }}>
           {reason.image && (
             <img
               class="attraction-reason-image"
@@ -258,8 +258,8 @@ const resolveSrcSet = (srcSet?: string) =>
     aspect-ratio: 9 / 16;
     border-radius: 1.35rem;
     background:
-      radial-gradient(ellipse at 80% 18%, color-mix(in srgb, var(--reel-accent) 70%, transparent), transparent 44%),
-      linear-gradient(155deg, #143a54, #071725 78%);
+      radial-gradient(ellipse at 78% 13%, color-mix(in srgb, var(--reel-accent) 78%, transparent), transparent 48%),
+      linear-gradient(150deg, color-mix(in srgb, var(--reel-accent) 38%, #103247), #0a1b2a 58%, #050e18);
     color: #fff;
     box-shadow: 0 1rem 2.25rem color-mix(in srgb, var(--ink) 16%, transparent);
     scroll-snap-align: start;
@@ -278,7 +278,7 @@ const resolveSrcSet = (srcSet?: string) =>
     --reel-accent: #54b6aa;
   }
 
-  .attraction-reason-card::after {
+  .attraction-reason-card.has-image::after {
     position: absolute;
     z-index: 0;
     inset: 0;
