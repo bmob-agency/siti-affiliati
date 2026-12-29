@@ -44,12 +44,12 @@ const matchingTours = tours.filter((tour) => tour.poiIds.includes(poi.id));
 >
   <section slot="associated-listings" id="tour-associati">
     <h2>Escursioni in barca associate a {poi.name}</h2>
-    <!-- Render here the verified tour cards in matchingTours. -->
+    {matchingTours.map((tour) => <SiteTourCard tour={tour} lang="it" />)}
   </section>
 </AttractionPageContent>
 ```
 
-`associatedToursCount` deve corrispondere ai listing realmente renderizzati: il componente blocca le pagine senza tour, ma non mostra conteggi ai visitatori. Se non esistono altre attrazioni curate, passare `relatedAttractions={[]}`; la sezione non apparirà.
+Questo snippet mostra la rotta italiana: nella rotta inglese passa i testi, gli slug e le etichette EN. `SiteTourCard` rappresenta l’adattatore di card già usato dal sito; sostituiscilo con il componente reale del progetto, mantenendo una card per ogni elemento di `matchingTours`. `associatedToursCount` deve corrispondere ai listing realmente renderizzati: il componente blocca le pagine senza tour, ma non mostra conteggi ai visitatori. Se non esistono altre attrazioni curate, passa `relatedAttractions={[]}`; la sezione non apparirà.
 
 Per ogni lingua, la pagina deve inoltre avere slug, `title`, `description`, canonical e alternate `hreflang` propri; dati JSON-LD `TouristAttraction`, `BreadcrumbList` e lista dei tour associati; un link dalla card «Cosa vedere» e link interni pertinenti alle altre pagine POI. Aggiungere gli URL alla sitemap, a `llms.txt` e `llms-full.txt`. Le fonti devono sostenere i fatti, il testo deve essere originale e scritto con la voce di un esperto locale. Non mostrare conteggi del catalogo, non descrivere una tappa come sosta garantita e non usare recensioni o rating strutturati non verificati. I link alle fonti ufficiali sono l’eccezione consentita alla regola sui link esterni non commerciali.
 
@@ -435,9 +435,42 @@ La regola riguarda i POI **curati**, non ogni luogo menzionato in un itinerario.
 
 La sezione resta componibile: il sito specifico gestisce route, meta e dati strutturati; il pacchetto condiviso mantiene uniforme il contenuto visibile della pagina.
 
+## Applicare le pagine POI a un sito affiliato
+
+**L’aggiornamento del pacchetto non crea da solo pagine POI.** Rende disponibile `AttractionPageContent.astro`; ogni sito deve collegare quel componente ai propri dati, alle rotte bilingui e ai listing verificati. Non aggiungere rotte dimostrative al template di partenza, che non contiene un catalogo reale.
+
+Segui questo flusso, nell’ordine:
+
+1. **Seleziona i POI editoriali.** Parti dai luoghi scelti per «Cosa vedere». Una menzione incidentale nel programma non basta. Per ogni luogo scelto, verifica almeno un listing nel catalogo e salva i suoi ID nell’associazione specifica del sito. La fonte deve provare che il tour include il POI nel programma, ma non autorizza a descrivere una sosta o uno sbarco come garantiti se non sono dichiarati.
+2. **Prepara i dati per lingua.** In un file dati del sito conserva, per ogni POI, un ID stabile, slug IT ed EN, nome, sintesi, descrizione completa, fonti ufficiali HTTPS, foto con attribuzione e gli ID esatti dei listing associati. Traduci contenuti e slug: non riusare il testo italiano nella pagina inglese. Mantieni l’associazione dei tour come selezione editoriale verificata, non dedurla automaticamente da parole chiave o dal solo nome del luogo.
+3. **Genera le rotte statiche.** Crea una rotta italiana e una inglese per ogni POI valido. Puoi usare una rotta Astro dinamica con `getStaticPaths()` per ciascun prefisso linguistico, oppure file statici espliciti; in entrambi i casi la fonte deve essere lo stesso elenco dei POI curati. Non creare una rotta se manca la traduzione o un listing verificato. Usa URL distinti, stabili, senza collisioni e coerenti con le convenzioni del sito.
+4. **Renderizza la pagina condivisa.** Calcola i listing filtrando il catalogo pulito per gli ID associati; passa il numero effettivo di card a `associatedToursCount` e renderizza quelle stesse card nello slot `associated-listings`. Crea `relatedAttractions` dagli altri POI curati e usa solo link interni alla lingua corrente. Se non ce ne sono, passa `[]`. Il componente controlla la presenza dei listing e non mostra il conteggio ai visitatori.
+5. **Collega card e pagine.** Aggiungi alla card `DestinationSights` un `link: { href, label }` verso la pagina POI nella stessa lingua. Nella pagina usa una foto autentica coerente con la card e il relativo testo alternativo; conserva autore, fonte, licenza e URL di attribuzione.
+6. **Completa indicizzazione e scoperta.** Imposta title, description, canonical, alternate `hreflang` reciproci e breadcrumb per entrambe le lingue. Aggiungi dati strutturati `TouristAttraction`, `BreadcrumbList` e un `ItemList` dei soli tour effettivamente mostrati, senza rating o recensioni non verificati. Inserisci tutte le URL pubblicate, con gli alternate linguistici e `lastmod` reale, in `sitemap.xml`; aggiorna anche `llms.txt` e `llms-full.txt`. Mantieni le regole d’indicizzazione e dominio già approvate per il sito: l’aggiunta dei POI non deve aprire `robots.txt` né cambiare canonical globali da sola.
+7. **Verifica il risultato.** Fai fallire la build o il QA se un ID non esiste nel catalogo, una pagina non ha listing, mancano traduzioni o fonti, la card punta alla lingua sbagliata, una rotta non compare nei file SEO o un tour JSON-LD non è visibile nella pagina. Esegui build e controlli del sito, poi verifica ogni coppia IT/EN su desktop e telefono.
+
+### Dati minimi per ogni POI
+
+| Campo | Requisito |
+|---|---|
+| `id` | Identificatore stabile, non tradotto |
+| `slug.it` / `slug.en` | Percorsi distinti e stabili per le due lingue |
+| `name`, `summary`, `description` | Versioni originali complete in italiano e inglese |
+| `sources` | Una o più fonti ufficiali HTTPS che sostengono i fatti, con etichette tradotte |
+| `image` | Foto pertinente con alt localizzato, dimensioni, autore, fonte e licenza |
+| `tourIds` | Elenco manuale degli ID di catalogo verificati; almeno uno |
+
+Adatta i nomi dei campi alla struttura dati già adottata dal sito; non copiare in blocco questo schema se il progetto ha un catalogo diverso. Mantieni però tutti i requisiti. Il rendering delle card dei tour può usare l’adattatore già presente nel sito o `StaticExperienceCard.astro`, passando titolo nella lingua della pagina, URL affiliato verificato, durata, prezzo e valutazione solo quando i dati sono disponibili e corretti.
+
 ### Richiesta pronta da incollare all’agente del sito
 
-> Aggiorna `@workspace/landing-ui` all’ultima versione e segui per intero la sezione «Aggiornare un sito affiliato» del suo README. Prima verifica che ogni listing riguardi davvero la destinazione; registra gli ID fuori destinazione in un’unica lista con la motivazione ed escludili prima di generare il catalogo. Ricalcola conteggi, filtri, raccomandazioni e prezzi da quel catalogo pulito; distingui il minimo generale dai prezzi di gruppo verificati e dalle formule non specificate. Applica i passi di «Nuovo ordine della home e 8 tour iniziali» e di «Novità 1.2.9 e 1.2.10». Poi attiva le card storia in «Dove si trova» e crea una pagina IT/EN per ogni POI curato con almeno un tour verificato, seguendo «Novità 1.15.0: pagine per i POI curati». Usa `AttractionPageContent.astro`, collega pagine POI e listing pertinenti, aggiungi le rotte alla sitemap e ai file LLM, rimuovi le copie locali sostituite, esegui tutti i controlli e mostrami il sito su computer e telefono. Non inventare dati, foto o pagine e non pubblicare senza la mia conferma.
+> Aggiorna `@workspace/landing-ui` all’ultima versione e segui il README completo del pacchetto. Prima verifica i listing, escludi quelli fuori destinazione e ricalcola catalogo, prezzi e filtri dai soli dati validi. Poi:
+> 1. Applica «Nuovo ordine della home e 8 tour iniziali» e «Novità 1.2.9 e 1.2.10».
+> 2. Applica la procedura «Applicare le pagine POI a un sito affiliato»: crea una pagina IT e una EN per ogni POI curato con almeno un listing verificato, usa `AttractionPageContent.astro`, mostra solo i tour associati e collega i POI nella stessa lingua.
+> 3. Aggiorna canonical, hreflang, JSON-LD, sitemap, `llms.txt` e `llms-full.txt` per tutte le pagine realmente pubblicate; rimuovi le copie locali dei componenti condivisi che hai sostituito.
+> 4. Esegui build, QA e typecheck; controlla le pagine IT/EN su computer e telefono.
+>
+> Non inventare dati, testi, foto o associazioni, non trasformare un passaggio in una sosta garantita e non pubblicare senza la mia conferma. L’aggiornamento del pacchetto non genera da solo le rotte: usa solo dati reali e verificati del sito.
 
 ### 1. Aggiornare il pacchetto
 
