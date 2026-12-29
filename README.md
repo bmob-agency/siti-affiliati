@@ -30,6 +30,10 @@ pnpm add "@workspace/landing-ui@github:bmob-agency/siti-affiliati"
 
 Poi segui docs/allineare-un-sito.md.
 
+## Novità 1.29.0
+
+`PortMeetingPoints`: riquadro colorato, icona del segnaposto sulle card e mappa di tutti i porti subito visibile. Le props non cambiano.
+
 ## Novità 1.28.1
 
 Solo istruzioni: comando di aggiornamento corretto, esempio dell’archivio compilato e chiarito, casi senza prezzo a persona.
