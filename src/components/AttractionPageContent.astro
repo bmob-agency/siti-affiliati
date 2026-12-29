@@ -33,10 +33,6 @@ interface AttractionReason {
   title: string;
   text: string;
   highlight?: string;
-  image?: {
-    src: string;
-    srcSet?: string;
-  };
 }
 
 interface Props {
@@ -160,29 +156,13 @@ const resolveSrcSet = (srcSet?: string) =>
     <h2 id="why-visit-heading">{reasons.heading}</h2>
     <ul class="attraction-reasons-grid">
       {reasons.items.map((reason, index) => (
-        <li class:list={{ "attraction-reason-card": true, "has-image": Boolean(reason.image) }}>
-          {reason.image && (
-            <img
-              class="attraction-reason-image"
-              src={resolveImage(reason.image.src)}
-              srcset={resolveSrcSet(reason.image.srcSet)}
-              sizes="(max-width: 560px) 80vw, (max-width: 900px) 45vw, 30vw"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-          )}
-          <span class="attraction-reason-progress" aria-hidden="true">
-            <span class="attraction-reason-count">{String(index + 1).padStart(2, "0")} <span>/ {String(reasons.items.length).padStart(2, "0")}</span></span>
-            <span class="attraction-reason-bars">
-              {reasons.items.map((_, barIndex) => <span class:list={{ "is-current": barIndex === index, "is-past": barIndex < index }} />)}
-            </span>
-          </span>
-          {reason.highlight && <span class="attraction-reason-highlight" aria-hidden="true">{reason.highlight}</span>}
-          <div class="attraction-reason-copy">
-            <h3>{reason.title}</h3>
-            <p>{reason.text}</p>
+        <li class="attraction-reason-card">
+          <div class="attraction-reason-meta">
+            <span class="attraction-reason-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            {reason.highlight && <span class="attraction-reason-highlight">{reason.highlight}</span>}
           </div>
+          <h3>{reason.title}</h3>
+          <p>{reason.text}</p>
         </li>
       ))}
     </ul>
@@ -244,161 +224,89 @@ const resolveSrcSet = (srcSet?: string) =>
   .attraction-reasons-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 0.8rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .attraction-reason-card {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
-    min-height: 27rem;
-    max-height: 38rem;
-    aspect-ratio: 9 / 16;
-    border-radius: 1.35rem;
-    background:
-      radial-gradient(ellipse at 78% 13%, color-mix(in srgb, var(--reel-accent) 78%, transparent), transparent 48%),
-      linear-gradient(150deg, color-mix(in srgb, var(--reel-accent) 38%, #103247), #0a1b2a 58%, #050e18);
-    color: #fff;
-    box-shadow: 0 1rem 2.25rem color-mix(in srgb, var(--ink) 16%, transparent);
-    scroll-snap-align: start;
-    transition: transform 180ms ease, box-shadow 180ms ease;
+    min-height: 10.5rem;
+    padding: 0.95rem 1rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 5px 16px color-mix(in srgb, var(--ink) 6%, transparent);
   }
 
   .attraction-reason-card:nth-child(1) {
-    --reel-accent: #5da8d4;
+    border-top: 3px solid #2277a8;
   }
 
   .attraction-reason-card:nth-child(2) {
-    --reel-accent: #e4a84f;
+    border-top: 3px solid #b67a23;
   }
 
   .attraction-reason-card:nth-child(3) {
-    --reel-accent: #54b6aa;
+    border-top: 3px solid #25827c;
   }
 
-  .attraction-reason-card.has-image::after {
-    position: absolute;
-    z-index: 0;
-    inset: 0;
-    content: "";
-    pointer-events: none;
-    background: linear-gradient(180deg, rgb(4 15 25 / 42%) 0%, transparent 31%, rgb(4 15 25 / 12%) 49%, rgb(4 15 25 / 88%) 100%);
-  }
-
-  .attraction-reason-image {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-  }
-
-  .attraction-reason-progress {
-    position: absolute;
-    z-index: 1;
-    inset: 0.85rem 0.9rem auto;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 0.7rem;
-  }
-
-  .attraction-reason-count {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.25rem;
-    color: #fff;
-    font-size: 0.82rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-shadow: 0 1px 8px rgb(0 0 0 / 35%);
-  }
-
-  .attraction-reason-count span {
-    color: rgb(255 255 255 / 72%);
-    font-weight: 600;
-  }
-
-  .attraction-reason-bars {
+  .attraction-reason-meta {
     display: flex;
-    gap: 0.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    min-height: 1.8rem;
+    margin-bottom: 0.55rem;
   }
 
-  .attraction-reason-bars span {
-    height: 0.2rem;
-    flex: 1;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 54%);
-    box-shadow: 0 1px 6px rgb(0 0 0 / 20%);
-  }
-
-  .attraction-reason-bars .is-past,
-  .attraction-reason-bars .is-current {
-    background: #fff;
+  .attraction-reason-number {
+    display: inline-flex;
+    width: 1.7rem;
+    height: 1.7rem;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--paper-2);
+    color: var(--link);
+    font-size: 0.68rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
   }
 
   .attraction-reason-highlight {
-    position: absolute;
-    z-index: 1;
-    inset: 50% 1.1rem auto;
-    color: #fff;
-    font-size: clamp(2.35rem, 4.5vw, 3.6rem);
-    font-weight: 800;
-    letter-spacing: -0.055em;
-    line-height: 0.95;
-    text-shadow: 0 2px 24px rgb(0 0 0 / 24%);
-    transform: translateY(-50%);
-    text-wrap: balance;
+    padding: 0.24rem 0.55rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--link) 9%, var(--card));
+    color: var(--link);
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.03em;
+    line-height: 1.25;
+    text-align: right;
   }
 
-  .attraction-reason-copy {
-    position: absolute;
-    z-index: 1;
-    inset: auto 1.25rem 1.5rem;
-  }
-
-  .attraction-reason-copy h3 {
+  .attraction-reason-card h3 {
     width: 100%;
     max-width: none;
-    margin: 0 0 0.65rem;
-    color: #fff;
-    font-size: clamp(1.45rem, 2.5vw, 1.9rem);
-    line-height: 1.15;
-    text-wrap: balance;
-    text-shadow: 0 2px 14px rgb(0 0 0 / 25%);
+    margin: 0 0 0.35rem;
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.3;
   }
 
-  .attraction-reason-copy p {
+  .attraction-reason-card p {
     width: 100%;
     max-width: none;
     margin: 0;
-    color: rgb(255 255 255 / 92%);
-    font-size: 0.98rem;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
     line-height: 1.5;
-    text-shadow: 0 1px 8px rgb(0 0 0 / 38%);
-  }
-
-  @media (hover: hover) {
-    .attraction-reason-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 1.25rem 2.75rem color-mix(in srgb, var(--ink) 22%, transparent);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .attraction-reason-card {
-      transition: none;
-    }
-
-    .attraction-reason-card:hover {
-      transform: none;
-    }
   }
 
   .attraction-description-summary {
@@ -560,31 +468,13 @@ const resolveSrcSet = (srcSet?: string) =>
     }
 
     .attraction-reasons-grid {
-      grid-auto-columns: min(80vw, 20rem);
-      grid-auto-flow: column;
-      grid-template-columns: none;
-      gap: 0.8rem;
-      overflow-x: auto;
-      overscroll-behavior-inline: contain;
-      padding: 0 0 0.65rem;
-      scroll-padding-inline: 0.15rem;
-      scroll-snap-type: x mandatory;
-      scrollbar-color: color-mix(in srgb, var(--link) 30%, transparent) transparent;
-      scrollbar-width: thin;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.6rem;
     }
 
     .attraction-reason-card {
-      min-height: 29rem;
-      max-height: 36rem;
-      border-radius: 1.25rem;
-    }
-
-    .attraction-reason-copy {
-      inset: auto 1.1rem 1.3rem;
-    }
-
-    .attraction-reason-copy h3 {
-      font-size: 1.65rem;
+      min-height: 0;
+      padding: 0.85rem 0.9rem 0.9rem;
     }
 
     .related-attraction-card {
