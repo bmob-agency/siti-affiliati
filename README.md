@@ -24,7 +24,7 @@ pnpm update @workspace/landing-ui
 
 ## Novità 1.27.2
 
-`DestinationSights`: `price` facoltativo per card («Da 55 €»), usato nell’archivio dei luoghi.
+`DestinationSights`: `price` facoltativo per card («Da 55 €»), usato nell’archivio dei luoghi. In docs/pagine-attrazione.md i titoli di sezione consigliati per l’archivio.
 
 ## Novità 1.27.1
 
