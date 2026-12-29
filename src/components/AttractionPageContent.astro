@@ -6,6 +6,9 @@ interface AttractionSource {
 
 interface RelatedAttraction {
   title: string;
+  locality: string;
+  linkedExperiencesCount: number;
+  linkedExperiencesLabel: string;
   href: string;
   image: {
     src: string;
@@ -66,8 +69,16 @@ if (relatedAttractions.length && !relatedTitle.trim()) {
   throw new Error("La sezione delle altre attrazioni richiede un titolo.");
 }
 for (const item of relatedAttractions) {
-  if (!item.title.trim() || !item.href.startsWith("/") || !item.image.alt.trim()) {
-    throw new Error("Ogni altra attrazione richiede titolo, link interno e testo alternativo.");
+  if (
+    !item.title.trim() ||
+    !item.locality.trim() ||
+    !item.linkedExperiencesLabel.trim() ||
+    !Number.isInteger(item.linkedExperiencesCount) ||
+    item.linkedExperiencesCount < 1 ||
+    !item.href.startsWith("/") ||
+    !item.image.alt.trim()
+  ) {
+    throw new Error("Ogni altra attrazione richiede titolo, località, conteggio verificato, etichetta localizzata, link interno e testo alternativo.");
   }
   if (item.image.width < 1 || item.image.height < 1) {
     throw new Error(`Dimensioni immagine non valide per ${item.title}.`);
@@ -122,14 +133,20 @@ const resolveSrcSet = (srcSet?: string) =>
             <img
               src={resolveImage(item.image.src)}
               srcset={resolveSrcSet(item.image.srcSet)}
-              sizes="(max-width: 700px) 50vw, 260px"
+              sizes="(max-width: 560px) 76px, 82px"
               alt={item.image.alt}
               width={item.image.width}
               height={item.image.height}
               loading="lazy"
               decoding="async"
             />
-            <span>{item.title}</span>
+            <span class="related-attraction-copy">
+              <span class="related-attraction-name">{item.title}</span>
+              <span class="related-attraction-locality">{item.locality}</span>
+              <span class="related-attraction-count">
+                <strong>{item.linkedExperiencesCount}</strong> {item.linkedExperiencesLabel}
+              </span>
+            </span>
           </a>
         </li>
       ))}
@@ -216,7 +233,7 @@ const resolveSrcSet = (srcSet?: string) =>
   .related-attractions-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 0.85rem 1.1rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -228,22 +245,59 @@ const resolveSrcSet = (srcSet?: string) =>
 
   .related-attraction-card {
     display: grid;
-    gap: 0.65rem;
+    grid-template-columns: 5.125rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 5.125rem;
+    padding: 0.35rem;
+    border-radius: 12px;
     color: var(--ink);
-    font-weight: 600;
     line-height: 1.35;
     text-decoration: none;
+    transition: background-color 160ms ease, transform 160ms ease;
   }
 
   .related-attraction-card img {
     display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
+    width: 5.125rem;
+    height: 5.125rem;
+    aspect-ratio: 1;
     object-fit: cover;
-    border-radius: 12px;
+    border-radius: 9px;
   }
 
-  .related-attraction-card:hover span {
+  .related-attraction-copy {
+    display: grid;
+    min-width: 0;
+    gap: 0.18rem;
+  }
+
+  .related-attraction-name {
+    overflow: hidden;
+    color: var(--ink);
+    font-size: 0.94rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+  }
+
+  .related-attraction-locality,
+  .related-attraction-count {
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+
+  .related-attraction-count strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .related-attraction-card:hover {
+    background: var(--card);
+    transform: translateY(-1px);
+  }
+
+  .related-attraction-card:hover .related-attraction-name {
     color: var(--link);
     text-decoration: underline;
     text-underline-offset: 0.15em;
@@ -255,10 +309,26 @@ const resolveSrcSet = (srcSet?: string) =>
     outline-offset: 4px;
   }
 
-  @media (max-width: 700px) {
+  @media (max-width: 900px) {
     .related-attractions-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.75rem;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .related-attractions-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+
+    .related-attraction-card {
+      grid-template-columns: 4.75rem minmax(0, 1fr);
+      min-height: 4.75rem;
+    }
+
+    .related-attraction-card img {
+      width: 4.75rem;
+      height: 4.75rem;
     }
   }
 </style>
