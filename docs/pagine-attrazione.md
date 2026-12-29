@@ -80,12 +80,24 @@ Riferimento: sito di Alghero. Si crea quando ci sono almeno quattro pagine attra
 | Parte (`AttractionDirectory`) | Contenuto |
 |---|---|
 | intestazione | percorso, H1 «Cosa vedere in barca a …», breve introduzione |
-| slot `cards` | `DestinationSights showDescriptions`: foto, nome, «Tipo · una riga», link alla scheda. **Nessun conteggio di tour** |
+| slot `cards` | `DestinationSights showDescriptions`: foto, nome, «Tipo · una riga», link alla scheda; `price` («Da 55 €», tour a persona più economico che nomina il luogo). **Nessun conteggio di tour** |
 | slot `map` | `TourMeetingPointMap`, un punto per luogo, `precision: "area"`, link `internal`. Coordinate da fonte verificabile (itinerario delle schede o OpenStreetMap), mai a memoria |
 | slot `choices` | `QuickChoice` con link `internal`: «se cerchi X, guarda Y»; il prezzo è il tour più economico per quel luogo |
 | `comparison` | luogo, tipo, tour da, durata minima, tipo di visita (passaggio, sosta bagno, sbarco, ingresso) |
 | slot `faq` | `FaqAccordion`, 4–6 domande |
 | slot `final-cta` | `FinalActivityCta`, il banner finale delle altre pagine: pulsante interno verso l’elenco completo |
+
+Titoli delle sezioni (l’H1 resta quello ottimizzato per la ricerca; i titoli interni sono più spontanei). Li passa il sito:
+
+| Sezione | Italiano | Inglese |
+|---|---|---|
+| card (`sights.titleTemplate`) | Luoghi da non perdere | Places not to miss |
+| mappa | Esplora la costa | Explore the coast |
+| consigli (`QuickChoice title`) | Che giornata hai in mente? | What kind of day do you have in mind? |
+| confronto (`comparison.title`) | Confronta le destinazioni | Compare the destinations |
+| domande (`FaqAccordion heading`) | Prima di partire | Before you set off |
+
+Dove non c’è una costa, adatta il titolo della mappa (es. «Esplora la zona»).
 
 Regole:
 - **Un tour conta per un luogo solo se titolo, descrizione, punti salienti o itinerario lo nominano.** Le etichette geografiche della fonte non bastano: un tramonto di 2 ore può risultare collegato a luoghi dove non arriva. Controlla prima di calcolare prezzi e durate.

@@ -1,6 +1,6 @@
 ---
 interface SightImage { src: string; srcSet?: string; alt: string; width: number; height: number; author: string; sourceName: string; sourceUrl: string; license: string; licenseUrl: string }
-interface SightItem { title: string; text: string; image: SightImage; source: { name: string; url: string }; link?: { href: string; label: string } }
+interface SightItem { title: string; text: string; image: SightImage; source: { name: string; url: string }; link?: { href: string; label: string }; /** Riga sotto la descrizione, collegata a `link` (es. «Da 55 €»). Mai conteggi di tour. */ price?: string }
 interface Sights { titleTemplate: string; intro: string; items: readonly SightItem[] }
 /** Props legacy mantenute per compatibilità; DestinationSights non rende più disclosure. */
 interface Labels {
@@ -49,6 +49,7 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
             <h3>{item.title}</h3>
           </div>
           {(showDescriptions || !item.link) && <p class="ds-description">{item.text}</p>}
+          {item.link && item.price && <a class="ds-price" href={item.link.href} aria-label={`${item.title}: ${item.price}`}>{item.price} <span aria-hidden="true">→</span></a>}
           {item.link && <a class="ds-link" href={item.link.href}>{item.link.label} →</a>}
         </li>
       ))}
@@ -64,9 +65,11 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
   .ds-head p { color: var(--ink-soft); line-height: 1.7; margin: 0; }
   .ds-more { margin: 1.25rem 0 0; font-weight: 600; }
   .ds-more a { color: var(--link); }
-  .ds-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: .85rem; margin: 0; padding: 0; list-style: none; }
+  .ds-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: stretch; gap: .85rem; margin: 0; padding: 0; list-style: none; }
   .ds-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .ds-grid li { min-width: 0; }
+  .ds-grid li { min-width: 0; display: flex; flex-direction: column; }
+  .ds-price { align-self: flex-start; display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; margin-top: auto; color: var(--link); font-weight: 600; text-decoration: none; }
+  .ds-price:hover { text-decoration: underline; }
   .ds-card { position: relative; display: flex; align-items: flex-end; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 18px; background: var(--paper-2); }
   .ds-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .ds-card h3 { position: relative; width: 100%; margin: 0; padding: 4rem 1rem 1rem; background: linear-gradient(transparent, rgb(0 0 0 / 80%) 60%); color: #fff; font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
