@@ -2,6 +2,10 @@
 
 Libreria UI condivisa in Astro (componenti modulari, stili neutri e font locali) per i siti di destinazioni.
 
+## Allineare un sito esistente
+
+Parti da **[docs/allineare-un-sito.md](docs/allineare-un-sito.md)**: procedura unica, controlli e richiesta pronta da incollare. In caso di conflitto con una vecchia nota di versione, vale la guida più recente.
+
 ## Pagine attrazione
 
 Per creare o correggere una pagina attrazione segui **[docs/pagine-attrazione.md](docs/pagine-attrazione.md)**. Sostituisce le procedure delle note di versione precedenti.
@@ -18,6 +22,10 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.25.1
+
+Solo istruzioni: guida `docs/allineare-un-sito.md` ed esempi di codice in `docs/pagine-operatore.md`.
+
 ## Novità 1.25.0: operatori (home, confronto, pagina singola)
 
 Nuovi: `TopOperators`, `OperatorDirectory`, `OperatorPageContent`, `buildOperators` (`./operators`), `formatEuro` (`./money`). Istruzioni complete in **[docs/pagine-operatore.md](docs/pagine-operatore.md)**.
@@ -28,7 +36,7 @@ Regole valide per tutti i siti:
 - **Operatori in evidenza:** sempre `TopOperators`, in home e nelle pagine operatore.
 - **Menu:** `operatorsHref` su tutte le pagine (vedi 1.24.0).
 
-**Aggiornare un sito:** `pnpm update @workspace/landing-ui`, sostituisci eventuali copie locali con questi componenti, poi compila e controlla home, pagina Operatori e pagina di un operatore a 320 px e desktop, in tutte le lingue.
+**Aggiornare un sito:** segui docs/allineare-un-sito.md.
 
 ## Novità 1.24.0: voce «Operatori» nel menu
 
@@ -509,7 +517,7 @@ import QuickChoice from "@workspace/landing-ui/QuickChoice.astro";
 ### Dove va
 
 - **Sempre sotto l’elenco dei tour** (dopo «Mostra altri») e prima dei fornitori. Mai prima delle card né in mezzo alla griglia: le foto e i tour vengono prima.
-- Solo nelle pagine di partenza. Nessun link di salto sotto l’H1.
+- Nelle pagine di partenza e nelle pagine operatore (vedi docs/pagine-operatore.md). Nessun link di salto sotto l’H1.
 - Resta visibile anche quando si usano i filtri.
 - Su desktop due colonne, su telefono una; 4 consigli visibili, gli altri dietro «Vedi tutti i consigli» (restano nell’HTML).
 
