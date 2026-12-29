@@ -22,9 +22,11 @@ Le pagine POI aprono con link di ritorno e H1 compatto; il primo contenuto dopo 
 
 ## Novità 1.18.0: card POI, fonti facoltative e testo aperto
 
-`AttractionPageContent.astro` mostra l’ordine `associated-listings` → «Altre attrazioni» → `reasons` (se forniti) → `attraction-media` (se fornito) → descrizione. Le card `reasons={{ heading, items: [{ title, text }] }}` spiegano con fatti verificati perché vedere quel POI; non inserire consigli generici per riempire la pagina.
+`AttractionPageContent.astro` mostra l’ordine `associated-listings` → «Altre attrazioni» → `reasons` (se forniti) → `attraction-media` (se fornito) → descrizione → `final-cta` (se fornito). Inserisci l’invito all’azione finale nello slot `final-cta`, dopo tutto il contenuto editoriale e prima del footer; non collocarlo dentro la griglia dei listing. Le card `reasons={{ heading, items: [{ title, text }] }}` spiegano con fatti verificati perché vedere quel POI; non inserire consigli generici per riempire la pagina.
 
 La prop `showSources` è `true` per impostazione predefinita. Impostala a `false` per conservare le fonti verificate nei dati e nei file LLM senza mostrare i link nella pagina. `descriptionExpandable` è `true` per impostazione predefinita; impostala a `false` per lasciare l’approfondimento aperto come testo normale, senza accordion.
+
+Per il CTA conclusivo importa `FinalActivityCta` e definisci `ctaProps` con titolo, testo, etichetta del pulsante, URL e immagine accessibile: il componente va nello slot `final-cta`.
 
 ```astro
 <AttractionPageContent ...>
@@ -34,6 +36,7 @@ La prop `showSources` è `true` per impostazione predefinita. Impostala a `false
   <figure slot="attraction-media">
     <img src={poi.image.src} alt={poi.image.alt} width={poi.image.width} height={poi.image.height} />
   </figure>
+  <FinalActivityCta slot="final-cta" {...ctaProps} />
 </AttractionPageContent>
 ```
 
