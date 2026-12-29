@@ -14,6 +14,45 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.15.0: pagine per i POI curati
+
+Ogni punto di interesse scelto e curato nella sezione «Cosa vedere» deve avere una pagina dedicata in italiano e in inglese, anche quando è associato a un solo tour verificato. Non creare pagine per ogni luogo citato incidentalmente nei programmi: il POI deve essere stato selezionato come contenuto editoriale e avere almeno un listing realmente pertinente.
+
+`AttractionPageContent.astro` riunisce le sezioni condivise: sintesi visibile, approfondimento apribile con fonti ufficiali, area obbligatoria per i listing associati e collegamenti alle altre attrazioni curate. Le descrizioni e gli abbinamenti restano specifici della destinazione; non copiare dati, testi o associazioni tra siti.
+
+```astro
+---
+import AttractionPageContent from "@workspace/landing-ui/AttractionPageContent.astro";
+
+const matchingTours = tours.filter((tour) => tour.poiIds.includes(poi.id));
+---
+
+<AttractionPageContent
+  basePath={basePath}
+  associatedToursCount={matchingTours.length}
+  relatedTitle="Altre attrazioni"
+  relatedAttractions={relatedPois}
+  description={{
+    id: `descrizione-${poi.slug}`,
+    heading: `Cosa sapere su ${poi.name}`,
+    summary: poi.summary,
+    paragraphs: poi.description,
+    sources: poi.sources.map((source) => ({ label: source.title, href: source.url })),
+    readMoreLabel: "Leggi la descrizione completa",
+    sourcesLabel: "Fonti ufficiali",
+  }}
+>
+  <section slot="associated-listings" id="tour-associati">
+    <h2>Escursioni in barca associate a {poi.name}</h2>
+    <!-- Render here the verified tour cards in matchingTours. -->
+  </section>
+</AttractionPageContent>
+```
+
+`associatedToursCount` deve corrispondere ai listing realmente renderizzati: il componente blocca le pagine senza tour, ma non mostra conteggi ai visitatori. Se non esistono altre attrazioni curate, passare `relatedAttractions={[]}`; la sezione non apparirà.
+
+Per ogni lingua, la pagina deve inoltre avere slug, `title`, `description`, canonical e alternate `hreflang` propri; dati JSON-LD `TouristAttraction`, `BreadcrumbList` e lista dei tour associati; un link dalla card «Cosa vedere» e link interni pertinenti alle altre pagine POI. Aggiungere gli URL alla sitemap, a `llms.txt` e `llms-full.txt`. Le fonti devono sostenere i fatti, il testo deve essere originale e scritto con la voce di un esperto locale. Non mostrare conteggi del catalogo, non descrivere una tappa come sosta garantita e non usare recensioni o rating strutturati non verificati. I link alle fonti ufficiali sono l’eccezione consentita alla regola sui link esterni non commerciali.
+
 ## Novità 1.14.2: confronto tra tipi nelle domande sui prezzi
 
 `priceFaqs` nomina il tipo meno caro solo se i tipi a confronto sono almeno due e il suo prezzo tipico non supera quello di tutti i tour. Prima, con un solo tipo, poteva definire «la scelta più economica» una formula più cara della media. Basta aggiornare il pacchetto (`pnpm update @workspace/landing-ui`); i siti che passano un array `faqs` scritto a mano devono controllare la frase a mano.
@@ -382,22 +421,23 @@ Vale anche per i siti già aggiornati alla 1.2.11 (cambiano solo le pagine del s
 6. **Pulisci:** rimuovi copie locali e CSS del sito che ridefiniscono questi componenti, poi aggiorna i controlli QA che si aspettano tutte le partenze visibili o gli indirizzi aperti.
 7. **Controlla** con `pnpm run build && pnpm run qa && pnpm run typecheck`, poi prova su computer e telefono: clic sulle frecce, apertura di «Altre partenze» e di un indirizzo.
 
-### Tappe e attrazioni: paragrafi nella guida, non nuove pagine
+### Pagine POI e tappe citate nei programmi
 
-Le pagine su singole tappe tendono a mostrare gli stessi tour del giro principale (contenuti sovrapposti, rischio cannibalizzazione).
+La regola riguarda i POI **curati**, non ogni luogo menzionato in un itinerario.
 
-1. Nella guida sul giro principale crea una sezione «Tappe da conoscere», con un `h3` e un breve testo per tappa, in IT e EN.
-2. Dai a ogni paragrafo un `id` stabile nella lingua della pagina (es. `grotta-verde`, `green-grotto`) con `scroll-margin-top` adeguato all’header.
-3. Collega la card con `link: { href: "/<guida>/#grotta-verde", label: "Grotta Verde nel giro dell'isola" }` (EN con URL e ancora inglesi).
-4. Scrivi solo informazioni verificate. **Non mostrare mai ai visitatori** quante schede del catalogo citano una tappa, né avvisi del tipo «prima di prenotare controlla se è prevista una sosta o solo il passaggio».
-5. Crea una pagina dedicata solo se i dati di ricerca mostrano una domanda distinta **e** ci sono tour e contenuti specifici. Restano valide le pagine tematiche forti (es. Grotta Azzurra).
-6. Presenta ogni tappa in un riquadro con **la stessa foto della card** collegata (stessi `src`, `srcSet` e `alt`): foto a sinistra (circa 320 px, proporzione 4:3) e nome e testo a destra su desktop; foto sopra il testo sotto i 700 px. Usa `loading="lazy"`, `width` e `height`; l’`id` dell’ancora va sull’intero riquadro. Il layout è nella guida del singolo sito, non in un componente del pacchetto.
+1. Un POI è curato quando il team lo sceglie per la sezione «Cosa vedere», raccoglie una descrizione verificabile e associa almeno un listing che lo nomina davvero nel programma. Ogni POI curato ha una pagina IT e una EN; non è richiesta una soglia minima di domanda SEO o di listing oltre a uno.
+2. Le tappe citate solo incidentalmente restano nella guida o nell’articolo pertinente. Non creare una pagina per ogni grotta, baia o scoglio menzionato e non trasformare il passaggio in sosta, sbarco o visita garantita.
+3. Usa `AttractionPageContent.astro` per la sintesi, l’approfondimento apribile con fonti ufficiali, la sezione dei listing verificati e i link alle altre attrazioni curate. Mantieni le descrizioni complete nel codice HTML; il contenuto apribile deve funzionare senza JavaScript.
+4. Collega la card `DestinationSights` alla pagina nella stessa lingua con `link: { href, label }`. Nella pagina, riusa la stessa foto accreditata della card per rappresentare quel POI e imposta testo alternativo descrittivo.
+5. Verifica gli ID dei tour contro il catalogo e mostra solo listing associati davvero. Non mostrare quanti listing citano il POI; non aggiungere frasi come «controlla se è prevista una sosta» o «la scheda consiglia».
+6. Completa title e description unici, canonical e `hreflang`, JSON-LD, sitemap, `llms.txt` e `llms-full.txt` per entrambe le lingue. Elenca le fonti ufficiali visibili nell’approfondimento; non copiare lo stesso testo né gli stessi abbinamenti di tour da un’altra destinazione.
+7. Se un luogo non è stato selezionato come POI curato, non creare una pagina solo perché compare in uno o più programmi. Se non ha un tour associato verificato, non pubblicare una pagina POI.
 
-Le tappe senza pagina né paragrafo restano senza freccia.
+La sezione resta componibile: il sito specifico gestisce route, meta e dati strutturati; il pacchetto condiviso mantiene uniforme il contenuto visibile della pagina.
 
 ### Richiesta pronta da incollare all’agente del sito
 
-> Aggiorna `@workspace/landing-ui` all’ultima versione e segui per intero la sezione «Aggiornare un sito affiliato» del suo README. Prima verifica che ogni listing riguardi davvero la destinazione; registra gli ID fuori destinazione in un’unica lista con la motivazione ed escludili prima di generare il catalogo. Ricalcola conteggi, filtri, raccomandazioni e prezzi da quel catalogo pulito; distingui il minimo generale dai prezzi di gruppo verificati e dalle formule non specificate. Applica i passi di «Nuovo ordine della home e 8 tour iniziali» e di «Novità 1.2.9 e 1.2.10». Poi attiva le card storia in «Dove si trova», usa solo link interni pertinenti e foto reali, rimuovi le copie locali sostituite, esegui tutti i controlli e mostrami la home su computer e telefono. Non inventare dati, foto o pagine e non pubblicare senza la mia conferma.
+> Aggiorna `@workspace/landing-ui` all’ultima versione e segui per intero la sezione «Aggiornare un sito affiliato» del suo README. Prima verifica che ogni listing riguardi davvero la destinazione; registra gli ID fuori destinazione in un’unica lista con la motivazione ed escludili prima di generare il catalogo. Ricalcola conteggi, filtri, raccomandazioni e prezzi da quel catalogo pulito; distingui il minimo generale dai prezzi di gruppo verificati e dalle formule non specificate. Applica i passi di «Nuovo ordine della home e 8 tour iniziali» e di «Novità 1.2.9 e 1.2.10». Poi attiva le card storia in «Dove si trova» e crea una pagina IT/EN per ogni POI curato con almeno un tour verificato, seguendo «Novità 1.15.0: pagine per i POI curati». Usa `AttractionPageContent.astro`, collega pagine POI e listing pertinenti, aggiungi le rotte alla sitemap e ai file LLM, rimuovi le copie locali sostituite, esegui tutti i controlli e mostrami il sito su computer e telefono. Non inventare dati, foto o pagine e non pubblicare senza la mia conferma.
 
 ### 1. Aggiornare il pacchetto
 
