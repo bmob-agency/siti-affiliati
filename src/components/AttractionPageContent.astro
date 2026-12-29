@@ -154,8 +154,9 @@ const resolveSrcSet = (srcSet?: string) =>
   <section class="attraction-reasons wrap" id="why-visit" aria-labelledby="why-visit-heading">
     <h2 id="why-visit-heading">{reasons.heading}</h2>
     <ul class="attraction-reasons-grid">
-      {reasons.items.map((reason) => (
+      {reasons.items.map((reason, index) => (
         <li class="attraction-reason-card">
+          <span class="attraction-reason-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
           <h3>{reason.title}</h3>
           <p>{reason.text}</p>
         </li>
@@ -220,7 +221,6 @@ const resolveSrcSet = (srcSet?: string) =>
     gap: 0.9rem;
     margin: 0;
     padding: 0;
-    counter-reset: attraction-reason;
     list-style: none;
   }
 
@@ -233,10 +233,9 @@ const resolveSrcSet = (srcSet?: string) =>
     border-radius: 18px;
     background: var(--card);
     box-shadow: 0 12px 28px rgb(15 36 58 / 6%);
-    counter-increment: attraction-reason;
   }
 
-  .attraction-reason-card::before {
+  .attraction-reason-number {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -246,7 +245,6 @@ const resolveSrcSet = (srcSet?: string) =>
     border-radius: 50%;
     background: rgb(0 124 248 / 10%);
     color: var(--link);
-    content: "0" counter(attraction-reason);
     font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 0.05em;
