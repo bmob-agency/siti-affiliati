@@ -53,6 +53,7 @@
     "astro": ">=5.0.0"
   },
   "files": [
+    "docs",
     "src",
     "package.json",
     "README.md"
