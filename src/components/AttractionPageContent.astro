@@ -1,0 +1,264 @@
+---
+interface AttractionSource {
+  label: string;
+  href: string;
+}
+
+interface RelatedAttraction {
+  title: string;
+  href: string;
+  image: {
+    src: string;
+    srcSet?: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
+}
+
+interface AttractionDescription {
+  id?: string;
+  heading: string;
+  summary: string;
+  paragraphs: readonly string[];
+  sources: readonly AttractionSource[];
+  readMoreLabel: string;
+  sourcesLabel: string;
+}
+
+interface Props {
+  description: AttractionDescription;
+  associatedToursCount: number;
+  relatedTitle: string;
+  relatedAttractions: readonly RelatedAttraction[];
+  basePath?: string;
+}
+
+const {
+  description,
+  associatedToursCount,
+  relatedTitle,
+  relatedAttractions,
+  basePath = "/",
+} = Astro.props;
+
+if (!Number.isInteger(associatedToursCount) || associatedToursCount < 1) {
+  throw new Error("AttractionPageContent richiede almeno un tour associato e verificato.");
+}
+if (!Astro.slots.has("associated-listings")) {
+  throw new Error("AttractionPageContent richiede la sezione dei tour associati.");
+}
+if (![description.heading, description.summary, description.readMoreLabel, description.sourcesLabel].every((value) => value.trim())) {
+  throw new Error("La descrizione dell’attrazione richiede titolo, riepilogo ed etichette localizzate.");
+}
+if (!description.paragraphs.length || description.paragraphs.some((paragraph) => !paragraph.trim())) {
+  throw new Error("L’approfondimento dell’attrazione richiede paragrafi non vuoti.");
+}
+if (!description.sources.length) {
+  throw new Error("La descrizione dell’attrazione richiede almeno una fonte ufficiale.");
+}
+for (const source of description.sources) {
+  if (!source.label.trim() || new URL(source.href).protocol !== "https:") {
+    throw new Error("Ogni fonte dell’attrazione richiede un’etichetta e un URL HTTPS.");
+  }
+}
+if (relatedAttractions.length && !relatedTitle.trim()) {
+  throw new Error("La sezione delle altre attrazioni richiede un titolo.");
+}
+for (const item of relatedAttractions) {
+  if (!item.title.trim() || !item.href.startsWith("/") || !item.image.alt.trim()) {
+    throw new Error("Ogni altra attrazione richiede titolo, link interno e testo alternativo.");
+  }
+  if (item.image.width < 1 || item.image.height < 1) {
+    throw new Error(`Dimensioni immagine non valide per ${item.title}.`);
+  }
+}
+
+const id = description.id ?? "poi-description";
+const resolveImage = (src: string) =>
+  /^https?:\/\//i.test(src) ? src : `${basePath}${src.replace(/^\/+/, "")}`;
+const resolveSrcSet = (srcSet?: string) =>
+  srcSet
+    ? srcSet
+        .split(/(?<=\s\d+[wx])\s*,\s*/)
+        .map((entry) => {
+          const parts = entry.trim().split(/\s+/);
+          return parts.length ? [resolveImage(parts[0]), ...parts.slice(1)].join(" ") : "";
+        })
+        .filter(Boolean)
+        .join(", ")
+    : undefined;
+---
+<section class="attraction-description wrap" id={id} aria-labelledby={`${id}-heading`}>
+  <h2 id={`${id}-heading`}>{description.heading}</h2>
+  <p class="attraction-description-summary">{description.summary}</p>
+  <details class="attraction-description-details">
+    <summary>{description.readMoreLabel}</summary>
+    <div class="attraction-description-body">
+      {description.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      <div class="attraction-description-sources">
+        <h3>{description.sourcesLabel}</h3>
+        <ul>
+          {description.sources.map((source) => (
+            <li>
+              <a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </details>
+</section>
+
+<slot name="associated-listings" />
+
+{relatedAttractions.length > 0 && (
+  <section class="related-attractions wrap" id="related-attractions" aria-labelledby="related-attractions-heading">
+    <h2 id="related-attractions-heading">{relatedTitle}</h2>
+    <ul class="related-attractions-grid">
+      {relatedAttractions.map((item) => (
+        <li>
+          <a class="related-attraction-card" href={item.href}>
+            <img
+              src={resolveImage(item.image.src)}
+              srcset={resolveSrcSet(item.image.srcSet)}
+              sizes="(max-width: 700px) 50vw, 260px"
+              alt={item.image.alt}
+              width={item.image.width}
+              height={item.image.height}
+              loading="lazy"
+              decoding="async"
+            />
+            <span>{item.title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .attraction-description,
+  .related-attractions {
+    padding-block: clamp(1.75rem, 4vw, 2.75rem);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 90px;
+  }
+
+  .attraction-description h2,
+  .related-attractions h2 {
+    width: 100%;
+    max-width: none;
+    margin: 0 0 0.9rem;
+    font-size: clamp(1.55rem, 3vw, 2rem);
+    line-height: 1.2;
+  }
+
+  .attraction-description-summary {
+    margin: 0 0 1rem;
+    color: var(--ink-soft);
+    font-size: 1.05rem;
+    line-height: 1.65;
+  }
+
+  .attraction-description-details {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+  }
+
+  .attraction-description-details > summary {
+    min-height: 48px;
+    padding: 0.85rem 1rem;
+    color: var(--link);
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .attraction-description-body {
+    padding: 0 1rem 1rem;
+  }
+
+  .attraction-description-body p {
+    width: 100%;
+    max-width: none;
+    margin: 0 0 0.85rem;
+    line-height: 1.65;
+  }
+
+  .attraction-description-sources {
+    border-top: 1px solid var(--line);
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+  }
+
+  .attraction-description-sources h3 {
+    width: 100%;
+    max-width: none;
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .attraction-description-sources ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .attraction-description-sources a {
+    color: var(--link);
+    text-underline-offset: 0.15em;
+  }
+
+  .related-attractions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .related-attractions-grid li {
+    min-width: 0;
+  }
+
+  .related-attraction-card {
+    display: grid;
+    gap: 0.65rem;
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .related-attraction-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+
+  .related-attraction-card:hover span {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .related-attraction-card:focus-visible {
+    border-radius: 12px;
+    outline: 2px solid var(--link);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 700px) {
+    .related-attractions-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+  }
+</style>
