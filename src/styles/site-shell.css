@@ -612,6 +612,14 @@
     .lang-seg a { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 32px; padding: 0 0.6rem; border-radius: 999px; color: var(--ink-soft); font-size: 0.8rem; font-weight: 600; text-decoration: none; }
     .lang-seg a[aria-current="page"] { background: #ffffff; color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
     .mobile-icon-bar { display: none; }
+    /* Menu completo (Guide, Attrazioni, Operatori): sotto i 1180 px resta solo il simbolo del sito. */
+    @media (min-width: 900px) and (max-width: 1179px) {
+      .site-header--dense .brand .word { display: none; }
+      .site-header--dense .site-nav-item { padding-inline: 0.65rem; font-size: 0.86rem; }
+    }
+    @media (max-width: 374px) {
+      .site-header--dense .mobile-icon-item--brand span { display: none; }
+    }
     @media (max-width: 899px) {
     .site-header-inner { box-sizing: border-box; display: flex; width: 100%; padding: 0.12rem 0.35rem; min-height: 48px; gap: 0; }
     .site-header .brand, .site-header .site-nav-pill, .site-header .header-actions { display: none; }

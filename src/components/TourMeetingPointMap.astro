@@ -99,9 +99,9 @@ const compactDistanceLabel = (label: string) =>
                         <ul>
                           {place.tours.map((tour) => (
                             <li>
-                              <a href={tour.activityUrl} target="_blank" rel="sponsored noopener noreferrer">
+                              <a href={tour.activityUrl} target={tour.internal ? undefined : "_blank"} rel={tour.internal ? undefined : "sponsored noopener noreferrer"}>
                                 <span>{tour.title}</span>
-                                <span class="meeting-map-tour-arrow" aria-hidden="true">↗</span>
+                                <span class="meeting-map-tour-arrow" aria-hidden="true">{tour.internal ? "→" : "↗"}</span>
                               </a>
                             </li>
                           ))}
@@ -181,14 +181,16 @@ const compactDistanceLabel = (label: string) =>
     popup.append(element("strong", undefined, place.name), element("p", undefined, place.address ?? ""));
 
     const tours = element("div", "meeting-map-popup-tours");
-    tours.append(element("span", undefined, `${labels.tours} (${place.tours.length})`));
+    tours.append(element("span", undefined, place.tours.every((tour) => tour.internal) ? labels.tours : `${labels.tours} (${place.tours.length})`));
     const tourList = element("ul");
     for (const tour of place.tours) {
       const item = element("li");
       const link = element("a", undefined, tour.title);
       link.href = tour.activityUrl;
-      link.target = "_blank";
-      link.rel = "sponsored noopener noreferrer";
+      if (!tour.internal) {
+        link.target = "_blank";
+        link.rel = "sponsored noopener noreferrer";
+      }
       item.append(link);
       tourList.append(item);
     }

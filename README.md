@@ -22,6 +22,10 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.27.0: archivio dei luoghi
+
+Nuovo `AttractionDirectory` per `/attrazioni/`. `SiteHeader` accetta `attractionsHref` (su tutte le pagine), `DestinationSights` il link `more`, `QuickChoice` e la mappa i link `internal`. Istruzioni in docs/pagine-attrazione.md, sezione «Archivio dei luoghi».
+
 ## Novità 1.26.0: operatori, casi particolari
 
 Il confronto in `OperatorPageContent` accetta **al massimo 3 colonne** (prima 4) e la pagina con un solo tour ha lo spazio corretto. Prima di aggiornare riduci i confronti a tre operatori. Casi particolari in docs/pagine-operatore.md.

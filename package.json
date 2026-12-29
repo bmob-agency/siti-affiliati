@@ -1,6 +1,6 @@
 {
   "name": "@workspace/landing-ui",
-  "version": "1.26.0",
+  "version": "1.27.0",
   "type": "module",
   "exports": {
     "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
@@ -54,7 +54,8 @@
     "./OperatorDirectory.astro": "./src/components/OperatorDirectory.astro",
     "./OperatorPageContent.astro": "./src/components/OperatorPageContent.astro",
     "./operators": "./src/components/operators.ts",
-    "./money": "./src/components/money.ts"
+    "./money": "./src/components/money.ts",
+    "./AttractionDirectory.astro": "./src/components/AttractionDirectory.astro"
   },
   "peerDependencies": {
     "astro": ">=5.0.0"

@@ -10,8 +10,10 @@ export interface QuickChoiceItem {
   pick: string;
   /** Facoltativo: un limite che cambia la scelta. Viene preceduto da ⓘ. */
   note?: string;
-  /** URL affiliato del tour. */
+  /** URL affiliato del tour, oppure pagina del sito con `internal`. */
   href: string;
+  /** Pagina del sito (es. un luogo): stessa scheda, senza attributi affiliati. */
+  internal?: boolean;
   /** Prezzo di partenza già formattato: «89 €», “€89”. */
   price: string;
   /** Vero se il prezzo è per tutto il gruppo. */
@@ -47,11 +49,11 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
           <ul>
             {group.map((item) => (
               <li>
-                <a href={item.href} target="_blank" rel="sponsored noopener noreferrer">
+                <a href={item.href} target={item.internal ? undefined : "_blank"} rel={item.internal ? undefined : "sponsored noopener noreferrer"}>
                   <span class="lp-quick-when">{item.when}</span>
                   <span class="lp-quick-pick">{item.pick}</span>
                   {item.note && <span class="lp-quick-note"><span aria-hidden="true">ⓘ </span>{capital(item.note)}</span>}
-                  <span class="lp-quick-from">{L.from} <b>{item.price}</b> <span aria-hidden="true">↗</span><small>{item.perGroup ? L.group : L.person}</small></span>
+                  <span class="lp-quick-from">{L.from} <b>{item.price}</b> <span aria-hidden="true">{item.internal ? "→" : "↗"}</span><small>{item.perGroup ? L.group : L.person}</small></span>
                 </a>
               </li>
             ))}
