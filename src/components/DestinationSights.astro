@@ -15,8 +15,10 @@ interface Props {
   name: string; sights: Sights; basePath?: string; labels?: Labels;
   /** Dalla 1.22.0 le card mostrano solo foto e nome: il racconto sta nella pagina dell'attrazione. */
   showDescriptions?: boolean;
+  /** Link sotto le card verso la pagina che raccoglie tutti i luoghi. */
+  more?: { href: string; label: string };
 }
-const { name, sights, basePath = "/", showDescriptions = false } = Astro.props;
+const { name, sights, basePath = "/", showDescriptions = false, more } = Astro.props;
 if (!sights.items.length) throw new Error("La sezione Cosa vedere richiede punti di interesse verificati.");
 const title = sights.titleTemplate.split('{destinazione}').join(name);
 const headingId = 'itinerari-h';
@@ -51,6 +53,7 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
         </li>
       ))}
     </ol>
+    {more && <p class="ds-more"><a href={more.href}>{more.label}</a></p>}
   </div>
 </section>
 <style>
@@ -59,6 +62,8 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
   .ds-head h2, .ds-head p { width: 100%; max-width: none; }
   .ds-head h2 { text-wrap: wrap; font-size: clamp(1.8rem, 3.4vw, 2.5rem); line-height: 1.12; letter-spacing: -.035em; margin: 0 0 .9rem; }
   .ds-head p { color: var(--ink-soft); line-height: 1.7; margin: 0; }
+  .ds-more { margin: 1.25rem 0 0; font-weight: 600; }
+  .ds-more a { color: var(--link); }
   .ds-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: .85rem; margin: 0; padding: 0; list-style: none; }
   .ds-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ds-grid li { min-width: 0; }

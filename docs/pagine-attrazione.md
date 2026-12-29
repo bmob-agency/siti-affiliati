@@ -72,3 +72,24 @@ Usa `AttractionPageContent` con `story` e `faq`, `TourFilterControls` nello slot
 ## Richiesta pronta da incollare
 
 > Aggiorna `@workspace/landing-ui` e segui `docs/pagine-attrazione.md`. Analizza tutto il JSON dei listing, proponimi i luoghi con il numero di tour, poi crea o correggi tutte le pagine attrazione in italiano e inglese. Controllale tutte e dimmi se sono già pubblicate.
+
+## Archivio dei luoghi (`/attrazioni/`, `/en/attractions/`)
+
+Riferimento: sito di Alghero. Si crea quando ci sono almeno quattro pagine attrazione.
+
+| Parte (`AttractionDirectory`) | Contenuto |
+|---|---|
+| intestazione | percorso, H1 «Cosa vedere in barca a …», breve introduzione |
+| slot `cards` | `DestinationSights showDescriptions`: foto, nome, «Tipo · una riga», link alla scheda. **Nessun conteggio di tour** |
+| slot `map` | `TourMeetingPointMap`, un punto per luogo, `precision: "area"`, link `internal`. Coordinate da fonte verificabile (itinerario delle schede o OpenStreetMap), mai a memoria |
+| slot `choices` | `QuickChoice` con link `internal`: «se cerchi X, guarda Y»; il prezzo è il tour più economico per quel luogo |
+| `comparison` | luogo, tipo, tour da, durata minima, tipo di visita (passaggio, sosta bagno, sbarco, ingresso) |
+| slot `faq` | `FaqAccordion`, 4–6 domande |
+| `allTours` | link all’elenco completo |
+
+Regole:
+- **Un tour conta per un luogo solo se titolo, descrizione, punti salienti o itinerario lo nominano.** Le etichette geografiche della fonte non bastano: un tramonto di 2 ore può risultare collegato a luoghi dove non arriva. Controlla prima di calcolare prezzi e durate.
+- Non promettere snorkeling, acque «cristalline», sbarco o ingresso se nessuna scheda lo prevede.
+- Niente filtri sotto le 10 voci. Combinazioni e itinerari solo quando si distingue tra sosta e passaggio.
+- Home: non aggiungere un secondo blocco; passa `more` a `DestinationSights`. Menu: `attractionsHref` su ogni `SiteHeader` (mobile «Luoghi»). Aggiungi il link nel footer.
+- JSON-LD: `CollectionPage`, `BreadcrumbList`, `ItemList` delle attrazioni con gli stessi `@id` delle schede, `FAQPage`. Aggiorna sitemap, file LLM, riscritture e controlli.

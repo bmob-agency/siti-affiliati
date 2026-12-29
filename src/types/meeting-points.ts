@@ -5,6 +5,8 @@ export interface MeetingPlaceTour {
   activityUrl: string;
   /** Indirizzo o struttura riportata nella scheda, quando differisce tra i tour dello stesso luogo. */
   spot?: string;
+  /** Link a una pagina del sito (es. scheda di un luogo): stessa scheda, senza attributi affiliati. */
+  internal?: boolean;
 }
 
 /** Un luogo fisico d'imbarco con i tour che si ritrovano lì. */
