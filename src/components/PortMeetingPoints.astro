@@ -1,6 +1,7 @@
 ---
-/* Punti d'imbarco con una card per porto: indirizzi e mappa si aprono solo per il porto scelto.
-   Da usare in home con almeno tre porti. Senza JavaScript tutti i pannelli restano visibili. */
+/* Punti d'imbarco con una card per porto. Se il porto ha una sua pagina (`href`) la card è un link
+   a quella pagina; altrimenti apre indirizzi e mappa del porto. Da usare in home con almeno tre porti.
+   Senza JavaScript tutti i pannelli restano visibili. */
 import TourMeetingPointMap from "./TourMeetingPointMap.astro";
 import type { TourMeetingPointMapProps } from "../types/meeting-points";
 
@@ -9,9 +10,8 @@ interface Port {
   name: string;
   /** Una riga, ad esempio «23 tour · da 55 €», calcolata dal catalogo. */
   meta: string;
-  /** Pagina del porto, se esiste. */
+  /** Pagina del porto: se presente la card porta lì e non apre nulla. */
   href?: string;
-  linkLabel?: string;
 }
 
 interface Props {
@@ -30,7 +30,6 @@ const panels = ports.map((port, index) => {
   if (!port.name.trim() || !port.meta.trim() || !places.length) {
     throw new Error(`Il porto "${port.name}" richiede nome, riga riassuntiva e almeno un punto d’imbarco.`);
   }
-  if (port.href && !port.linkLabel?.trim()) throw new Error(`Manca l’etichetta del link per il porto "${port.name}".`);
   return { ...port, id: `port-panel-${index + 1}`, places };
 });
 ---
@@ -39,7 +38,13 @@ const panels = ports.map((port, index) => {
   <h2>{title}</h2>
   <p class="port-points-intro">{intro}</p>
   <div class="port-cards">
-    {panels.map((port) => (
+    {panels.map((port) => port.href ? (
+      <a class="port-card port-card--link" href={port.href}>
+        <span class="port-card-name">{port.name}</span>
+        <span class="port-card-meta">{port.meta}</span>
+        <span class="port-card-sign" aria-hidden="true"></span>
+      </a>
+    ) : (
       <button type="button" class="port-card" data-port-toggle aria-controls={port.id} aria-expanded="false">
         <span class="port-card-name">{port.name}</span>
         <span class="port-card-meta">{port.meta}</span>
@@ -47,10 +52,9 @@ const panels = ports.map((port, index) => {
       </button>
     ))}
   </div>
-  {panels.map((port) => (
+  {panels.filter((port) => !port.href).map((port) => (
     <div class="port-panel" id={port.id}>
       <TourMeetingPointMap {...map} title={port.name} headingLevel={3} places={port.places} />
-      {port.href && <p class="port-panel-link"><a href={port.href}>{port.linkLabel}</a></p>}
     </div>
   ))}
 </div>
@@ -92,12 +96,12 @@ const panels = ports.map((port, index) => {
   .port-card-sign::before { content: "+"; }
   .port-card[aria-expanded="true"] { border-color: var(--link); background: rgb(0 113 235 / 8%); }
   .port-card[aria-expanded="true"] .port-card-sign::before { content: "−"; }
+  .port-card--link { text-decoration: none; }
+  .port-card--link .port-card-sign::before { content: "→"; color: var(--link); }
   .port-card:hover { border-color: var(--ink); }
   .port-card:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
   .port-panel { margin-top: 1.5rem; }
   .port-panel[hidden] { display: none; }
-  .port-panel-link { margin: 0.85rem 0 0; }
-  .port-panel-link a { color: var(--link); font-weight: 600; }
   @media (max-width: 720px) {
     .port-cards { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
   }

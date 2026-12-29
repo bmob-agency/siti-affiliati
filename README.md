@@ -22,10 +22,12 @@ pnpm update @workspace/landing-ui
 
 **Regola attuale per i punti d’imbarco in home** (prevale sulle note precedenti):
 
-- **Tre o più porti:** usa `PortMeetingPoints`. All’apertura si vedono solo le card dei porti (nome, numero di tour, prezzo «da»). Toccando una card si aprono indirizzi, tour e mappa di quel porto; una seconda card chiude la prima.
+- **Tre o più porti:** usa `PortMeetingPoints`. All’apertura si vedono solo le card dei porti (nome, numero di tour, prezzo «da»).
+- **Porto con una sua pagina:** la card è un link (freccia) a quella pagina, nella stessa lingua. Indirizzi e mappa stanno lì.
+- **Porto senza pagina** (compresa la città principale, che coincide con la home): la card (+) apre indirizzi, tour e mappa; una seconda card chiude la prima.
 - **Meno di tre porti:** usa direttamente `TourMeetingPointMap`, come prima.
 - Gli indirizzi restano chiusi: non passare `addressesOpen`. Con un solo punto il componente lo apre quando si sceglie il porto.
-- Il link alla pagina del porto va solo se la pagina esiste. Non creare una pagina per la città principale.
+- Passa `href` solo se la pagina esiste. Non creare una pagina per la città principale né per un porto con un solo tour.
 - Unisci i punti con lo stesso indirizzo; non unire pontili o coordinate diverse.
 
 ```astro
@@ -36,7 +38,7 @@ import PortMeetingPoints from "@workspace/landing-ui/PortMeetingPoints.astro";
   <PortMeetingPoints
     title={mapTitle}
     intro="Scegli il porto per vedere indirizzi, tour e mappa."
-    ports={ports} // { name (uguale a place.group), meta, href?, linkLabel? }
+    ports={ports} // { name (uguale a place.group), meta, href? }
     map={mapProps}
   />
 </section>
