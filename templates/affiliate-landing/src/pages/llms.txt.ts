@@ -4,6 +4,7 @@ import { absoluteUrl, destination as d, destinationEn as en, siteName, siteNameF
 export const GET: APIRoute = () => {
   const sectionsIt = [
     `- #esperienze: ${d.experiencesTitle}`,
+    ...(d.tourChooser ? [`- #quale-barca: ${d.tourChooser.title}`] : []),
     ...(d.operators.items.length > 0 ? [`- #operatori: ${d.operators.title}`] : []),
     `- #itinerari: ${d.sights.titleTemplate.replaceAll("{destinazione}", d.name)}`,
     ...(d.tourComparison ? [`- #${d.tourComparison.id ?? "confronto"}: ${d.tourComparison.title}`] : []),
@@ -12,6 +13,7 @@ export const GET: APIRoute = () => {
 
   const sectionsEn = [
     `- #tours: ${en.experiencesTitle}`,
+    ...(en.tourChooser ? [`- #quale-barca: ${en.tourChooser.title}`] : []),
     ...(en.operators.items.length > 0 ? [`- #operatori: ${en.operators.title}`] : []),
     `- #itinerari: ${en.sights.titleTemplate.replaceAll("{destinazione}", en.name)}`,
     ...(en.tourComparison ? [`- #${en.tourComparison.id ?? "comparison"}: ${en.tourComparison.title}`] : []),

@@ -92,13 +92,15 @@ assert.match(baseSource, /from\s+"@workspace\/landing-ui\/SiteFooter\.astro"/, "
 assert.match(baseSource, /"@workspace\/landing-ui\/styles\/site-shell\.css"/, "Base.astro deve importare site-shell.css da @workspace/landing-ui");
 assert.match(baseSource, /<main id="main"><slot \/><\/main>\s*<SiteFooter/, "Base.astro deve posizionare SiteFooter subito dopo main");
 assert.doesNotMatch(landingSource, /GuideNavigation/, "Nessun GuideNavigation sotto l'hero");
-assert.match(landingSource, /slot="media"/, "PortableHero deve includere l'immagine in slot=\"media\"");
 assert.match(landingSource, /d\.finalCta && \(\s*<FinalActivityCta/, "FinalActivityCta deve restare condizionale in fondo");
+assert.ok(landingSource.includes("const chooser = d.tourChooser && {"), "LandingPage deve collegare il selettore solo quando è configurato");
+assert.equal(destination.tourChooser, null, "Il template italiano non deve inventare suggerimenti");
+assert.equal(getDestination("en").tourChooser, null, "Il template inglese non deve inventare suggerimenti");
 assert.match(homeTourGridSource, /@workspace\/landing-ui\/StaticExperienceGrid\.astro/, "HomeTourGrid deve riusare StaticExperienceGrid");
 assert.match(homeTourGridSource, /eagerCount=\{3\}\s+columns=\{4\}/, "HomeTourGrid deve mantenere quattro colonne compatte e precaricare le prime tre immagini");
 assert.doesNotMatch(homeTourGridSource, /columns=\{3\}/, "HomeTourGrid non deve forzare tre colonne");
 
-for (const sharedComponent of ["OperatorLinks", "DestinationSights", "FinalActivityCta", "PortableHero", "PortableSection", "PortableQaList"]) {
+for (const sharedComponent of ["OperatorLinks", "DestinationSights", "FinalActivityCta", "PortableSection", "PortableQaList", "TourChooser"]) {
   assert.match(
     landingSource,
     new RegExp(`from\\s+"@workspace/landing-ui/${sharedComponent}\\.astro"`),
@@ -152,11 +154,15 @@ for (const locale of locales) {
   assert.doesNotMatch(html, /href="#partenza"/, `Il menu non deve puntare a una sezione partenze assente (${locale.code})`);
   assert.doesNotMatch(html, /href="[^"]*index\.html/i, `Nessun link interno con index.html (${locale.code})`);
   assert.doesNotMatch(html, /data-guide-original|data-guide-fixed/, `Nessuna barra GuideNavigation (${locale.code})`);
+  assert.doesNotMatch(html, /data-boat-chooser/, `Nessun suggerimento fittizio nel template vuoto (${locale.code})`);
 
   const expectedExpId = isEn ? "tours" : "esperienze";
-  const expectedCmpId = isEn ? "comparison" : "confronto";
-  for (const section of [expectedExpId, "itinerari", expectedCmpId, "faq", "partner"]) {
+  for (const section of [expectedExpId, "itinerari", "faq", "partner"]) {
     assert.ok(html.includes(`id="${section}"`), `Sezione mancante (${locale.code}): ${section}`);
+  }
+  if (entry.tourComparison) {
+    const comparisonId = entry.tourComparison.id ?? (isEn ? "comparison" : "confronto");
+    assert.ok(html.includes(`id="${comparisonId}"`), `Sezione mancante (${locale.code}): ${comparisonId}`);
   }
   if (isEn) {
     assert.ok(html.includes('href="/en/#tours"'), "Header inglese deve puntare a /en/#tours");

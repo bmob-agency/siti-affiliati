@@ -44,6 +44,7 @@ interface Props {
 }
 
 const { lang, title, departures, priorities, tours, id = "quale-barca" } = Astro.props;
+const headingTitle = title.replace(/^\s*💡\s*/u, "");
 const it = lang === "it";
 const intro = Astro.props.intro ?? (it ? "Rispondi a due domande e confronta fino a tre tour." : "Answer two questions and compare up to three tours.");
 const departureQuestion = Astro.props.departureQuestion ?? (it ? "Da dove parti?" : "Where do you leave from?");
@@ -69,7 +70,7 @@ const first = combos[`${firstDeparture.key}|${firstPriority.key}`];
 ---
 <section class="boat-chooser wrap" id={id} aria-labelledby={`${id}-h`} data-boat-chooser data-combos={JSON.stringify(combos)}>
   <div class="chooser-box">
-    <h2 id={`${id}-h`}>{title}</h2>
+    <h2 id={`${id}-h`}>{headingTitle}</h2>
     <p class="chooser-intro">{intro}</p>
     <fieldset>
       <legend>{departureQuestion}</legend>

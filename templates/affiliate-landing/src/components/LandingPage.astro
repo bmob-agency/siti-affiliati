@@ -15,6 +15,7 @@ import TourComparisonTable from "@workspace/landing-ui/TourComparisonTable.astro
 import FinalActivityCta from "@workspace/landing-ui/FinalActivityCta.astro";
 import OperatorLinks from "@workspace/landing-ui/OperatorLinks.astro";
 import DestinationSights from "@workspace/landing-ui/DestinationSights.astro";
+import TourChooser from "@workspace/landing-ui/TourChooser.astro";
 
 interface Props {
   lang?: LocaleCode;
@@ -33,6 +34,30 @@ const hasOperators = d.operators.items.length > 0;
 const localizedOperators = {
   ...d.operators,
   items: d.operators.items.map((item) => ({ ...item, url: withAffiliateLocale(item.url, lang) })),
+};
+
+const chooserTours = (d.staticTours ?? []).map((tour) => ({
+  ...tour,
+  photo: tour.photo.startsWith("https://") || tour.photo.startsWith("http://") ? tour.photo : localUrl(tour.photo),
+  href: withAffiliateLocale(tour.trackedUrl, lang),
+}));
+const chooser = d.tourChooser && {
+  title: d.tourChooser.title,
+  intro: d.tourChooser.intro,
+  tours: chooserTours,
+  departures: d.tourChooser.departures.map((departure) => ({
+    ...departure,
+    has: (tour: (typeof chooserTours)[number]) => tour.departureTags.some((tag) => tag.key === departure.key),
+    link: { ...departure.link, href: localUrl(departure.link.href) },
+  })),
+  priorities: d.tourChooser.priorities.map((priority) => ({
+    ...priority,
+    pick: (eligible: typeof chooserTours) =>
+      priority.tourIds.flatMap((id) => {
+        const match = eligible.find((tour) => tour.id === id);
+        return match ? [match] : [];
+      }),
+  })),
 };
 ---
 <Base lang={lang}>
@@ -70,6 +95,18 @@ const localizedOperators = {
       })}
     </div>
   </section>
+
+  {chooser && (
+    <TourChooser
+      lang={lang}
+      id="quale-barca"
+      title={chooser.title}
+      intro={chooser.intro}
+      tours={chooser.tours}
+      departures={chooser.departures}
+      priorities={chooser.priorities}
+    />
+  )}
 
   {hasOperators && <OperatorLinks {...localizedOperators} />}
 
