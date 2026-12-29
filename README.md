@@ -22,6 +22,10 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.26.0: operatori, casi particolari
+
+Il confronto in `OperatorPageContent` accetta **al massimo 3 colonne** (prima 4) e la pagina con un solo tour ha lo spazio corretto. Prima di aggiornare riduci i confronti a tre operatori. Casi particolari in docs/pagine-operatore.md.
+
 ## Novità 1.25.1
 
 Solo istruzioni: guida `docs/allineare-un-sito.md` ed esempi di codice in `docs/pagine-operatore.md`.
