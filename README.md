@@ -30,6 +30,10 @@ pnpm add "@workspace/landing-ui@github:bmob-agency/siti-affiliati"
 
 Poi segui docs/allineare-un-sito.md.
 
+## Novità 1.29.1
+
+Solo istruzioni: con l’archivio dei luoghi, in home «Cosa vedere» mostra i quattro principali e il link «Vedi tutte le attrazioni».
+
 ## Novità 1.29.0
 
 `PortMeetingPoints`: riquadro colorato, icona del segnaposto sulle card e mappa di tutti i porti subito visibile. Le props non cambiano.

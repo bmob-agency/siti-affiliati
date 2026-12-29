@@ -187,5 +187,5 @@ Regole:
 - **Un tour conta per un luogo solo se titolo, descrizione, punti salienti o itinerario lo nominano.** Le etichette geografiche della fonte non bastano: un tramonto di 2 ore può risultare collegato a luoghi dove non arriva. Controlla prima di calcolare prezzi e durate.
 - Non promettere snorkeling, acque «cristalline», sbarco o ingresso se nessuna scheda lo prevede.
 - Niente filtri sotto le 10 voci. Combinazioni e itinerari solo quando si distingue tra sosta e passaggio.
-- Home: non aggiungere un secondo blocco; passa `more` a `DestinationSights`. Menu: `attractionsHref` su ogni `SiteHeader` (mobile «Luoghi»). Aggiungi il link nel footer.
+- Home: non aggiungere un secondo blocco. «Cosa vedere» mostra solo i **quattro luoghi principali** (di norma quelli con più tour verificati, scelti con un elenco esplicito) e passa `more` con «Vedi tutte le attrazioni →» / «See all attractions →». Menu: `attractionsHref` su ogni `SiteHeader` (mobile «Luoghi»). Aggiungi il link nel footer.
 - JSON-LD: `CollectionPage`, `BreadcrumbList`, `ItemList` delle attrazioni con gli stessi `@id` delle schede, `FAQPage`. Aggiorna sitemap, file LLM, riscritture e controlli.
