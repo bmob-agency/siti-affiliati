@@ -80,7 +80,7 @@ Riferimento: sito di Alghero. Si crea quando ci sono almeno quattro pagine attra
 | Parte (`AttractionDirectory`) | Contenuto |
 |---|---|
 | intestazione | percorso, H1 «Cosa vedere in barca a …», breve introduzione |
-| slot `cards` | `DestinationSights showDescriptions`: foto, nome, «Tipo · una riga», link alla scheda. **Nessun conteggio di tour** |
+| slot `cards` | `DestinationSights showDescriptions`: foto, nome, «Tipo · una riga», link alla scheda; `price` («Da 55 €», tour a persona più economico che nomina il luogo). **Nessun conteggio di tour** |
 | slot `map` | `TourMeetingPointMap`, un punto per luogo, `precision: "area"`, link `internal`. Coordinate da fonte verificabile (itinerario delle schede o OpenStreetMap), mai a memoria |
 | slot `choices` | `QuickChoice` con link `internal`: «se cerchi X, guarda Y»; il prezzo è il tour più economico per quel luogo |
 | `comparison` | luogo, tipo, tour da, durata minima, tipo di visita (passaggio, sosta bagno, sbarco, ingresso) |

@@ -22,6 +22,10 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.27.2
+
+`DestinationSights`: `price` facoltativo per card («Da 55 €»), usato nell’archivio dei luoghi.
+
 ## Novità 1.27.1
 
 `AttractionDirectory`: al posto del link `allTours`, lo slot `final-cta` con `FinalActivityCta`.
