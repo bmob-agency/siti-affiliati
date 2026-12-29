@@ -174,8 +174,7 @@ main img, .lp-hero img, figure img, .pc-media img { border-radius: var(--r); }
     #confronta-tour,
     #faq,
     .cross-links-section,
-    .source-links,
-    .final-activity-cta {
+    .source-links {
     content-visibility: auto;
     contain-intrinsic-size: auto 560px;
     }
@@ -183,9 +182,5 @@ main img, .lp-hero img, figure img, .pc-media img { border-radius: var(--r); }
     #confronta-tour,
     #faq {
     contain-intrinsic-size: auto 900px;
-    }
-
-    .final-activity-cta {
-    contain-intrinsic-size: auto 420px;
     }
     

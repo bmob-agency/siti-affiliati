@@ -302,7 +302,7 @@ Il template imposta `build.inlineStylesheets: "always"` in `astro.config.ts`: As
 - [ ] Nessuna immagine generata con AI: segnaposto neutri dichiarati oppure foto autentiche con fonte, autore, licenza e testo alternativo.
 - [ ] “Cosa vedere” presente, con titolo e introduzione a tutta larghezza e testi delle card fuori dalle immagini; luoghi non presentati come tappe garantite.
 - [ ] Se il progetto è un sito affiliato reale con rotte POI: una pagina IT e una EN per ogni POI curato con almeno un listing verificato; card e link interni puntano alla lingua corretta, i listing associati sono pertinenti e le altre attrazioni sono collegate. Nessuna pagina per luoghi citati solo incidentalmente.
-- [ ] Nelle pagine POI, l’eventuale sezione «Perché vedere» (`reasons`) ha tre card bianche con bordo sottile, solo titolo e testo con fatti verificati, in IT ed EN; nessuna foto, icona, numero o badge e nessun CSS locale che ne cambi lo stile (vedi «Novità 1.19.0» nel README del pacchetto).
+- [ ] Ogni pagina POI segue «Novità 1.20.0» del README del pacchetto: filtri (se più di un tour) e tour, foto vera e accreditata con racconto breve, 3–5 domande a fisarmonica con link interni nella stessa lingua, «Altre attrazioni», invito finale. Nessuna card «Perché vedere», nessun link a mappe, nessun CSS locale che ne cambi lo stile.
 - [ ] Crediti non reinseriti automaticamente nell’anteprima; metadati conservati e attribuzioni conformi organizzate prima della pubblicazione.
 
 ### SEO e accessibilità

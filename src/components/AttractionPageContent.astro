@@ -1,4 +1,5 @@
 ---
+import { faqParts } from "./faq-links";
 interface AttractionSource {
   label: string;
   href: string;
@@ -36,8 +37,28 @@ interface AttractionReason {
   highlight?: string;
 }
 
+interface AttractionStory {
+  id?: string;
+  heading: string;
+  paragraphs: readonly string[];
+  /** Una riga con il luogo, senza link a mappe. */
+  place: string;
+  image: { src: string; srcSet?: string; alt: string; width: number; height: number };
+}
+
+interface AttractionFaq {
+  id?: string;
+  heading: string;
+  /** Nelle risposte i link interni si scrivono [testo](/percorso). */
+  items: readonly { question: string; answer: string }[];
+}
+
 interface Props {
-  description: AttractionDescription;
+  /** Dalla 1.20.0: racconto con foto. Sostituisce `description` e `reasons`. */
+  story?: AttractionStory;
+  faq?: AttractionFaq;
+  /** Necessaria solo senza `story` (schema precedente). */
+  description?: AttractionDescription;
   associatedToursCount: number;
   relatedTitle: string;
   relatedAttractions: readonly RelatedAttraction[];
@@ -51,6 +72,8 @@ interface Props {
 }
 
 const {
+  story,
+  faq,
   description,
   associatedToursCount,
   relatedTitle,
@@ -67,19 +90,30 @@ if (!Number.isInteger(associatedToursCount) || associatedToursCount < 1) {
 if (!Astro.slots.has("associated-listings")) {
   throw new Error("AttractionPageContent richiede la sezione dei tour associati.");
 }
-if (![description.heading, description.summary, description.readMoreLabel, description.sourcesLabel].every((value) => value.trim())) {
-  throw new Error("La descrizione dell’attrazione richiede titolo, riepilogo ed etichette localizzate.");
+if (!story && !description) {
+  throw new Error("AttractionPageContent richiede `story` oppure `description`.");
 }
-if (!description.paragraphs.length || description.paragraphs.some((paragraph) => !paragraph.trim())) {
-  throw new Error("L’approfondimento dell’attrazione richiede paragrafi non vuoti.");
+if (story && (![story.heading, story.place, story.image.alt, story.image.src].every((value) => value.trim()) || !story.paragraphs.length || story.paragraphs.some((paragraph) => !paragraph.trim()) || story.image.width < 1 || story.image.height < 1)) {
+  throw new Error("Il racconto dell’attrazione richiede titolo, testo, luogo e una foto con alt e dimensioni.");
 }
-if (!description.sources.length) {
-  throw new Error("La descrizione dell’attrazione richiede almeno una fonte ufficiale.");
+if (faq && (!faq.heading.trim() || !faq.items.length || faq.items.some((item) => !item.question.trim() || !item.answer.trim()))) {
+  throw new Error("Le domande sull’attrazione richiedono titolo, domande e risposte non vuote.");
+}
+if (!story && description) {
+  if (![description.heading, description.summary, description.readMoreLabel, description.sourcesLabel].every((value) => value.trim())) {
+    throw new Error("La descrizione dell’attrazione richiede titolo, riepilogo ed etichette localizzate.");
+  }
+  if (!description.paragraphs.length || description.paragraphs.some((paragraph) => !paragraph.trim())) {
+    throw new Error("L’approfondimento dell’attrazione richiede paragrafi non vuoti.");
+  }
+  if (!description.sources.length) {
+    throw new Error("La descrizione dell’attrazione richiede almeno una fonte ufficiale.");
+  }
 }
 if (reasons && (!reasons.heading.trim() || !reasons.items.length || reasons.items.some((reason) => !reason.title.trim() || !reason.text.trim()))) {
   throw new Error("Le card sul motivo della visita richiedono titolo, intestazione e testi non vuoti.");
 }
-for (const source of description.sources) {
+for (const source of story ? [] : description?.sources ?? []) {
   if (!source.label.trim() || new URL(source.href).protocol !== "https:") {
     throw new Error("Ogni fonte dell’attrazione richiede un’etichetta e un URL HTTPS.");
   }
@@ -104,7 +138,7 @@ for (const item of relatedAttractions) {
   }
 }
 
-const id = description.id ?? "poi-description";
+const id = story?.id ?? description?.id ?? "poi-description";
 const resolveImage = (src: string) =>
   /^https?:\/\//i.test(src) ? src : `${basePath}${src.replace(/^\/+/, "")}`;
 const resolveSrcSet = (srcSet?: string) =>
@@ -120,6 +154,38 @@ const resolveSrcSet = (srcSet?: string) =>
     : undefined;
 ---
 <slot name="associated-listings" />
+
+{story && (
+  <section class="attraction-story wrap" id={id} aria-labelledby={`${id}-heading`}>
+    <img
+      src={resolveImage(story.image.src)}
+      srcset={resolveSrcSet(story.image.srcSet)}
+      sizes="(max-width: 720px) 100vw, 560px"
+      alt={story.image.alt}
+      width={story.image.width}
+      height={story.image.height}
+      loading="lazy"
+      decoding="async"
+    />
+    <div>
+      <h2 id={`${id}-heading`}>{story.heading}</h2>
+      {story.paragraphs.map((paragraph) => <p class="attraction-description-summary">{paragraph}</p>)}
+      <p class="attraction-story-place"><span aria-hidden="true">📍</span> {story.place}</p>
+    </div>
+  </section>
+)}
+
+{faq && (
+  <section class="attraction-faq wrap" id={faq.id ?? "domande"} aria-labelledby="attraction-faq-heading">
+    <h2 id="attraction-faq-heading">{faq.heading}</h2>
+    {faq.items.map((item) => (
+      <details>
+        <summary><h3>{item.question}</h3></summary>
+        <p>{faqParts(item.answer).map((part) => part.href ? <a href={resolveImage(part.href)}>{part.text}</a> : part.text)}</p>
+      </details>
+    ))}
+  </section>
+)}
 
 {relatedAttractions.length > 0 && (
   <section class="related-attractions wrap" id="related-attractions" aria-labelledby="related-attractions-heading">
@@ -152,7 +218,7 @@ const resolveSrcSet = (srcSet?: string) =>
   </section>
 )}
 
-{reasons && (
+{!story && reasons && (
   <section class="attraction-reasons wrap" id="why-visit" aria-labelledby="why-visit-heading">
     <h2 id="why-visit-heading">{reasons.heading}</h2>
     <ul class="attraction-reasons-grid">
@@ -166,40 +232,72 @@ const resolveSrcSet = (srcSet?: string) =>
   </section>
 )}
 
-<slot name="attraction-media" />
+{!story && <slot name="attraction-media" />}
 
-<section class="attraction-description wrap" id={id} aria-labelledby={`${id}-heading`}>
-  <h2 id={`${id}-heading`}>{description.heading}</h2>
-  <p class="attraction-description-summary">{description.summary}</p>
-  {descriptionExpandable ? (
-    <details class="attraction-description-details">
-      <summary>{description.readMoreLabel}</summary>
-      <div class="attraction-description-body">
+{!story && description && (
+  <section class="attraction-description wrap" id={id} aria-labelledby={`${id}-heading`}>
+    <h2 id={`${id}-heading`}>{description.heading}</h2>
+    <p class="attraction-description-summary">{description.summary}</p>
+    {descriptionExpandable ? (
+      <details class="attraction-description-details">
+        <summary>{description.readMoreLabel}</summary>
+        <div class="attraction-description-body">
+          {description.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          {showSources && (
+            <div class="attraction-description-sources">
+              <h3>{description.sourcesLabel}</h3>
+              <ul>
+                {description.sources.map((source) => (
+                  <li>
+                    <a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </details>
+    ) : (
+      <div class="attraction-description-body attraction-description-body--open">
         {description.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-        {showSources && (
-          <div class="attraction-description-sources">
-            <h3>{description.sourcesLabel}</h3>
-            <ul>
-              {description.sources.map((source) => (
-                <li>
-                  <a href={source.href} target="_blank" rel="noopener noreferrer">{source.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </div>
-    </details>
-  ) : (
-    <div class="attraction-description-body attraction-description-body--open">
-      {description.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-    </div>
-  )}
-</section>
+    )}
+  </section>
+)}
 
 <slot name="final-cta" />
 
 <style>
+  .attraction-story {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    padding-block: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 90px;
+  }
+
+  .attraction-story img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r); }
+  .attraction-story h2 { margin: 0 0 1rem; font-size: clamp(1.75rem, 3.2vw, 2.4rem); line-height: 1.15; }
+  .attraction-story p { margin: 0 0 1.25rem; font-size: 1.125rem; line-height: 1.65; color: var(--ink); }
+  .attraction-story .attraction-story-place { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
+
+  .attraction-faq { padding-block: clamp(1.75rem, 4vw, 2.75rem); border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+  .attraction-faq h2 { margin: 0 0 1.1rem; font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.2; }
+  .attraction-faq details { border-bottom: 1px solid var(--line); }
+  .attraction-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding: 0.9rem 0; cursor: pointer; list-style: none; }
+  .attraction-faq summary::-webkit-details-marker { display: none; }
+  .attraction-faq summary::after { content: "+"; flex: none; color: var(--ink-soft); font-size: 1.4rem; line-height: 1; }
+  .attraction-faq details[open] summary::after { content: "−"; }
+  .attraction-faq h3 { margin: 0; font-size: 1.05rem; line-height: 1.35; }
+  .attraction-faq details p { margin: 0 0 1.1rem; line-height: 1.65; }
+  .attraction-faq details p a { color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
+
+  @media (max-width: 720px) {
+    .attraction-story { grid-template-columns: minmax(0, 1fr); }
+  }
+
   .attraction-description,
   .related-attractions,
   .attraction-reasons {
