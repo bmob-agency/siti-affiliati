@@ -32,6 +32,7 @@ interface AttractionDescription {
 interface AttractionReason {
   title: string;
   text: string;
+  /** @deprecated Dalla 1.19.0 non viene più mostrato. */
   highlight?: string;
 }
 
@@ -155,12 +156,8 @@ const resolveSrcSet = (srcSet?: string) =>
   <section class="attraction-reasons wrap" id="why-visit" aria-labelledby="why-visit-heading">
     <h2 id="why-visit-heading">{reasons.heading}</h2>
     <ul class="attraction-reasons-grid">
-      {reasons.items.map((reason, index) => (
+      {reasons.items.map((reason) => (
         <li class="attraction-reason-card">
-          <div class="attraction-reason-meta">
-            <span class="attraction-reason-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-            {reason.highlight && <span class="attraction-reason-highlight">{reason.highlight}</span>}
-          </div>
           <h3>{reason.title}</h3>
           <p>{reason.text}</p>
         </li>
@@ -225,102 +222,36 @@ const resolveSrcSet = (srcSet?: string) =>
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.75rem;
-    width: min(100%, 740px);
-    margin-inline: auto;
+    width: 100%;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
   .attraction-reason-card {
-    --reason-accent: #4f8faf;
-
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
     min-width: 0;
-    aspect-ratio: 4 / 5;
-    padding: 0.8rem;
-    border-radius: 15px;
-    background:
-      radial-gradient(ellipse at 76% 20%, color-mix(in srgb, var(--reason-accent) 74%, transparent), transparent 56%),
-      linear-gradient(155deg, #263d4c, #0b1925 86%);
-    color: #fff;
-    box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 10%, transparent);
-    transition: transform 160ms ease, box-shadow 160ms ease;
-  }
-
-  .attraction-reason-card:nth-child(1) {
-    --reason-accent: #4f8faf;
-  }
-
-  .attraction-reason-card:nth-child(2) {
-    --reason-accent: #ba8b42;
-  }
-
-  .attraction-reason-card:nth-child(3) {
-    --reason-accent: #3f9690;
-  }
-
-  .attraction-reason-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.45rem;
-  }
-
-  .attraction-reason-number {
-    display: inline-flex;
-    width: 1.55rem;
-    height: 1.55rem;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: rgb(255 255 255 / 92%);
-    color: #183247;
-    font-size: 0.65rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .attraction-reason-highlight {
-    padding: 0.22rem 0.48rem;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 16%);
-    color: #fff;
-    font-size: 0.64rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    line-height: 1.25;
-    text-align: right;
-    backdrop-filter: blur(6px);
-  }
-
-  .attraction-reason-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 22px color-mix(in srgb, var(--ink) 14%, transparent);
+    padding: 1.1rem 1rem 1.2rem;
+    border: 1px solid #e2e2e2;
+    border-radius: 10px;
+    background: #fff;
   }
 
   .attraction-reason-card h3 {
     width: 100%;
     max-width: none;
-    margin: auto 0 0.3rem;
-    color: #fff;
-    font-size: 1.04rem;
-    line-height: 1.2;
-    text-wrap: balance;
+    margin: 0 0 0.5rem;
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.25;
   }
 
   .attraction-reason-card p {
     width: 100%;
     max-width: none;
     margin: 0;
-    color: rgb(255 255 255 / 88%);
-    font-size: 0.78rem;
-    line-height: 1.42;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    line-height: 1.5;
   }
 
   .attraction-description-summary {
@@ -465,6 +396,13 @@ const resolveSrcSet = (srcSet?: string) =>
     outline-offset: 4px;
   }
 
+  @media (max-width: 600px) {
+    .attraction-reasons-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.6rem;
+    }
+  }
+
   @media (max-width: 900px) {
     .related-attractions-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -476,30 +414,6 @@ const resolveSrcSet = (srcSet?: string) =>
     .related-attractions-grid {
       grid-template-columns: minmax(0, 1fr);
       gap: 0.5rem;
-    }
-
-    .attraction-reasons-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.65rem;
-    }
-
-    .attraction-reason-card {
-      padding: 0.7rem;
-      border-radius: 13px;
-    }
-
-    .attraction-reason-card:nth-child(3):last-child {
-      grid-column: 1 / -1;
-      width: min(100%, 11rem);
-      justify-self: center;
-    }
-
-    .attraction-reason-card h3 {
-      font-size: 0.95rem;
-    }
-
-    .attraction-reason-card p {
-      font-size: 0.73rem;
     }
 
     .related-attraction-card {

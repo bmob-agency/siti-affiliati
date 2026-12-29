@@ -14,6 +14,37 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.19.0: sezione «Perché vedere» con card bianche
+
+La sezione `reasons` di `AttractionPageContent.astro` usa card **bianche con bordo grigio sottile**, con **solo titolo e testo**: niente foto, icone, numeri, badge, fondi scuri o sfumature. Sono su tre colonne da 601 px in su e su una colonna su telefono, a tutta la larghezza del contenitore.
+
+```astro
+<AttractionPageContent
+  ...
+  reasons={{
+    heading: `Perché vedere ${poi.name}`,
+    items: poi.reasons, // tre elementi { title, text }, tradotti in IT ed EN
+  }}
+>
+```
+
+Come scrivere le card:
+
+1. Tre card per POI, per riempire la riga senza spazi vuoti.
+2. Titolo breve che nomina la cosa da vedere (es. «Il faro sulla sommità»).
+3. Una o due frasi con un fatto verificato su fonti ufficiali; numeri e misure vanno nel testo.
+4. Voce da esperto locale: niente ovvietà, consigli generici o rimandi alle schede del catalogo.
+5. Se non hai fatti utili e verificati, non passare `reasons`: la sezione non compare.
+6. Riporta le stesse informazioni in `llms-full.txt`, in italiano e in inglese.
+
+Aggiornare un sito già esistente:
+
+1. `pnpm update @workspace/landing-ui`.
+2. Rimuovi il CSS locale che ridefinisce `.attraction-reason-card` o `.attraction-reasons-grid`.
+3. Togli `highlight` dai dati: resta accettato per compatibilità, ma non viene mostrato.
+4. Aggiorna i controlli QA che si aspettano numeri (`attraction-reason-number`) o badge (`attraction-reason-highlight`).
+5. Esegui build e QA e controlla le pagine POI IT/EN su computer e telefono.
+
 ## Novità 1.17.0: pagine POI con i listing subito dopo l’H1
 
 Le pagine POI aprono con link di ritorno e H1 compatto; il primo contenuto dopo il titolo è la griglia dei tour associati. Non inserire prima della griglia una foto hero, una descrizione introduttiva o un H2 che ripeta il titolo. In questo modo la prima riga di listing resta visibile senza perdere i contenuti editoriali.
@@ -22,9 +53,9 @@ Le pagine POI aprono con link di ritorno e H1 compatto; il primo contenuto dopo 
 
 ## Novità 1.18.0: card POI, fonti facoltative e testo aperto
 
-`AttractionPageContent.astro` mostra l’ordine `associated-listings` → «Altre attrazioni» → `reasons` (se forniti) → `attraction-media` (se fornito) → descrizione → `final-cta` (se fornito). Inserisci l’invito all’azione finale nello slot `final-cta`, dopo tutto il contenuto editoriale e prima del footer; non collocarlo dentro la griglia dei listing. Le card `reasons={{ heading, items: [{ title, text, highlight? }] }}` spiegano con fatti verificati perché vedere quel POI; non inserire consigli generici per riempire la pagina.
+`AttractionPageContent.astro` mostra l’ordine `associated-listings` → «Altre attrazioni» → `reasons` (se forniti) → `attraction-media` (se fornito) → descrizione → `final-cta` (se fornito). Inserisci l’invito all’azione finale nello slot `final-cta`, dopo tutto il contenuto editoriale e prima del footer; non collocarlo dentro la griglia dei listing. Le card `reasons={{ heading, items: [{ title, text }] }}` spiegano con fatti verificati perché vedere quel POI; non inserire consigli generici per riempire la pagina.
 
-Le card `reasons` sono compatte e senza foto: tre riquadri stretti su desktop e tablet, due colonne su mobile con la terza card centrata. Usano fondi grafici graduati e testo bianco; `highlight` è un dato breve e localizzato mostrato in un piccolo badge, da omettere se non aggiunge un fatto utile. Le immagini dei POI vanno nello slot separato `attraction-media`, non dentro le card `reasons`.
+L’aspetto delle card è descritto in «Novità 1.19.0». Le immagini dei POI vanno nello slot separato `attraction-media`, non dentro le card `reasons`.
 
 La prop `showSources` è `true` per impostazione predefinita. Impostala a `false` per conservare le fonti verificate nei dati e nei file LLM senza mostrare i link nella pagina. `descriptionExpandable` è `true` per impostazione predefinita; impostala a `false` per lasciare l’approfondimento aperto come testo normale, senza accordion.
 
@@ -68,7 +99,7 @@ const matchingTours = tours.filter((tour) => tour.poiIds.includes(poi.id));
   relatedAttractions={relatedPois}
   reasons={{
     heading: "Perché vedere questa attrazione",
-    items: [{ title: "Falesie sul mare", text: "Il promontorio supera i 180 metri.", highlight: ">180 m" }],
+    items: [{ title: "Falesie sul mare", text: "Il promontorio supera i 180 metri." }],
   }}
   showSources={false}
   descriptionExpandable={false}
@@ -486,7 +517,7 @@ Segui questo flusso, nell’ordine:
 1. **Seleziona i POI editoriali.** Parti dai luoghi scelti per «Cosa vedere». Una menzione incidentale nel programma non basta. Per ogni luogo scelto, verifica almeno un listing nel catalogo e salva i suoi ID nell’associazione specifica del sito. La fonte deve provare che il tour include il POI nel programma, ma non autorizza a descrivere una sosta o uno sbarco come garantiti se non sono dichiarati.
 2. **Prepara i dati per lingua.** In un file dati del sito conserva, per ogni POI, un ID stabile, slug IT ed EN, nome, sintesi, descrizione completa, fonti ufficiali HTTPS, foto con attribuzione e gli ID esatti dei listing associati. Traduci contenuti e slug: non riusare il testo italiano nella pagina inglese. Mantieni l’associazione dei tour come selezione editoriale verificata, non dedurla automaticamente da parole chiave o dal solo nome del luogo.
 3. **Genera le rotte statiche.** Crea una rotta italiana e una inglese per ogni POI valido. Puoi usare una rotta Astro dinamica con `getStaticPaths()` per ciascun prefisso linguistico, oppure file statici espliciti; in entrambi i casi la fonte deve essere lo stesso elenco dei POI curati. Non creare una rotta se manca la traduzione o un listing verificato. Usa URL distinti, stabili, senza collisioni e coerenti con le convenzioni del sito.
-4. **Renderizza la pagina condivisa.** Calcola i listing filtrando il catalogo pulito per gli ID associati; passa il numero effettivo di card a `associatedToursCount` e renderizza quelle stesse card nello slot `associated-listings`. Crea `relatedAttractions` dagli altri POI curati e usa solo link interni alla lingua corrente. Ogni card correlata richiede titolo, località, immagine, link interno, numero di tour associati da ID espliciti e relativa etichetta localizzata; non dedurre conteggi dalle menzioni nel catalogo. Se non ci sono altri POI, passa `[]`. `associatedToursCount` verifica che la lista corrente contenga tour e non appare ai visitatori.
+4. **Renderizza la pagina condivisa.** Calcola i listing filtrando il catalogo pulito per gli ID associati; passa il numero effettivo di card a `associatedToursCount` e renderizza quelle stesse card nello slot `associated-listings`. Crea `relatedAttractions` dagli altri POI curati e usa solo link interni alla lingua corrente. Ogni card correlata richiede titolo, località, immagine, link interno, numero di tour associati da ID espliciti e relativa etichetta localizzata; non dedurre conteggi dalle menzioni nel catalogo. Se hai tre fatti verificati e utili sul POI, passali in `reasons` seguendo «Novità 1.19.0». Se non ci sono altri POI, passa `[]`. `associatedToursCount` verifica che la lista corrente contenga tour e non appare ai visitatori.
 5. **Collega card e pagine.** Aggiungi alla card `DestinationSights` un `link: { href, label }` verso la pagina POI nella stessa lingua. Nella pagina usa una foto autentica coerente con la card e il relativo testo alternativo; conserva autore, fonte, licenza e URL di attribuzione.
 6. **Completa indicizzazione e scoperta.** Imposta title, description, canonical, alternate `hreflang` reciproci e breadcrumb per entrambe le lingue. Aggiungi dati strutturati `TouristAttraction`, `BreadcrumbList` e un `ItemList` dei soli tour effettivamente mostrati, senza rating o recensioni non verificati. Inserisci tutte le URL pubblicate, con gli alternate linguistici e `lastmod` reale, in `sitemap.xml`; aggiorna anche `llms.txt` e `llms-full.txt`. Mantieni le regole d’indicizzazione e dominio già approvate per il sito: l’aggiunta dei POI non deve aprire `robots.txt` né cambiare canonical globali da sola.
 7. **Verifica il risultato.** Fai fallire la build o il QA se un ID non esiste nel catalogo, una pagina non ha listing, mancano traduzioni o fonti, la card punta alla lingua sbagliata, una rotta non compare nei file SEO o un tour JSON-LD non è visibile nella pagina. Esegui build e controlli del sito, poi verifica ogni coppia IT/EN su desktop e telefono.
