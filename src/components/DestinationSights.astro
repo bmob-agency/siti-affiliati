@@ -11,8 +11,12 @@ interface Labels {
   trackLabel?: string;
   itemOfWord?: string;
 }
-interface Props { name: string; sights: Sights; basePath?: string; labels?: Labels }
-const { name, sights, basePath = "/" } = Astro.props;
+interface Props {
+  name: string; sights: Sights; basePath?: string; labels?: Labels;
+  /** Dalla 1.22.0 le card mostrano solo foto e nome: il racconto sta nella pagina dell'attrazione. */
+  showDescriptions?: boolean;
+}
+const { name, sights, basePath = "/", showDescriptions = false } = Astro.props;
 if (!sights.items.length) throw new Error("La sezione Cosa vedere richiede punti di interesse verificati.");
 const title = sights.titleTemplate.split('{destinazione}').join(name);
 const headingId = 'itinerari-h';
@@ -42,7 +46,7 @@ const imageUrl = (src: string) => /^https?:\/\//i.test(src) ? src : `${basePath}
             />
             <h3>{item.title}</h3>
           </div>
-          <p class="ds-description">{item.text}</p>
+          {(showDescriptions || !item.link) && <p class="ds-description">{item.text}</p>}
           {item.link && <a class="ds-link" href={item.link.href}>{item.link.label} →</a>}
         </li>
       ))}

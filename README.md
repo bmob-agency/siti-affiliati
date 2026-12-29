@@ -18,6 +18,14 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.22.0: card «Cosa vedere» solo foto
+
+**Regola attuale:** le card di `DestinationSights` mostrano foto, nome e freccia, senza testo descrittivo. Il racconto sta nella pagina dell’attrazione.
+
+- Il testo resta solo per le card senza pagina collegata, oppure con `showDescriptions`.
+- Senza testo conta la foto: luminosa, riconoscibile nel ritaglio verticale 3:4, mai una sagoma in controluce. Accredita ogni foto.
+- Rimuovi CSS locali che ridefiniscono la descrizione.
+
 ## Novità 1.21.0: card dei porti in home
 
 **Regola attuale per i punti d’imbarco in home** (prevale sulle note precedenti):
