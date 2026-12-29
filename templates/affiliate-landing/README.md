@@ -304,6 +304,7 @@ Il template imposta `build.inlineStylesheets: "always"` in `astro.config.ts`: As
 - [ ] Nessuna immagine generata con AI: segnaposto neutri dichiarati oppure foto autentiche con fonte, autore, licenza e testo alternativo.
 - [ ] “Cosa vedere” presente, con titolo e introduzione a tutta larghezza e testi delle card fuori dalle immagini; luoghi non presentati come tappe garantite.
 - [ ] Se il progetto è un sito affiliato reale con rotte POI: una pagina IT e una EN per ogni POI curato con almeno un listing verificato; card e link interni puntano alla lingua corretta, i listing associati sono pertinenti e le altre attrazioni sono collegate. Nessuna pagina per luoghi citati solo incidentalmente.
+- [ ] In home, con tre o più porti i punti d’imbarco usano `PortMeetingPoints` (README del pacchetto, «Novità 1.21.0»).
 - [ ] Ogni pagina attrazione rispetta [la guida](../../docs/pagine-attrazione.md), compresi i controlli finali su **tutte** le pagine e sul sito pubblicato.
 - [ ] Crediti non reinseriti automaticamente nell’anteprima; metadati conservati e attribuzioni conformi organizzate prima della pubblicazione.
 

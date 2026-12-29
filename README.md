@@ -18,6 +18,30 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.21.0: card dei porti in home
+
+**Regola attuale per i punti d’imbarco in home** (prevale sulle note precedenti):
+
+- **Tre o più porti:** usa `PortMeetingPoints`. All’apertura si vedono solo le card dei porti (nome, numero di tour, prezzo «da»). Toccando una card si aprono indirizzi, tour e mappa di quel porto; una seconda card chiude la prima.
+- **Meno di tre porti:** usa direttamente `TourMeetingPointMap`, come prima.
+- Gli indirizzi restano chiusi: non passare `addressesOpen`. Con un solo punto il componente lo apre quando si sceglie il porto.
+- Il link alla pagina del porto va solo se la pagina esiste. Non creare una pagina per la città principale.
+- Unisci i punti con lo stesso indirizzo; non unire pontili o coordinate diverse.
+
+```astro
+---
+import PortMeetingPoints from "@workspace/landing-ui/PortMeetingPoints.astro";
+---
+<section id="partenza">
+  <PortMeetingPoints
+    title={mapTitle}
+    intro="Scegli il porto per vedere indirizzi, tour e mappa."
+    ports={ports} // { name (uguale a place.group), meta, href?, linkLabel? }
+    map={mapProps}
+  />
+</section>
+```
+
 ## Novità 1.20.2
 
 Solo istruzioni: guida unica alle pagine attrazione in `docs/pagine-attrazione.md`.
@@ -859,6 +883,7 @@ Valgono per ogni sito creato dal template. I contenuti specifici (luoghi, porti,
   - **Località di partenza**: creare una pagina dedicata solo dove partono **almeno 2 listing** (es. Olbia, Porto San Paolo, San Teodoro) **e** la località è distinta dalla destinazione principale della home; se quasi tutti i listing partono da un’unica città che coincide sostanzialmente con la home, **non creare una pagina dedicata per quella città** (evita cannibalizzazione SEO) e mostrare gli indirizzi dei punti d’imbarco (`TourMeetingPointMap.astro`) direttamente nella home. Le località minori restano filtrabili nella home senza aprire pagine povere (*thin content*).
   - **Pagine tematiche (obbligatorie di default sugli intenti forti)**: alla creazione o allineamento di ogni sito, analizzare il catalogo e **generare di default le pagine verticali (IT + EN)** per tutti gli **intenti di ricerca forti e ben distinti** dalla home che contano almeno 3 listing reali (es. *avvistamento delfini*, *isole / Area Marina Protetta*, *tour in gommone*, *escursioni al tramonto*, *con pranzo a bordo*), collegandole subito dal menu `Tipologie` in `SiteHeader`, da `TourTypeCards`, dal `SiteFooter`, da `sitemap.xml` e da `llms.txt`. **Non creare pagine separate per la durata** (*mezza giornata*, *giornata intera*) né per attributi generici (*snorkeling*, *economiche*) che si sovrappongono alla home: gestirli tramite i filtri in pagina (`Durata ⌄`, `Tipo di barca ⌄`, ordinamento).
   - **Costruzione degli URL delle sottopagine (SEO)**: usare sempre slug parlanti che esplicitino l’attività e l’intento di ricerca (es. `/escursioni-barca-<località>/`, `/tour-barca-tramonto/`, `/escursioni-barca-<tema>/` — EN: `/en/boat-tours-from-<town>/`, `/en/sunset-boat-tours/`, `/en/<topic>-boat-tours/`), evitando slug generici di sola località o attributo come `/porto-venere/`, `/tramonto/` o `/borghi/` (soprattutto quando il dominio non contiene la parola «barca» o «escursioni»). Non ripetere il nome della destinazione nello slug se è già nel dominio, così l’URL resta breve e senza keyword stuffing; se si rinomina uno slug già pubblicato, mappare il vecchio percorso con redirect 301 in `retiredRoutes` (`routes.mjs`).
+  - **Home con tre o più porti**: vale «Novità 1.21.0» (card dei porti).
   - **Struttura pagine secondarie**: link di ritorno `← Tutte le escursioni a <destinazione>` sopra l’H1, filtri e listing dei tour subito in alto, fornitori della pagina, mappa punti d’imbarco a 2 colonne su desktop (sinistra indirizzi in accordion **chiusi di default**, senza passare `addressesOpen={true}`, e senza etichetta "Tour da qui", destra mappa pastello sticky da 520 px); su tablet e mobile, elenco indirizzi prima della mappa, entrambi fluidi a larghezza piena e mappa mobile alta 320 px (avvolgendo sempre `TourMeetingPointMap` in `<section id="partenza" class="departures wrap">` così rispetti i margini laterali e l’ancora `#partenza`, e preservando le maiuscole dei nomi propri di città/località nei titoli `H2` senza `.toLowerCase()` globale), come arrivare, tabella di confronto, FAQ e collegamenti incrociati in fondo. Usare sempre URL puliti con trailing slash (`/<slug>/`, `/#esperienze`, `/en/#tours`) senza `index.html`, coerenti tra header, sottopagine, footer, canonical, `hreflang`, `sitemap.xml` e `llms.txt`.
 - **Titoli SEO (`<title>`) e meta description**: calcolare dinamicamente il `<title>` di ogni pagina (home, località e categorie) con formula `Focus keyword: <N> tour da <prezzo minimo> (<anno corrente>)` (in inglese `Focus keyword: <N> Tours from €<minPrice> (<year>)`) a partire dai dati reali del catalogo, mantenendo la `<meta name="description">` della home (IT e EN) sempre allineata al numero reale di tour.
 - **Server statico e Open Graph (`serve.mjs`)**: includere sempre i MIME type delle immagini (`.webp` → `image/webp`, `.avif` → `image/avif`, `.png`, `.jpg`/`.jpeg`, `.gif`) con estensione normalizzata in minuscolo, così `og:image` e le foto locali non vengano mai servite come `application/octet-stream`.

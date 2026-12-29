@@ -1,0 +1,104 @@
+---
+/* Punti d'imbarco con una card per porto: indirizzi e mappa si aprono solo per il porto scelto.
+   Da usare in home con almeno tre porti. Senza JavaScript tutti i pannelli restano visibili. */
+import TourMeetingPointMap from "./TourMeetingPointMap.astro";
+import type { TourMeetingPointMapProps } from "../types/meeting-points";
+
+interface Port {
+  /** Deve coincidere con `place.group` dei punti d'imbarco. */
+  name: string;
+  /** Una riga, ad esempio «23 tour · da 55 €», calcolata dal catalogo. */
+  meta: string;
+  /** Pagina del porto, se esiste. */
+  href?: string;
+  linkLabel?: string;
+}
+
+interface Props {
+  title: string;
+  intro: string;
+  ports: readonly Port[];
+  /** Le stesse props della mappa; `places` contiene i punti di tutti i porti. */
+  map: TourMeetingPointMapProps;
+}
+
+const { title, intro, ports, map } = Astro.props as Props;
+
+if (ports.length < 2) throw new Error("PortMeetingPoints richiede almeno due porti: con uno solo usa TourMeetingPointMap.");
+const panels = ports.map((port, index) => {
+  const places = map.places.filter((place) => place.group === port.name);
+  if (!port.name.trim() || !port.meta.trim() || !places.length) {
+    throw new Error(`Il porto "${port.name}" richiede nome, riga riassuntiva e almeno un punto d’imbarco.`);
+  }
+  if (port.href && !port.linkLabel?.trim()) throw new Error(`Manca l’etichetta del link per il porto "${port.name}".`);
+  return { ...port, id: `port-panel-${index + 1}`, places };
+});
+---
+
+<div class="port-points" data-port-points>
+  <h2>{title}</h2>
+  <p class="port-points-intro">{intro}</p>
+  <div class="port-cards">
+    {panels.map((port) => (
+      <button type="button" class="port-card" data-port-toggle aria-controls={port.id} aria-expanded="false">
+        <span class="port-card-name">{port.name}</span>
+        <span class="port-card-meta">{port.meta}</span>
+        <span class="port-card-sign" aria-hidden="true"></span>
+      </button>
+    ))}
+  </div>
+  {panels.map((port) => (
+    <div class="port-panel" id={port.id}>
+      <TourMeetingPointMap {...map} title={port.name} headingLevel={3} places={port.places} />
+      {port.href && <p class="port-panel-link"><a href={port.href}>{port.linkLabel}</a></p>}
+    </div>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-port-points]").forEach((root) => {
+    const toggles = [...root.querySelectorAll<HTMLButtonElement>("[data-port-toggle]")];
+    const panelOf = (toggle: HTMLButtonElement) =>
+      root.querySelector<HTMLElement>(`#${toggle.getAttribute("aria-controls")}`);
+    for (const toggle of toggles) {
+      const panel = panelOf(toggle);
+      if (panel) panel.hidden = true;
+      toggle.addEventListener("click", () => {
+        const open = toggle.getAttribute("aria-expanded") !== "true";
+        for (const other of toggles) {
+          const otherPanel = panelOf(other);
+          other.setAttribute("aria-expanded", String(open && other === toggle));
+          if (otherPanel) otherPanel.hidden = !(open && other === toggle);
+        }
+        if (!open || !panel) return;
+        const places = panel.querySelectorAll<HTMLDetailsElement>("details.meeting-map-place-card");
+        // Con un solo punto si mostra subito il tour.
+        if (places.length === 1) places[0].open = true;
+        // Leaflet ricalcola le dimensioni della mappa appena mostrata.
+        window.dispatchEvent(new Event("resize"));
+      });
+    }
+  });
+</script>
+
+<style>
+  .port-points h2 { margin: 0 0 0.5rem; }
+  .port-points-intro { margin: 0 0 1.25rem; color: var(--ink-soft); }
+  .port-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.85rem; }
+  .port-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 0.75rem; align-items: center; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font-family: var(--font-body); text-align: left; cursor: pointer; }
+  .port-card-name { font-size: 1.05rem; font-weight: 700; }
+  .port-card-meta { grid-column: 1; color: var(--ink-soft); font-size: 0.875rem; }
+  .port-card-sign { grid-column: 2; grid-row: 1 / span 2; color: var(--ink-soft); font-size: 1.4rem; line-height: 1; }
+  .port-card-sign::before { content: "+"; }
+  .port-card[aria-expanded="true"] { border-color: var(--link); background: rgb(0 113 235 / 8%); }
+  .port-card[aria-expanded="true"] .port-card-sign::before { content: "−"; }
+  .port-card:hover { border-color: var(--ink); }
+  .port-card:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .port-panel { margin-top: 1.5rem; }
+  .port-panel[hidden] { display: none; }
+  .port-panel-link { margin: 0.85rem 0 0; }
+  .port-panel-link a { color: var(--link); font-weight: 600; }
+  @media (max-width: 720px) {
+    .port-cards { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  }
+</style>
