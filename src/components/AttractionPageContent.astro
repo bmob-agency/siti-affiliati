@@ -227,6 +227,9 @@ const resolveSrcSet = (srcSet?: string) =>
   }
 
   .attraction-reason-card {
+    --reason-accent: var(--link);
+    --reason-wash: var(--card);
+
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -235,10 +238,24 @@ const resolveSrcSet = (srcSet?: string) =>
     padding: 1.25rem;
     border: 1px solid var(--line);
     border-radius: 20px 20px 20px 8px;
-    background:
-      linear-gradient(150deg, color-mix(in srgb, var(--link) 8%, var(--card)), var(--card) 58%);
+    background: linear-gradient(150deg, var(--reason-wash), var(--card) 68%);
     box-shadow: 0 12px 28px color-mix(in srgb, var(--ink) 8%, transparent);
     transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .attraction-reason-card:nth-child(1) {
+    --reason-accent: #126da8;
+    --reason-wash: #eaf5fc;
+  }
+
+  .attraction-reason-card:nth-child(2) {
+    --reason-accent: #ad7315;
+    --reason-wash: #fff5df;
+  }
+
+  .attraction-reason-card:nth-child(3) {
+    --reason-accent: #087f80;
+    --reason-wash: #eaf7f4;
   }
 
   .attraction-reason-card::before,
@@ -254,11 +271,11 @@ const resolveSrcSet = (srcSet?: string) =>
     right: -1.65rem;
     width: 7.25rem;
     height: 7.25rem;
-    border: 1px solid color-mix(in srgb, var(--link) 24%, transparent);
+    border: 1px solid color-mix(in srgb, var(--reason-accent) 28%, transparent);
     border-radius: 50%;
     box-shadow:
-      0 0 0 0.65rem color-mix(in srgb, var(--link) 5%, transparent),
-      0 0 0 1.3rem color-mix(in srgb, var(--link) 4%, transparent);
+      0 0 0 0.65rem color-mix(in srgb, var(--reason-accent) 7%, transparent),
+      0 0 0 1.3rem color-mix(in srgb, var(--reason-accent) 5%, transparent);
   }
 
   .attraction-reason-card::after {
@@ -271,22 +288,19 @@ const resolveSrcSet = (srcSet?: string) =>
 
   .attraction-reason-card:nth-child(1)::after {
     background:
-      linear-gradient(165deg, transparent 0 43%, color-mix(in srgb, var(--link) 58%, var(--card)) 44% 47%, transparent 48%),
-      linear-gradient(152deg, transparent 0 52%, color-mix(in srgb, var(--link) 35%, var(--card)) 53% 56%, transparent 57%),
-      linear-gradient(145deg, transparent 0 60%, color-mix(in srgb, var(--link) 19%, var(--card)) 61% 100%);
+      linear-gradient(165deg, transparent 0 43%, color-mix(in srgb, var(--reason-accent) 72%, var(--card)) 44% 47%, transparent 48%),
+      linear-gradient(152deg, transparent 0 52%, color-mix(in srgb, var(--reason-accent) 48%, var(--card)) 53% 56%, transparent 57%),
+      linear-gradient(145deg, transparent 0 60%, color-mix(in srgb, var(--reason-accent) 27%, var(--card)) 61% 100%);
     clip-path: polygon(0 100%, 23% 43%, 39% 58%, 61% 9%, 100% 100%);
   }
 
   .attraction-reason-card:nth-child(2)::after {
     top: 0.65rem;
     right: 1.65rem;
-    width: 3.4rem;
-    height: 4rem;
-    background:
-      linear-gradient(90deg, transparent 0 11%, color-mix(in srgb, var(--link) 55%, var(--card)) 12% 20%, transparent 21%),
-      linear-gradient(90deg, transparent 0 77%, color-mix(in srgb, var(--link) 35%, var(--card)) 78% 86%, transparent 87%),
-      linear-gradient(180deg, color-mix(in srgb, var(--link) 18%, var(--card)) 0 12%, transparent 13% 100%);
-    clip-path: polygon(45% 12%, 55% 12%, 67% 34%, 62% 100%, 38% 100%, 33% 34%);
+    width: 3.7rem;
+    height: 4.25rem;
+    background: var(--reason-accent);
+    clip-path: polygon(39% 100%, 61% 100%, 66% 26%, 75% 26%, 50% 0, 25% 26%, 34% 26%);
   }
 
   .attraction-reason-card:nth-child(3)::after {
@@ -294,12 +308,12 @@ const resolveSrcSet = (srcSet?: string) =>
     right: 1rem;
     width: 4.5rem;
     height: 3.25rem;
-    border: 4px solid color-mix(in srgb, var(--link) 38%, var(--card));
+    border: 4px solid color-mix(in srgb, var(--reason-accent) 62%, var(--card));
     border-bottom: 0;
     border-radius: 3rem 3rem 0 0;
     box-shadow:
-      inset 0.55rem 0.5rem 0 -0.4rem color-mix(in srgb, var(--link) 22%, var(--card)),
-      0 0.5rem 0 -0.25rem color-mix(in srgb, var(--link) 14%, var(--card));
+      inset 0.55rem 0.5rem 0 -0.4rem color-mix(in srgb, var(--reason-accent) 38%, var(--card)),
+      0 0.5rem 0 -0.25rem color-mix(in srgb, var(--reason-accent) 26%, var(--card));
   }
 
   .attraction-reason-card:hover {
@@ -316,10 +330,10 @@ const resolveSrcSet = (srcSet?: string) =>
     min-height: 1.8rem;
     margin-bottom: 0.75rem;
     padding: 0.25rem 0.55rem;
-    border: 1px solid color-mix(in srgb, var(--link) 30%, var(--line));
+    border: 1px solid color-mix(in srgb, var(--reason-accent) 38%, var(--line));
     border-radius: 999px;
     background: var(--card);
-    color: var(--link);
+    color: var(--reason-accent);
     font-size: 0.72rem;
     font-weight: 800;
     letter-spacing: 0.08em;
