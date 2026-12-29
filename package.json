@@ -1,6 +1,6 @@
 {
   "name": "@workspace/landing-ui",
-  "version": "1.20.2",
+  "version": "1.21.0",
   "type": "module",
   "exports": {
     "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
@@ -26,6 +26,7 @@
     "./SourceLinks.astro": "./src/components/SourceLinks.astro",
     "./TourComparisonTable.astro": "./src/components/TourComparisonTable.astro",
     "./TourFilterBar.astro": "./src/components/TourFilterBar.astro",
+    "./PortMeetingPoints.astro": "./src/components/PortMeetingPoints.astro",
     "./TourMeetingPointMap.astro": "./src/components/TourMeetingPointMap.astro",
     "./TourFilterControls.astro": "./src/components/TourFilterControls.astro",
     "./TourTypeCards.astro": "./src/components/TourTypeCards.astro",
