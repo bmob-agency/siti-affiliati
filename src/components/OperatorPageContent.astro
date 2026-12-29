@@ -24,7 +24,7 @@ interface Props {
     title: string;
     intro: string;
     caption: string;
-    /** Un operatore per colonna, al massimo quattro. */
+    /** Un operatore per colonna, al massimo tre: con quattro i nomi si spezzano su telefono. */
     columns: readonly { name: string; href?: string; current?: boolean }[];
     /** Un dato per riga: `values` segue l’ordine delle colonne. */
     rows: readonly { label: string; values: readonly (string | number)[] }[];
@@ -37,7 +37,7 @@ interface Props {
 
 const { lang, crumbs, name, logo, stats, departures, toursTitle, choicesTitle, choices, tip, factsTitle, facts, comparison, about } = Astro.props as Props;
 const t = (it: string, en: string) => (lang === "en" ? en : it);
-if (comparison.columns.length > 4) throw new Error("Il confronto dell’operatore ammette al massimo quattro colonne.");
+if (comparison.columns.length > 3) throw new Error("Il confronto dell’operatore ammette al massimo tre colonne.");
 if (comparison.rows.some((row) => row.values.length !== comparison.columns.length)) throw new Error("Ogni riga del confronto richiede un valore per colonna.");
 ---
 <main id="main" class="operator-page">
@@ -55,7 +55,7 @@ if (comparison.rows.some((row) => row.values.length !== comparison.columns.lengt
     </header>
     <section aria-labelledby="op-tours">
       <h2 id="op-tours">{toursTitle}</h2>
-      <slot name="listings" />
+      <div class:list={["listings", !choices.length && "listings--alone"]}><slot name="listings" /></div>
     </section>
   </div>
 
@@ -114,6 +114,8 @@ if (comparison.rows.some((row) => row.values.length !== comparison.columns.lengt
   h1 { margin: 0 0 0.35rem; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; }
   .operator-head p { margin: 0.2rem 0 0; color: var(--ink-soft); }
   .about { margin-top: 1rem; font-size: 0.85rem; line-height: 1.6; color: var(--ink-soft); }
+  /* Senza «Quale scegliere» (un solo tour) il consiglio non deve toccare la card. */
+  .listings--alone { margin-bottom: 2rem; }
   .tip { margin: 0; padding: 1rem 1.1rem; border-radius: 12px; background: var(--paper-2); line-height: 1.65; }
   .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin: 0; padding: 1.4rem; border-radius: 14px; background: var(--paper-2); }
   .facts dt { color: var(--ink-soft); font-size: 0.85rem; }

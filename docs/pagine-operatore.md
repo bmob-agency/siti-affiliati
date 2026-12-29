@@ -35,7 +35,7 @@ Almeno due tour recensiti (o un solo tour con molte recensioni, se è tra i tre 
 | `choices` | «Quale scegliere» con `QuickChoice`: domanda breve, risposta diretta, `note` solo per un limite che cambia la scelta |
 | `tip` | un consiglio pratico 💡 |
 | `facts` | 6 dati: prezzi, durata, barche, pranzo, gruppo minimo, mobilità (solo se verificati) |
-| `comparison` | **operatori in colonna, dati in riga** (voto, recensioni, prezzo, partenza, barche); al massimo 4, con barche simili; nessuna media di catalogo |
+| `comparison` | **operatori in colonna, dati in riga** (voto, recensioni, prezzo, partenza, barche); al massimo 3 colonne (l’operatore più due), con barche simili; nessuna media di catalogo |
 | slot `sights` | `DestinationSights`: card con foto e nome, link alle pagine attrazione, nessun conteggio |
 | slot `map` | `<section slot="map" id="partenza" class="wrap">` con `TourMeetingPointMap` e nomi riconoscibili per ogni punto d’imbarco |
 | slot `faq` | `FaqAccordion`: prezzi e recensioni calcolati dal catalogo + 4 domande specifiche |
@@ -48,6 +48,21 @@ Almeno due tour recensiti (o un solo tour con molte recensioni, se è tra i tre 
 - **Niente `aggregateRating` sull’operatore:** le recensioni sono di GetYourGuide e riguardano i singoli tour.
 - Nell’elenco `ItemList` della pagina Operatori punta alla pagina dell’operatore.
 - Aggiungi le pagine a sitemap, `llms.txt`, `llms-full.txt` (presentazione, tour con prezzi e voti, dati in breve, confronto, consigli, FAQ; **senza link affiliati**), riscritture di produzione e controlli di build.
+
+## Casi particolari (emersi sul sito di Alghero)
+
+| Caso | Cosa fare |
+|---|---|
+| Un solo tour | `choices={[]}`: il riquadro non compare. Titolo, riepilogo e conteggio al singolare («1 escursione»). |
+| Nessuna pagina attrazione collegata | Ometti lo slot `sights`; nei crediti fotografici non citare foto non usate. |
+| Prezzi a persona e per gruppo | Mai in un unico intervallo né in un unico «da». In domande, riepilogo, dati in breve e `llms-full.txt` indica «a persona» e «per tutto il gruppo». |
+| Ditta individuale | `legalName` è il nome di una persona: non metterlo nei dati strutturati. Solo per le società. |
+| Ritrovi diversi | Dai un nome riconoscibile a ogni punto e ricordalo nel consiglio 💡. |
+| Itinerario non garantito | Se la rotta dipende dal meteo (nord o sud), dillo: non promettere il luogo. |
+| Fonti in conflitto (es. inclusioni «pranzo», descrizione «aperitivo») | Non assegnare il tag: correggi l’eccezione nel catalogo, così sparisce anche da filtri e pagine tematiche. |
+| Età minima, lingua della guida | Scrivile nella `note` solo quando cambiano la scelta. |
+
+Ogni affermazione del testo di confronto («più recensioni», «prezzo più basso») va ricontrollata contro la tabella che il lettore vede: nomina solo operatori presenti nelle colonne, o dati verificabili nella pagina Operatori.
 
 ## Codice
 
@@ -99,7 +114,7 @@ export const operatorsPath = (lang) => (lang === "en" ? "/en/operators/" : "/ope
   factsTitle="In breve" facts={[{ label, value }]}
   comparison={{
     title: `${name} a confronto`, intro: "…", caption: "…",
-    columns: [{ name, current: true }, { name: other, href }],   // massimo 4
+    columns: [{ name, current: true }, { name: other, href }],   // massimo 3
     rows: [{ label: "Voto", values: ["★ 4,86", "★ 4,97"] }],     // un valore per colonna
     note: "Criterio e data dei dati.",
     method: { href: `${operatorsPath(lang)}#method-h`, label: "Come li confrontiamo" },
@@ -117,6 +132,8 @@ export const operatorsPath = (lang) => (lang === "en" ? "/en/operators/" : "/ope
 `sights`, `map` e `others` si omettono se il sito non ha quei dati. In `items` di `TopOperators`: `{ name, meta, logo?, href, external? }`.
 
 ## 5. Controlli
+- Apri almeno: un operatore con un solo tour, uno con prezzi per gruppo, uno senza luoghi, e il confronto a 320–360 px.
+- Lo script di verifica del sito controlla per ogni pagina titolo (max 60), descrizione, un solo H1, domande, link dalla pagina Operatori e assenza di `aggregateRating`.
 - Operatori in home: 3, con link corretti.
 - Menu desktop e mobile con la voce «Operatori».
 - Pagina operatore a 320 px: tabella senza testo tagliato, sei voci del menu leggibili.
