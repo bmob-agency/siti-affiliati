@@ -22,7 +22,7 @@ grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere
 | 3 | «Cosa vedere» | se ci sono card con descrizione | Solo foto e nome (README, 1.22.0): foto luminose, accreditate, nel taglio 3:4; niente `showDescriptions` (l’unica eccezione è l’archivio dei luoghi, punto 5b). |
 | 4 | Porti in home | con 3 o più porti | `PortMeetingPoints` (README, 1.21.0 e 1.29.0): mappa subito visibile; nessuna copia locale né CSS che la ridefinisce. |
 | 5 | Pagine attrazione | se presenti | docs/pagine-attrazione.md. |
-| 5b | Archivio dei luoghi | con 4 o più pagine attrazione | docs/pagine-attrazione.md, «Archivio dei luoghi»: pagina con card e prezzo «Da …», mappa, consigli, confronto, domande e banner finale; `attractionsHref` nel menu, `more` sotto «Cosa vedere», footer. |
+| 5b | Archivio dei luoghi | con 4 o più pagine attrazione | docs/pagine-attrazione.md, «Archivio dei luoghi»: pagina con card e prezzo «Da …», mappa, consigli, confronto, domande e banner finale; `attractionsHref` nel menu, in home «Cosa vedere» ridotto ai 4 luoghi principali con `more` («Vedi tutte le attrazioni →»), footer. |
 | 6 | Operatori | catalogo con più operatori | docs/pagine-operatore.md: home, pagina Operatori, **una** pagina di esempio. |
 | 7 | Menu | solo dopo il punto 6 | `operatorsHref={…}` su **ogni** `SiteHeader` del sito, nella lingua della pagina. Cerca tutti gli usi, comprese guide, prezzi e attrazioni. |
 | 8 | Consigli di scelta | ovunque ci siano consigli | Solo `QuickChoice`. |
