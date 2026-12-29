@@ -85,7 +85,7 @@ Riferimento: sito di Alghero. Si crea quando ci sono almeno quattro pagine attra
 | slot `choices` | `QuickChoice` con link `internal`: «se cerchi X, guarda Y»; il prezzo è il tour più economico per quel luogo |
 | `comparison` | luogo, tipo, tour da, durata minima, tipo di visita (passaggio, sosta bagno, sbarco, ingresso) |
 | slot `faq` | `FaqAccordion`, 4–6 domande |
-| `allTours` | link all’elenco completo |
+| slot `final-cta` | `FinalActivityCta`, il banner finale delle altre pagine: pulsante interno verso l’elenco completo |
 
 Regole:
 - **Un tour conta per un luogo solo se titolo, descrizione, punti salienti o itinerario lo nominano.** Le etichette geografiche della fonte non bastano: un tramonto di 2 ore può risultare collegato a luoghi dove non arriva. Controlla prima di calcolare prezzi e durate.
