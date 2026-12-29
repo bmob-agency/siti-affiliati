@@ -49,6 +49,73 @@ Almeno due tour recensiti (o un solo tour con molte recensioni, se è tra i tre 
 - Nell’elenco `ItemList` della pagina Operatori punta alla pagina dell’operatore.
 - Aggiungi le pagine a sitemap, `llms.txt`, `llms-full.txt` (presentazione, tour con prezzi e voti, dati in breve, confronto, consigli, FAQ; **senza link affiliati**), riscritture di produzione e controlli di build.
 
+## Codice
+
+Il sito deve avere `SiteHeader`/`SiteFooter` e le variabili di stile del template. File consigliati: `src/data/operators.ts`, `src/data/operator-pages.ts` (testi scritti a mano), una rotta per lingua.
+
+```ts
+// src/data/operators.ts
+import { buildOperators } from "@workspace/landing-ui/operators";
+import { formatEuro } from "@workspace/landing-ui/money";
+// Ogni tour richiede: provider, providerUrl, providerLogo?, rating, reviewCount, amount, priceBasis ("person" | "group").
+export const OPERATORS = buildOperators(CATALOG);
+// Ogni voce: { name, url, logo, tours, reviewCount, rating, from, perGroup }.
+// `rating` e `from` possono essere null: filtrali prima di formattarli.
+export const operatorsPath = (lang) => (lang === "en" ? "/en/operators/" : "/operatori/");
+```
+
+```astro
+<!-- Pagina Operatori -->
+<OperatorDirectory
+  lang={lang}
+  back={{ href: homeHref, label: "← Tutte le escursioni" }}
+  title="Operatori di … a confronto"
+  intro="…"
+  cardsTitle="Gli operatori, uno per uno"
+  operators={OPERATORS.map((o, i) => ({
+    anchor: `operator-${i + 1}`, name: o.name, href: pageHrefOrUndefined, logo: o.logo,
+    ratingText, reviewCount: o.reviewCount, price, boats: "…", departures: "…",
+    places: [{ label, href }],               // [] se non ci sono pagine attrazione
+    tours: [{ title, href, price }],
+  }))}
+  method={{ title: "Come li confrontiamo", items: ["Fonte e data dei dati", "Solo i tour del nostro catalogo", "Voto pesato sulle recensioni", "Ordine per recensioni, non per qualità", "Link affiliati"] }}
+>
+  <FaqAccordion slot="faq" id="faq" heading="…" items={faqs} />
+</OperatorDirectory>
+```
+
+```astro
+<!-- Pagina di un operatore -->
+<OperatorPageContent
+  lang={lang}
+  crumbs={[{ label: "Home", href: homeHref }, { label: "Operatori", href: operatorsPath(lang) }, { label: name }]}
+  name={name} logo={logo}
+  stats="★ 4,86 · 772 recensioni dei tour a … · 5 escursioni"
+  departures="Porto A e Porto B"
+  toursTitle={`Le escursioni in barca di ${name}`}
+  choicesTitle="Quale scegliere"
+  choices={[{ when, pick, note, href, price: formatEuro(lang, amount), perGroup: false }]}
+  tip="…"
+  factsTitle="In breve" facts={[{ label, value }]}
+  comparison={{
+    title: `${name} a confronto`, intro: "…", caption: "…",
+    columns: [{ name, current: true }, { name: other, href }],   // massimo 4
+    rows: [{ label: "Voto", values: ["★ 4,86", "★ 4,97"] }],     // un valore per colonna
+    note: "Criterio e data dei dati.",
+    method: { href: `${operatorsPath(lang)}#method-h`, label: "Come li confrontiamo" },
+  }}
+  about="Presentazione e riepilogo con data."
+>
+  <StaticExperienceGrid slot="listings" items={cards} eagerCount={4} columns={4} />
+  <DestinationSights slot="sights" name="…" sights={sights} />
+  <section slot="map" id="partenza" class="wrap"><TourMeetingPointMap {...mapProps} headingLevel={2} /></section>
+  <FaqAccordion slot="faq" id="faq" heading={`Domande su ${name}`} items={faqs} />
+  <TopOperators slot="others" title="Altri operatori di …" intro="…" items={others} moreHref={operatorsPath(lang)} moreLabel="Confronta tutti →" />
+</OperatorPageContent>
+```
+
+`sights`, `map` e `others` si omettono se il sito non ha quei dati. In `items` di `TopOperators`: `{ name, meta, logo?, href, external? }`.
+
 ## 5. Controlli
 - Operatori in home: 3, con link corretti.
 - Menu desktop e mobile con la voce «Operatori».
