@@ -100,6 +100,9 @@ const resolveSrcSet = (srcSet?: string) =>
         .join(", ")
     : undefined;
 ---
+<slot name="associated-listings" />
+<slot name="attraction-media" />
+
 <section class="attraction-description wrap" id={id} aria-labelledby={`${id}-heading`}>
   <h2 id={`${id}-heading`}>{description.heading}</h2>
   <p class="attraction-description-summary">{description.summary}</p>
@@ -120,8 +123,6 @@ const resolveSrcSet = (srcSet?: string) =>
     </div>
   </details>
 </section>
-
-<slot name="associated-listings" />
 
 {relatedAttractions.length > 0 && (
   <section class="related-attractions wrap" id="related-attractions" aria-labelledby="related-attractions-heading">

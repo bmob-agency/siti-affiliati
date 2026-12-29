@@ -14,6 +14,23 @@ pnpm add @workspace/landing-ui@github:bmob-agency/siti-affiliati
 pnpm update @workspace/landing-ui
 ```
 
+## Novità 1.17.0: pagine POI con i listing subito dopo l’H1
+
+Le pagine POI aprono con link di ritorno e H1 compatto; il primo contenuto dopo il titolo è la griglia dei tour associati. Non inserire prima della griglia una foto hero, una descrizione introduttiva o un H2 che ripeta il titolo. In questo modo la prima riga di listing resta visibile senza perdere i contenuti editoriali.
+
+`AttractionPageContent.astro` rende gli slot nell’ordine `associated-listings`, `attraction-media` (facoltativo), descrizione con fonti, altre attrazioni. Inserisci la foto rappresentativa nello slot `attraction-media`; la sintesi e l’approfondimento restano nella sezione descrizione dopo i listing. Mantieni il testo alternativo e i crediti della foto.
+
+```astro
+<AttractionPageContent ...>
+  <section slot="associated-listings" id="tour-associati" aria-label={`Escursioni vicino a ${poi.name}`}>
+    {matchingTours.map((tour) => <SiteTourCard tour={tour} lang="it" />)}
+  </section>
+  <figure slot="attraction-media">
+    <img src={poi.image.src} alt={poi.image.alt} width={poi.image.width} height={poi.image.height} />
+  </figure>
+</AttractionPageContent>
+```
+
 ## Novità 1.16.0: card compatte delle attrazioni correlate
 
 `AttractionPageContent.astro` mostra le altre attrazioni in righe compatte con miniatura, nome, località e numero di esperienze collegate: tre colonne desktop, due tablet e una mobile. Ogni card resta un link interno alla pagina POI nella stessa lingua.
@@ -24,7 +41,7 @@ Ogni elemento di `relatedAttractions` richiede `title`, `locality`, `linkedExper
 
 Ogni punto di interesse scelto e curato nella sezione «Cosa vedere» deve avere una pagina dedicata in italiano e in inglese, anche quando è associato a un solo tour verificato. Non creare pagine per ogni luogo citato incidentalmente nei programmi: il POI deve essere stato selezionato come contenuto editoriale e avere almeno un listing realmente pertinente.
 
-`AttractionPageContent.astro` riunisce le sezioni condivise: sintesi visibile, approfondimento apribile con fonti ufficiali, area obbligatoria per i listing associati e collegamenti alle altre attrazioni curate. Le descrizioni e gli abbinamenti restano specifici della destinazione; non copiare dati, testi o associazioni tra siti.
+`AttractionPageContent.astro` riunisce le sezioni condivise: area obbligatoria per i listing associati, media POI facoltativo, sintesi visibile e approfondimento apribile con fonti ufficiali, collegamenti alle altre attrazioni curate. Dalla versione 1.17.0 questo è anche l’ordine di visualizzazione. Le descrizioni e gli abbinamenti restano specifici della destinazione; non copiare dati, testi o associazioni tra siti.
 
 ```astro
 ---
@@ -48,10 +65,12 @@ const matchingTours = tours.filter((tour) => tour.poiIds.includes(poi.id));
     sourcesLabel: "Fonti ufficiali",
   }}
 >
-  <section slot="associated-listings" id="tour-associati">
-    <h2>Escursioni in barca associate a {poi.name}</h2>
+  <section slot="associated-listings" id="tour-associati" aria-label={`Escursioni in barca vicino a ${poi.name}`}>
     {matchingTours.map((tour) => <SiteTourCard tour={tour} lang="it" />)}
   </section>
+  <figure slot="attraction-media">
+    <img src={poi.image.src} alt={poi.image.alt} width={poi.image.width} height={poi.image.height} />
+  </figure>
 </AttractionPageContent>
 ```
 
