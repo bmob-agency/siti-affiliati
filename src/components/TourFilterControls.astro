@@ -161,6 +161,7 @@ const dropdownGroups = [
     data-quick-group={quickGroup ?? ""}
     data-any-of={anyOfCategories.join(" ")}
   >
+    <div class="tour-filter-top">
     {showSearch && (
       <div class="tour-search" role="search">
         <svg class="tour-search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
@@ -268,6 +269,8 @@ const dropdownGroups = [
         </dialog>
       </>
     )}
+
+    </div>
 
     {showSort && (
       <div class="tour-filter-meta">
@@ -633,10 +636,10 @@ const dropdownGroups = [
 </script>
 
 <style>
-  tour-filter-controls { display: block; margin: .85rem 0 1.1rem; }
-  .tour-search { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; margin: 0 0 .8rem; }
+  tour-filter-controls { display: block; margin: .5rem 0 .75rem; }
+  .tour-search { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; margin: 0 0 .5rem; }
   .tour-search-icon { position: absolute; left: 1rem; flex: none; color: var(--ink-soft); pointer-events: none; }
-  .tour-search-input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 52px; padding: .75rem 3.1rem .75rem 2.8rem; border: 1px solid transparent; border-radius: 999px; background: var(--card); color: var(--ink); font: 400 .95rem/1.3 var(--font-body); box-shadow: 0 8px 26px rgb(0 0 0 / 7%); }
+  .tour-search-input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: .6rem 3.1rem .75rem 2.8rem; border: 1px solid transparent; border-radius: 999px; background: var(--card); color: var(--ink); font: 400 .95rem/1.3 var(--font-body); box-shadow: 0 8px 26px rgb(0 0 0 / 7%); }
   .tour-search-input::-webkit-search-cancel-button { display: none; }
   .tour-search-input::placeholder { color: var(--ink-soft); opacity: 1; }
   .tour-search-input:focus-visible { border-color: var(--link); outline: 2px solid color-mix(in srgb, var(--link) 24%, transparent); outline-offset: 2px; }
@@ -664,7 +667,7 @@ const dropdownGroups = [
   .filter-reset-inline { display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; padding: .4rem .75rem; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); font: 600 .86rem/1.2 var(--font-body); cursor: pointer; }
   .filter-reset-inline[hidden] { display: none; }
   .filter-reset-inline:hover, .filter-reset-inline:focus-visible { color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
-  .tour-filter-meta { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-top: .95rem; padding-top: .75rem; border-top: 1px solid var(--line-soft); }
+  .tour-filter-meta { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-top: .5rem; }
   /* `width: auto` resiste alle regole del sito come `main p { width: 100% }`. */
   .tour-results-count { flex: none; width: auto; white-space: nowrap; margin: 0; color: var(--ink); font: 600 .9rem/1.3 var(--font-body); }
   .tour-sort-control { min-width: 0; display: inline-flex; align-items: center; gap: .45rem; color: var(--ink-soft); font-size: .88rem; }
@@ -675,6 +678,12 @@ const dropdownGroups = [
   .tour-sort-select:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
   .tour-sort-chevron { position: absolute; right: .4rem; pointer-events: none; color: var(--ink-soft); }
   .mobile-filter-bar, .mobile-filter-dialog { display: none; }
+  /* Da computer ricerca e filtri stanno sulla stessa riga, così le foto salgono. */
+  @media (min-width: 900px) {
+    .has-mobile-sheet .tour-filter-top { display: flex; align-items: center; gap: .75rem; }
+    .has-mobile-sheet .tour-filter-top .tour-search { flex: 0 0 23rem; margin: 0; }
+    .has-mobile-sheet .tour-filter-top .mobile-filter-bar { flex: 1 1 auto; }
+  }
     .has-mobile-sheet .tour-filter-groups[data-filter-variant="inline"] { display: none; }
     .has-mobile-sheet .mobile-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .6rem; min-width: 0; }
     .has-mobile-sheet .mobile-filter-open { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .35rem; min-width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 .9rem/1.2 var(--font-body); cursor: pointer; transition: border-color .15s ease, color .15s ease; }

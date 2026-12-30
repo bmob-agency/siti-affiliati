@@ -43,6 +43,10 @@ const en = lang === "en";
 if (comparison && (!comparison.items.length || !comparison.checkedOn.trim())) {
   throw new Error("PriceReport: comparison richiede tour e data di verifica dei prezzi.");
 }
+// Una data ISO («2026-12-22») si mostra per esteso; un testo già scritto resta com'è.
+const checkedOnLabel = comparison && /^\d{4}-\d{2}-\d{2}$/.test(comparison.checkedOn)
+  ? new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "it-IT", { dateStyle: "long", timeZone: "UTC" }).format(new Date(comparison.checkedOn))
+  : comparison?.checkedOn;
 
 const eur = money(lang);
 const tourCount = (n: number) => `${n} tour${en && n !== 1 ? "s" : ""}`;
@@ -244,8 +248,8 @@ const comparisonIntro = en
       />
       <p class="comparison-note">
         {en
-          ? `Prices checked on ${comparison.checkedOn}. They may change; the price shown on each tour page is the one that applies.`
-          : `Prezzi verificati il ${comparison.checkedOn}. Possono cambiare: fa fede il prezzo mostrato nella pagina di ogni tour.`}
+          ? `Prices checked on ${checkedOnLabel}. They may change; the price shown on each tour page is the one that applies.`
+          : `Prezzi verificati il ${checkedOnLabel}. Possono cambiare: fa fede il prezzo mostrato nella pagina di ogni tour.`}
       </p>
     </>
   )}

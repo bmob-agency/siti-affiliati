@@ -1,0 +1,7 @@
+/* Intestazione delle pagine con elenco di tour: percorso, H1 e subito ricerca e filtri.
+   Uso: <div class="listing-header wrap"><nav class="crumbs">…</nav><h1>…</h1></div> */
+.listing-header { padding-block: .5rem 0; }
+.listing-header .crumbs { margin: 0; font-size: .9rem; }
+.listing-header h1 { margin: .25rem 0 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.03em; }
+@media (min-width: 768px) { .listing-header h1 { font-size: 2rem; } }
+.listing-header + * { margin-top: 0; padding-top: 0; }
