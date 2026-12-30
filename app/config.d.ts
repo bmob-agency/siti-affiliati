@@ -39,7 +39,7 @@ export interface SiteConfig {
   englishPlaces: Record<string, { name: string; type: string; line: string; path: string }>;
   shortPlaceNames: Record<string, Pair>;
   /** Stesso ordine delle guide in site.json. */
-  englishGuides: { title: string; path: string }[];
+  englishGuides: { title: string; path: string; summary?: Pair }[];
   /** Lato dell’etichetta sulla mappa per ogni luogo. */
   mapSides: Record<string, string>;
   /** Schede approfondite per id tour. */

@@ -167,13 +167,13 @@ export function GuideList({
             <span className="block max-w-[28ch] text-xl font-extrabold leading-tight md:text-2xl">{featured.title}</span>
           </span>
         </a>
-        <div className="divide-y divide-border rounded-2xl bg-card px-3 shadow-soft md:px-4">
+        <div className="grid content-center divide-y divide-border/80 pt-1 md:px-1 md:pt-0">
           {remaining.map((g) => (
             <a
               key={g.path}
               href={g.path}
               data-testid={`link-guide-${g.path.split('/').at(-2)}`}
-              className="press flex min-h-[5.25rem] items-center gap-3 py-2.5 md:gap-4 md:py-3"
+              className="press group flex items-center gap-3 py-3 first:pt-2 last:pb-2 md:gap-4 md:py-3.5"
             >
               <img
                 src={image(g.image)}
@@ -184,8 +184,18 @@ export function GuideList({
                 decoding="async"
                 className="h-[4.25rem] w-[5.25rem] shrink-0 rounded-xl bg-secondary object-cover md:h-[4.5rem] md:w-24"
               />
-              <span className="min-w-0 text-[15px] font-bold leading-snug md:text-base">{g.title}</span>
-              <ArrowRight aria-hidden className="size-4 shrink-0 text-primary" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-bold leading-snug md:text-base">{g.title}</span>
+                {'summary' in g && g.summary && (
+                  <span className="mt-1 block text-[13px] leading-snug text-muted-foreground md:text-sm">
+                    {g.summary}
+                  </span>
+                )}
+              </span>
+              <ArrowRight
+                aria-hidden
+                className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary"
+              />
             </a>
           ))}
         </div>
