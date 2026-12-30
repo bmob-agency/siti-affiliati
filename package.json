@@ -1,6 +1,6 @@
 {
   "name": "@workspace/landing-ui",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "type": "module",
   "exports": {
     "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
@@ -50,6 +50,7 @@
     "./SiteHeader.astro": "./src/components/SiteHeader.astro",
     "./SiteFooter.astro": "./src/components/SiteFooter.astro",
     "./styles/site-shell.css": "./src/styles/site-shell.css",
+    "./styles/listing-header.css": "./src/styles/listing-header.css",
     "./ViatorAvailabilitySearch.astro": "./src/components/ViatorAvailabilitySearch.astro",
     "./styles/experience-cards.css": "./src/styles/experience-cards.css",
     "./TopOperators.astro": "./src/components/TopOperators.astro",

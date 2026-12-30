@@ -1,4 +1,4 @@
-# Allineare un sito affiliato (versione 1.30.x)
+# Allineare un sito affiliato (versione 1.31.x)
 
 ## 1. Prima di iniziare
 - Leggi le istruzioni del sito (`replit.md`) e annota la versione installata del pacchetto.
@@ -10,7 +10,7 @@
 
 ```bash
 pnpm add "@workspace/landing-ui@github:bmob-agency/siti-affiliati"
-grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.30.x
+grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere 1.31.x
 ```
 
 ## 3. Modifiche, nell’ordine
@@ -29,6 +29,7 @@ grep '"version"' node_modules/@workspace/landing-ui/package.json   # deve essere
 | 9 | Home, catalogo e prezzi | sempre nei siti con pagine distinte | Segui [docs/catalogo-e-prezzi.md](catalogo-e-prezzi.md): intenti distinti, niente consigli duplicati nel catalogo, confronto completo nella pagina prezzi, controllo build sulle intestazioni IT/EN. |
 | 10 | Ricerca e filtri | sugli elenchi di tour | `TourFilterControls` con ricerca e pills; disattiva opzioni senza risultati, mostra solo l’icona filtro e il conteggio, non chip riepilogative con i filtri selezionati. |
 | 11 | Card mobile e footer | sempre | Foto a tutta altezza senza bande vuote; `SiteFooter` compatto con partenze, navigazione, crediti e cambio lingua. |
+| 12 | Pagine compatte | sempre | Segui [docs/pagine-compatte.md](pagine-compatte.md): niente foto grande in home, titolo e filtri in alto, un solo «indietro», «Più recensiti», date per esteso, «Altre barche». |
 
 Non copiare dal sito di riferimento testi, ID dei tour, nomi di porti o operatori: ogni sito usa il proprio catalogo.
 
@@ -46,4 +47,4 @@ Verifica sulla scheda cosa è incluso ed escluso. Nei testi estratti le due list
 - Non pubblicare o distribuire modifiche senza una richiesta esplicita.
 
 ## Richiesta pronta da incollare all’agente del sito
-> Allinea questo sito al template `@workspace/landing-ui` seguendo `node_modules/@workspace/landing-ui/docs/allineare-un-sito.md` (dopo aver aggiornato il pacchetto da github:bmob-agency/siti-affiliati). Usa solo il catalogo e le schede di questo sito, non copiare testi da altri. Applica anche `docs/catalogo-e-prezzi.md`: separa home, catalogo e prezzi, sposta il confronto completo nella pagina prezzi, mantieni il conteggio dinamico e verifica title/H1/tutti gli H2 del catalogo contro la frase principale della home in IT e EN. Se ci sono almeno quattro pagine attrazione crea anche l’archivio dei luoghi, dopo aver controllato che ogni tour collegato nomini davvero il luogo. Per gli operatori crea home, pagina Operatori e una sola pagina di esempio, e mostramela prima di fare le altre. Alla fine dimmi cosa hai cambiato, cosa hai saltato e perché, e cosa non hai potuto verificare. Non pubblicare o distribuire.
+> Allinea questo sito al template `@workspace/landing-ui` seguendo `node_modules/@workspace/landing-ui/docs/allineare-un-sito.md` (dopo aver aggiornato il pacchetto da github:bmob-agency/siti-affiliati). Usa solo il catalogo e le schede di questo sito, non copiare testi da altri. Applica anche `docs/catalogo-e-prezzi.md`: separa home, catalogo e prezzi, sposta il confronto completo nella pagina prezzi, mantieni il conteggio dinamico e verifica title/H1/tutti gli H2 del catalogo contro la frase principale della home in IT e EN. Se ci sono almeno quattro pagine attrazione crea anche l’archivio dei luoghi, dopo aver controllato che ogni tour collegato nomini davvero il luogo. Per gli operatori crea home, pagina Operatori e una sola pagina di esempio, e mostramela prima di fare le altre. Applica anche `docs/pagine-compatte.md` e controlla le pagine a 390 px e 1280 px. Alla fine dimmi cosa hai cambiato, cosa hai saltato e perché, e cosa non hai potuto verificare. Non pubblicare o distribuire.
