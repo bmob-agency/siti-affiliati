@@ -1,4 +1,5 @@
 import config, { pick, route } from '@/lib/config';
+import type { Pair } from '../../config';
 import english from '@/data/english.json';
 import source from '@/data/site.json';
 import { href, isEnglish, t as tr } from './lang';
@@ -56,11 +57,17 @@ const site = {
     logo: english.operators.find((x) => x.name === o.name)?.logo,
     path: href(o.path),
   })),
-  guides: source.guides.map((g, i) => ({
-    ...g,
-    title: isEnglish ? config.englishGuides[i].title : g.title,
-    path: href(isEnglish ? config.englishGuides[i].path : g.path),
-  })),
+  guides: source.guides.map((g, i) => {
+    const englishGuide = config.englishGuides[i];
+    const sourceSummary = (g as typeof g & { summary?: string }).summary;
+    const summary = isEnglish ? englishGuide.summary?.[1] : sourceSummary ?? englishGuide.summary?.[0];
+    return {
+      ...g,
+      ...(summary ? { summary } : {}),
+      title: isEnglish ? englishGuide.title : g.title,
+      path: href(isEnglish ? englishGuide.path : g.path),
+    };
+  }),
 };
 
 /** Dai più recensiti: è l'ordine usato ovunque, e lo dichiariamo nei risultati. */
