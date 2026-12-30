@@ -28,6 +28,10 @@ Nelle pagine Astro, usa lo stesso schema di `GuideMagazine` nell’archivio `/gu
 
 Anche la pagina `/guide/` dell’interfaccia React usa `GuideList magazine`, così l’archivio mostra lo stesso schema editoriale della home; sotto le 4 guide torna automaticamente alla griglia semplice. Mantieni questo layout allineato con `GuideMagazine` nelle pagine Astro e nelle guide correlate degli articoli.
 
+## Stili delle guide nelle pagine copiate nell’app (2.1.7)
+
+Le pagine Astro mostrate dentro l’interfaccia React non portano con sé gli stili dei componenti: replica gli stili visibili in `app/src/content.css`. Per `GuideMagazine`, mantieni in `content.css` la prima card in evidenza, le righe laterali a desktop e la disposizione impilata su mobile, così archivio e articoli correlati hanno lo stesso aspetto nella preview app.
+
 ## Scheda del tour in finestra (2.1.0)
 
 Nell’interfaccia «tipo app» **ogni card deve aprire la scheda in finestra**: compila `tourSheets` per tutti i tour del catalogo. Ricava `description`, `included`, `meeting` e `know` dagli annunci del sito (JSON del catalogo), in breve e in tutte le lingue; se un annuncio si contraddice, ometti il dato. `advice` («Il mio consiglio») si scrive solo se è davvero un consiglio della guida: mai metterci il testo dell’operatore. Controlla che il numero di schede coincida con quello dei tour.
