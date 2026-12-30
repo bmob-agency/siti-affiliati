@@ -192,8 +192,8 @@ export function Footer() {
         </p>
         <p className="mx-auto max-w-2xl text-[13px]" data-testid="text-data-date">
           {tr(
-            `Prezzi e recensioni controllati il ${checkedOn}. Possono cambiare: vale il prezzo che vedi nella pagina del tour.`,
-            `Prices and reviews checked on ${checkedOn}. They can change: the price on the tour page applies.`,
+            `Prezzi e recensioni aggiornati ${/^(1|8|11)\D/.test(checkedOn) ? 'all’' : 'al '}${checkedOn}. Possono cambiare: vale il prezzo che vedi nella pagina del tour.`,
+            `Prices and reviews updated on ${checkedOn}. They can change: the price on the tour page applies.`,
           )}
         </p>
       </div>

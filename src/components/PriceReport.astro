@@ -248,8 +248,8 @@ const comparisonIntro = en
       />
       <p class="comparison-note">
         {en
-          ? `Prices checked on ${checkedOnLabel}. They may change; the price shown on each tour page is the one that applies.`
-          : `Prezzi verificati il ${checkedOnLabel}. Possono cambiare: fa fede il prezzo mostrato nella pagina di ogni tour.`}
+          ? `Prices updated on ${checkedOnLabel}. They may change; the price shown on each tour page is the one that applies.`
+          : `Prezzi aggiornati ${/^(1|8|11)\D/.test(checkedOnLabel) ? "all’" : "al "}${checkedOnLabel}. Possono cambiare: fa fede il prezzo mostrato nella pagina di ogni tour.`}
       </p>
     </>
   )}
