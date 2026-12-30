@@ -18,6 +18,10 @@ La mappa dei luoghi mostra la ricerca solo con più di 10 luoghi. Fino a 10 i se
 
 Nell’interfaccia «tipo app» non mostrare la barra di ricerca né in home né nel catalogo: la home guida con luoghi e idee e il catalogo completo è esplorabile con filtri. In home non mostrare neppure il pulsante «Filtri»; i filtri restano disponibili nel catalogo. Le categorie e le pagine tematiche restano percorsi di navigazione distinti.
 
+## Sezioni operatori e guide in home (2.1.3)
+
+Nell’interfaccia «tipo app», mostra «Con chi andare» e «Prima di partire» come sezioni consecutive a tutta larghezza, operatori prima e guide subito dopo. Fino a 3 guide usa card semplici in griglia; da 4 in su evidenzia la prima e mostra al massimo altre 5 guide in righe compatte con miniatura. Il link «Guide» nell’intestazione porta all’indice completo. La pagina indice delle guide mantiene la propria griglia.
+
 ## Scheda del tour in finestra (2.1.0)
 
 Nell’interfaccia «tipo app» **ogni card deve aprire la scheda in finestra**: compila `tourSheets` per tutti i tour del catalogo. Ricava `description`, `included`, `meeting` e `know` dagli annunci del sito (JSON del catalogo), in breve e in tutte le lingue; se un annuncio si contraddice, ometti il dato. `advice` («Il mio consiglio») si scrive solo se è davvero un consiglio della guida: mai metterci il testo dell’operatore. Controlla che il numero di schede coincida con quello dei tour.
