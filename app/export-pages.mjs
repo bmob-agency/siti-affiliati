@@ -32,7 +32,8 @@ const localize = (html) =>
 
 function card(el) {
   return {
-    id: Number((el.getAttribute('data-tour-card') ?? el.getAttribute('id') ?? '').replace(/^tour-/, '')),
+    // Le card nelle guide non hanno un id: lo dice il link al tour.
+    id: Number(el.getAttribute('href')?.match(/-t(\d+)\//)?.[1] ?? (el.getAttribute('data-tour-card') ?? el.getAttribute('id') ?? '').replace(/^tour-/, '')),
     title: el.getAttribute('data-tour-title') ?? text(el.querySelector('h3')),
     href: el.getAttribute('href'),
     photo: el.getAttribute('data-tour-photo') ?? el.querySelector('img')?.getAttribute('src'),
