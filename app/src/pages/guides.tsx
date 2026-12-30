@@ -9,7 +9,7 @@ export function Guides() {
       <h1 className="mb-6 text-[2.1rem] font-extrabold tracking-tight md:text-5xl">{t('Guide', 'Guides')}</h1>
       <div className="space-y-9 md:space-y-14">
         <Section title={t('Prima di partire', 'Before you go')} href={route(config.routes.guides)} more={t('Tutte', 'All')}>
-          <GuideList className="grid gap-3 md:grid-cols-2 md:gap-5" />
+          <GuideList magazine />
         </Section>
         {places.length > 0 && <Section title={t('I luoghi', 'The places')} href={config.routes.attractions && route(config.routes.attractions)} more={t('Vedi tutte', 'See all')}>
           <div className="swipe -mx-4 scroll-px-4 gap-3 px-4 md:-mx-8 md:scroll-px-8 md:gap-5 md:px-8">

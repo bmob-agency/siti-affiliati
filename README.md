@@ -24,6 +24,10 @@ Nell’interfaccia «tipo app», mostra «Con chi andare» e «Prima di partire�
 
 Nelle pagine Astro, usa lo stesso schema di `GuideMagazine` nell’archivio `/guide/` e nelle guide correlate degli articoli. L’archivio mantiene H1 e introduzione, poi mette in evidenza la prima guida e dispone le altre in righe; negli articoli escludi la guida corrente e metti per prima la relazione più pertinente.
 
+## Archivio guide nell’interfaccia app (2.1.6)
+
+Anche la pagina `/guide/` dell’interfaccia React usa `GuideList magazine`, così l’archivio mostra lo stesso schema editoriale della home; sotto le 4 guide torna automaticamente alla griglia semplice. Mantieni questo layout allineato con `GuideMagazine` nelle pagine Astro e nelle guide correlate degli articoli.
+
 ## Scheda del tour in finestra (2.1.0)
 
 Nell’interfaccia «tipo app» **ogni card deve aprire la scheda in finestra**: compila `tourSheets` per tutti i tour del catalogo. Ricava `description`, `included`, `meeting` e `know` dagli annunci del sito (JSON del catalogo), in breve e in tutte le lingue; se un annuncio si contraddice, ometti il dato. `advice` («Il mio consiglio») si scrive solo se è davvero un consiglio della guida: mai metterci il testo dell’operatore. Controlla che il numero di schede coincida con quello dei tour.
