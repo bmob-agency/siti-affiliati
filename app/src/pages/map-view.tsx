@@ -8,6 +8,8 @@ import { euro, places, plain, shortPlace, tours } from '@/lib/tours';
 import { t as tr } from '@/lib/lang';
 
 const sides = config.mapSides;
+// Con pochi luoghi i segnaposto si vedono tutti: la ricerca coprirebbe solo la mappa.
+const showSearch = places.length > 10;
 
 const icon = (key: string, name: string, on: boolean) =>
   L.divIcon({
@@ -46,7 +48,7 @@ export default function MapView() {
       .on('tileload', () => setTilesFailed(false))
       .addTo(m);
     m.fitBounds(L.latLngBounds(places.map((p) => [p.lat, p.lng])), {
-      paddingTopLeft: [112, 120],
+      paddingTopLeft: [112, showSearch ? 120 : 64],
       paddingBottomRight: [52, 60],
     });
     for (const p of places) {
@@ -100,61 +102,63 @@ export default function MapView() {
         <div className="absolute inset-0">
           <div ref={box} data-testid="map-places" className="app-map h-full w-full" />
         </div>
-        <form
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (matches[0]) go(matches[0].key);
-          }}
-          className="absolute left-4 right-16 top-4 z-10 md:max-w-sm"
-        >
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute left-4 top-4 size-[18px] text-muted-foreground"
-          />
-          <input
-            type="search"
-            autoComplete="off"
-            aria-label={tr('Cerca un luogo', 'Search a place')}
-            placeholder={tr('Cosa vuoi vedere?', 'What do you want to see?')}
-            data-testid="input-search-place"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            className="h-[3.25rem] w-full rounded-full bg-card pl-11 pr-12 text-base shadow-pin placeholder:text-muted-foreground"
-          />
-          {text && (
-            <button
-              type="button"
-              aria-label={tr('Cancella la ricerca', 'Clear search')}
-              data-testid="button-clear-place"
-              onClick={() => setText('')}
-              className="absolute right-1 top-1 grid size-11 place-items-center rounded-full"
-            >
-              <X aria-hidden className="size-4" />
-            </button>
-          )}
-          {text.trim() && (
-            <div className="mt-2 overflow-hidden rounded-3xl bg-card py-2 shadow-pin">
-              {matches.map((p) => (
-                <button
-                  key={p.key}
-                  type="button"
-                  data-testid={`button-place-${p.key}`}
-                  onClick={() => go(p.key)}
-                  className="flex min-h-12 w-full items-center justify-between gap-3 px-5 text-left"
-                >
-                  <span className="font-bold">{p.name}</span>
-                  <span className="text-sm text-muted-foreground">{p.type}</span>
-                </button>
-              ))}
-              {!matches.length && (
-                <p className="px-5 py-2 text-muted-foreground">
-                  {tr('Luogo non trovato. Prova con “cala”, “isola” o “spiaggia”.', 'Place not found. Try “cove”, “island” or “beach”.')}
-                </p>
-              )}
-            </div>
-          )}
-        </form>
+        {showSearch && (
+          <form
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (matches[0]) go(matches[0].key);
+            }}
+            className="absolute left-4 right-16 top-4 z-10 md:max-w-sm"
+          >
+            <Search
+              aria-hidden
+              className="pointer-events-none absolute left-4 top-4 size-[18px] text-muted-foreground"
+            />
+            <input
+              type="search"
+              autoComplete="off"
+              aria-label={tr('Cerca un luogo', 'Search a place')}
+              placeholder={tr('Cosa vuoi vedere?', 'What do you want to see?')}
+              data-testid="input-search-place"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              className="h-[3.25rem] w-full rounded-full bg-card pl-11 pr-12 text-base shadow-pin placeholder:text-muted-foreground"
+            />
+            {text && (
+              <button
+                type="button"
+                aria-label={tr('Cancella la ricerca', 'Clear search')}
+                data-testid="button-clear-place"
+                onClick={() => setText('')}
+                className="absolute right-1 top-1 grid size-11 place-items-center rounded-full"
+              >
+                <X aria-hidden className="size-4" />
+              </button>
+            )}
+            {text.trim() && (
+              <div className="mt-2 overflow-hidden rounded-3xl bg-card py-2 shadow-pin">
+                {matches.map((p) => (
+                  <button
+                    key={p.key}
+                    type="button"
+                    data-testid={`button-place-${p.key}`}
+                    onClick={() => go(p.key)}
+                    className="flex min-h-12 w-full items-center justify-between gap-3 px-5 text-left"
+                  >
+                    <span className="font-bold">{p.name}</span>
+                    <span className="text-sm text-muted-foreground">{p.type}</span>
+                  </button>
+                ))}
+                {!matches.length && (
+                  <p className="px-5 py-2 text-muted-foreground">
+                    {tr('Luogo non trovato. Prova con “cala”, “isola” o “spiaggia”.', 'Place not found. Try “cove”, “island” or “beach”.')}
+                  </p>
+                )}
+              </div>
+            )}
+          </form>
+        )}
         {tilesFailed && (
           <p
             role="status"
