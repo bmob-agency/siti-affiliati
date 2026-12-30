@@ -1,6 +1,6 @@
 {
   "name": "@workspace/landing-ui",
-  "version": "1.29.2",
+  "version": "1.30.0",
   "type": "module",
   "exports": {
     "./AvailabilityGrid.astro": "./src/components/AvailabilityGrid.astro",
@@ -26,6 +26,8 @@
     "./PortableSection.astro": "./src/components/PortableSection.astro",
     "./SourceLinks.astro": "./src/components/SourceLinks.astro",
     "./TourComparisonTable.astro": "./src/components/TourComparisonTable.astro",
+    "./tour-comparison": "./src/components/tour-comparison.ts",
+    "./catalog-seo": "./scripts/catalog-seo.mjs",
     "./TourFilterBar.astro": "./src/components/TourFilterBar.astro",
     "./PortMeetingPoints.astro": "./src/components/PortMeetingPoints.astro",
     "./TourMeetingPointMap.astro": "./src/components/TourMeetingPointMap.astro",
@@ -62,10 +64,14 @@
   },
   "files": [
     "docs",
+    "scripts",
     "src",
     "package.json",
     "README.md"
   ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/bmob-agency/siti-affiliati.git"
