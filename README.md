@@ -2,6 +2,10 @@
 
 Libreria UI condivisa in Astro (componenti modulari, stili neutri e font locali) per i siti di destinazioni.
 
+## Modello di riferimento: interfaccia «tipo app»
+
+Segui **[docs/interfaccia-app.md](docs/interfaccia-app.md)**. Le sezioni sotto riguardano i componenti Astro dei siti non ancora passati.
+
 ## Allineare un sito esistente
 
 Parti da **[docs/allineare-un-sito.md](docs/allineare-un-sito.md)**: procedura unica, controlli e richiesta pronta da incollare. In caso di conflitto con una vecchia nota di versione, vale la guida più recente.
