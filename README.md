@@ -901,6 +901,7 @@ La pagina «Guide» usa `GuideHub.astro` (`title`, `intro`, `items`).
 
 Regole obbligatorie:
 
+- **Data dei prezzi (obbligatoria):** sempre «Prezzi aggiornati al …» («Prices updated on …»), mai «verificati» o «controllati». Lo fanno già `PriceReport.astro` e l’interfaccia «tipo app»; vale anche per le note scritte dai siti.
 - **Data dell’articolo (obbligatoria):** sotto l’introduzione si legge solo «Articolo aggiornato il …» («Article updated on …» in inglese). La frase la scrive `ArticlePage.astro`: i siti passano la data in `updated.date`. Vietate formule come «Informazioni verificate il …» o «Dati controllati il …», anche dentro il testo della guida.
 - **Larghezza (obbligatoria):** nella pagina di una guida tutto il contenitore è centrato e largo al massimo **920 px**, più stretto del resto del sito (catalogo, home e archivio guide restano larghi): percorso, titolo, foto, indice, testo, tour, FAQ, «Altre guide» e banner finale. Vale per le pagine Astro e per l’interfaccia «tipo app». Il sito non deve sovrascrivere questa larghezza. Dentro il contenitore, titoli e paragrafi lo occupano per intero.
 - **Archivio:** tutte le guide in un’unica griglia, senza titoli di categoria. Ogni guida ha una foto propria, pertinente e non ripetuta nell’archivio.
