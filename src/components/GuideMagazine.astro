@@ -12,7 +12,7 @@ interface Props {
   items: readonly GuideMagazineItem[];
   /** Titolo della sezione; usato anche come etichetta accessibile */
   title: string;
-  ctaLabel: string;
+  ctaLabel?: string;
   id?: string;
   allHref?: string;
   allLabel?: string;
@@ -33,7 +33,7 @@ const [featured, ...others] = items;
         <div>
           <Heading class="guide-name">{featured.title}</Heading>
           <p>{featured.summary}</p>
-          <span>{ctaLabel} →</span>
+          {ctaLabel && <span>{ctaLabel} →</span>}
         </div>
       </a>
       {others.length > 0 && (
