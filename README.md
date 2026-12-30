@@ -890,7 +890,7 @@ Vale per ogni guida o articolo, in IT e EN. Usare i componenti condivisi: niente
 ```astro
 import ArticlePage from "@workspace/landing-ui/ArticlePage.astro";
 import ArticleSection from "@workspace/landing-ui/ArticleSection.astro";
-<ArticlePage lang="it" title={title} intro={risposta} updated={{ date: "2026-12-23", label: "Informazioni verificate il" }}
+<ArticlePage lang="it" title={title} intro={risposta} updated={{ date: "2026-12-23" }}
   toc={{ title: "In questa guida", items }} faq={{ id: "domande", title: "Domande frequenti", items: faq }}
   related={{ id: "altre-guide", title: "Altre guide", ctaLabel: "Leggi la guida", items: altreGuide }} cta={cta}>
   <ArticleSection lang="it" id="prezzi" title="Prezzi" paragraphs={testi} table={tabella} tours={tre} />
@@ -901,6 +901,7 @@ La pagina «Guide» usa `GuideHub.astro` (`title`, `intro`, `items`).
 
 Regole obbligatorie:
 
+- **Data dell’articolo (obbligatoria):** sotto l’introduzione si legge solo «Articolo aggiornato il …» («Article updated on …» in inglese). La frase la scrive `ArticlePage.astro`: i siti passano la data in `updated.date`. Vietate formule come «Informazioni verificate il …» o «Dati controllati il …», anche dentro il testo della guida.
 - **Larghezza (obbligatoria):** nella pagina di una guida tutto il contenitore è centrato e largo al massimo **920 px**, più stretto del resto del sito (catalogo, home e archivio guide restano larghi): percorso, titolo, foto, indice, testo, tour, FAQ, «Altre guide» e banner finale. Vale per le pagine Astro e per l’interfaccia «tipo app». Il sito non deve sovrascrivere questa larghezza. Dentro il contenitore, titoli e paragrafi lo occupano per intero.
 - **Archivio:** tutte le guide in un’unica griglia, senza titoli di categoria. Ogni guida ha una foto propria, pertinente e non ripetuta nell’archivio.
 - **Foto nelle sezioni:** solo se mostrano davvero il luogo o l’attività; altrimenti la sezione resta senza. La didascalia indica autore, licenza e fonte, oppure il tour di provenienza (link `sponsored`).

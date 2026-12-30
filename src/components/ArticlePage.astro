@@ -12,7 +12,8 @@ interface Props {
   /** Risposta breve alla domanda principale della pagina */
   intro: string;
   /** Data reale dell'ultima verifica: aggiornarla solo dopo aver ricontrollato le informazioni */
-  updated: { date: string; label: string };
+  /** La frase davanti alla data è fissa: `label` resta accettato ma non si mostra. */
+  updated: { date: string; label?: string };
   photo?: { src: string; srcSet?: string; alt: string; width: number; height: number };
   toc: { title: string; items: readonly { id: string; title: string }[] };
   faq: { id: string; title: string; items: readonly (readonly string[])[] };
@@ -34,7 +35,7 @@ if (tocItems.some((item) => /^(idea|section|sezione)-?\d+$/i.test(item.id))) {
       {kicker && <p class="article-kicker">{kicker}</p>}
       <h1 id="article-title">{title}</h1>
       <p class="article-intro">{intro}</p>
-      <p class="article-updated">{updated.label} <time datetime={updated.date}>{new Intl.DateTimeFormat(lang === "en" ? "en-US" : "it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(updated.date))}</time></p>
+      <p class="article-updated">{lang === "en" ? "Article updated on" : "Articolo aggiornato il"} <time datetime={updated.date}>{new Intl.DateTimeFormat(lang === "en" ? "en-US" : "it-IT", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(updated.date))}</time></p>
     </header>
     {photo && <img class="article-photo" src={photo.src} srcset={photo.srcSet} sizes="(max-width: 900px) 100vw, 920px" alt={photo.alt} width={photo.width} height={photo.height} fetchpriority="high" />}
     <nav class="article-toc" aria-label={toc.title}>
