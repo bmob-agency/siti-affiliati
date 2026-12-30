@@ -43,7 +43,7 @@ export interface SiteConfig {
   /** Lato dell’etichetta sulla mappa per ogni luogo. */
   mapSides: Record<string, string>;
   /** Schede approfondite per id tour. */
-  tourSheets: Record<number, { advice: Pair; included: Pair[]; meeting: Pair; know: Pair[] }>;
+  tourSheets: Record<number, { advice?: Pair; description?: Pair; included: Pair[]; meeting: Pair; know: Pair[] }>;
   /** Testo sotto la home: paragrafi separati da riga vuota, titoli con ## e ###, link [testo](/percorso/). */
   homeText: Pair;
   /** Foto del consigliere in public/images, facoltativa. */

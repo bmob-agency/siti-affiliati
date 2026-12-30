@@ -6,11 +6,11 @@ import { Price, Rating, TourPhoto } from '@/components/tour-card';
 import { t as tr } from '@/lib/lang';
 import type { Tour } from '@/lib/tours';
 
-/* Schede approfondite: testi della guida, scritti da ogni sito. */
+/* Schede in finestra: dati dell'annuncio; il consiglio della guida c'è solo dove il sito l'ha scritto. */
 export const sheets = Object.fromEntries(
   Object.entries(config.tourSheets).map(([id, sheet]) => [
     Number(id),
-    { advice: pick(sheet.advice), included: sheet.included.map(pick), meeting: pick(sheet.meeting), know: sheet.know.map(pick) },
+    { advice: sheet.advice && pick(sheet.advice), description: sheet.description && pick(sheet.description), included: sheet.included.map(pick), meeting: pick(sheet.meeting), know: sheet.know.map(pick) },
   ]),
 );
 
@@ -66,10 +66,18 @@ export function TourSheet({ tour, onClose }: { tour: Tour; onClose: () => void }
           </p>
           <Rating tour={tour} />
         </div>
-        <div className="rounded-3xl bg-accent p-4">
-          <h3 className="font-extrabold">💡 {tr('Il mio consiglio', 'My advice')}</h3>
-          <p className="mt-1 leading-relaxed">{sheet.advice}</p>
-        </div>
+        {sheet.advice && (
+          <div className="rounded-3xl bg-accent p-4">
+            <h3 className="font-extrabold">💡 {tr('Il mio consiglio', 'My advice')}</h3>
+            <p className="mt-1 leading-relaxed">{sheet.advice}</p>
+          </div>
+        )}
+        {sheet.description && (
+          <div>
+            <h3 className="font-extrabold">{tr('Cosa si fa', 'What you do')}</h3>
+            <p className="mt-1 leading-relaxed">{sheet.description}</p>
+          </div>
+        )}
         <div>
           <h3 className="font-extrabold">{tr('Cosa è compreso', 'What is included')}</h3>
           <ul className="mt-1 space-y-1">
@@ -88,14 +96,16 @@ export function TourSheet({ tour, onClose }: { tour: Tour; onClose: () => void }
             {sheet.meeting}
           </p>
         </div>
-        <div>
-          <h3 className="font-extrabold">{tr('Da sapere', 'Good to know')}</h3>
-          <ul className="mt-1 list-disc space-y-1 pl-5">
-            {sheet.know.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
+        {sheet.know.length > 0 && (
+          <div>
+            <h3 className="font-extrabold">{tr('Da sapere', 'Good to know')}</h3>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {sheet.know.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
       <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <Price tour={tour} />
