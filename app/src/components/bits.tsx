@@ -177,7 +177,7 @@ export function FaqList() {
 export function Footer() {
   const links = [
     [tr('Operatori', 'Operators'), route(config.routes.operators)],
-    ...(places.length ? [[tr('Attrazioni', 'Attractions'), route(config.routes.attractions)]] : []),
+    ...(config.routes.attractions ? [[tr('Attrazioni', 'Attractions'), route(config.routes.attractions)]] : []),
     [tr('Prezzi', 'Prices'), route(config.routes.prices)],
     [tr('Guide', 'Guides'), route(config.routes.guides)],
   ];
@@ -260,7 +260,8 @@ type Place = (typeof places)[number];
 export function PlaceCard({ place, testId, className = '' }: { place: Place; testId: string; className?: string }) {
   return (
     <PhotoTile
-      href={place.path}
+      // Senza una pagina propria il luogo apre i tour che lo nominano.
+      href={place.path || toFilter(`luogo-${place.key}`)}
       photo={image(place.image)}
       title={place.name}
       testId={testId}

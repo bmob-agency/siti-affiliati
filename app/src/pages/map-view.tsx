@@ -177,6 +177,7 @@ export default function MapView() {
           <p className="text-[15px]">
             <strong>{tr('da', 'from')} {euro(place.from)}</strong> {tr('a persona', 'per person')}
           </p>
+          {place.path && (
           <a
             href={place.path}
             data-testid={`link-place-page-${place.key}`}
@@ -184,6 +185,7 @@ export default function MapView() {
           >
             {tr('Scopri il luogo', 'See the place')} <ArrowRight aria-hidden className="size-4" />
           </a>
+          )}
         </div>
         <div
           key={place.key}

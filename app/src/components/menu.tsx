@@ -30,7 +30,7 @@ export function Menu({ open, onClose }: { open: boolean; onClose: () => void }) 
       rows: true,
       links: [
         [tr('Tutte le guide', 'All guides'), route(config.routes.guides)],
-        [tr('Cosa vedere', 'What to see'), route(config.routes.attractions)],
+        ...(config.routes.attractions ? [[tr('Cosa vedere', 'What to see'), route(config.routes.attractions)]] : []),
         [tr('Operatori a confronto', 'Compare operators'), route(config.routes.operators)],
         [tr('Quanto costa', 'Prices'), route(config.routes.prices)],
       ],

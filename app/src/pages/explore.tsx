@@ -400,7 +400,7 @@ function Feed({
       </Section>
 
       {places.length > 0 && (
-        <Section title={tr('Cosa vedere', 'What to see')} href={route(config.routes.attractions)} more={tr('Vedi tutte', 'See all')}>
+        <Section title={tr('Cosa vedere', 'What to see')} href={config.routes.attractions && route(config.routes.attractions)} more={tr('Vedi tutte', 'See all')}>
           <PlaceGrid
             prefix="link-place"
             list={config.homePlaces.flatMap((key) => places.filter((p) => p.key === key))}

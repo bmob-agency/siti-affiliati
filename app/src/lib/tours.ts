@@ -20,6 +20,8 @@ export interface Tour {
   lunch: string;
   departure: string;
   departureKey: string;
+  /** Più porti per lo stesso tour, se servono. */
+  departureKeys?: string[];
   provider: string;
   themes: string[];
 }
@@ -28,7 +30,7 @@ export type Place = (typeof source.places)[number];
 
 /* In inglese si sostituiscono solo le parole: numeri, link e foto restano gli stessi. */
 const words = config.words;
-const englishTours = english.tours as Record<string, { title: string; duration: string }>;
+const englishTours = english.tours as Record<string, { title: string; duration: string; url?: string }>;
 
 const site = {
   ...source,
@@ -37,6 +39,7 @@ const site = {
       ? {
           ...x,
           title: englishTours[x.id].title,
+          url: englishTours[x.id].url || x.url,
           duration: englishTours[x.id].duration,
           boatType: words[x.boatType] ?? x.boatType,
           departure: words[x.departure] ?? x.departure,
@@ -46,7 +49,7 @@ const site = {
   places: source.places.map((p) => {
     const en = config.englishPlaces[p.key];
     const path = isEnglish && en ? en.path : p.path;
-    return { ...p, ...(isEnglish && en ? { name: en.name, type: en.type, line: en.line } : {}), path: href(path) };
+    return { ...p, ...(isEnglish && en ? { name: en.name, type: en.type, line: en.line } : {}), path: path ? href(path) : '' };
   }),
   operators: (isEnglish ? english.operators : source.operators).map((o) => ({
     ...o,
@@ -80,7 +83,7 @@ export const faqs = (isEnglish ? english.faqs : source.faqs).map((f) => ({
 }));
 
 export const image = (file: string) =>
-  `${import.meta.env.BASE_URL}images/${file}`;
+  /^https?:/.test(file) ? file : `${import.meta.env.BASE_URL}images/${file}`;
 
 export const euro = (n: number) => {
   const value = n.toLocaleString(tr('it-IT', 'en-IE'), {
@@ -150,16 +153,17 @@ const placeFilters: Filter[] = places.map((p) => ({
   test: (t) => p.tourIds.includes(t.id),
 }));
 
-export const departures = [...new Set(tours.map((t) => t.departureKey))]
+const keysOf = (t: Tour) => t.departureKeys ?? [t.departureKey];
+export const departures = [...new Set(tours.flatMap(keysOf))]
   .map((key) => {
-    const list = tours.filter((t) => t.departureKey === key);
+    const list = tours.filter((t) => keysOf(t).includes(key));
     const perPerson = list.filter((t) => !isGroup(t));
     const cheapest = (perPerson.length ? perPerson : list).reduce((a, b) =>
       b.amount < a.amount ? b : a,
     );
     return {
       key,
-      name: list[0].departure,
+      name: config.departureNames?.[key] ?? (list.find((t) => t.departureKey === key) ?? list[0]).departure,
       count: list.length,
       price: `${tr('da', 'from')} ${euro(cheapest.amount)} ${basisText(cheapest)}`,
     };
@@ -170,7 +174,7 @@ const departureFilters: Filter[] = departures.map((d) => ({
   key: `partenza-${d.key}`,
   label: d.name,
   title: tr(`Partenza da ${d.name}`, `Departures from ${d.name}`),
-  test: (t) => t.departureKey === d.key,
+  test: (t) => keysOf(t).includes(d.key),
 }));
 
 const extraFilters: Filter[] = [

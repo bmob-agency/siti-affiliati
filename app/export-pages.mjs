@@ -199,7 +199,7 @@ const en = parse(JSON.parse(fs.readFileSync(path.join(out, 'en.json'), 'utf8')).
 fs.writeFileSync(
   path.join(app, 'data/english.json'),
   JSON.stringify({
-    tours: Object.fromEntries(Object.values(english).map((c) => [c.id, { title: c.title, duration: c.meta }])),
+    tours: Object.fromEntries(Object.values(english).map((c) => [c.id, { title: c.title, duration: c.meta, url: c.href }])),
     faqs: faqsOf(en),
     operators: en.querySelectorAll('.top-operators li a').map((a) => ({
       name: text(a.querySelector('.top-operator-name')),

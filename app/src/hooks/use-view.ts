@@ -21,7 +21,7 @@ const ownPage: Record<string, string> = {
   tutte: route(config.routes.catalog),
   ...Object.fromEntries(Object.entries(config.filterPages).map(([key, pair]) => [key, page(pair[0], pair[1])])),
   // I luoghi hanno ognuno la sua scheda.
-  ...Object.fromEntries(places.map((p) => [`luogo-${p.key}`, p.path])),
+  ...Object.fromEntries(places.filter((p) => p.path).map((p) => [`luogo-${p.key}`, p.path])),
 };
 const filterHash = `#${isEnglish ? 'tours' : 'escursioni'}=`;
 const catalogPage = route(config.routes.catalog);

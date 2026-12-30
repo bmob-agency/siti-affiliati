@@ -18,7 +18,7 @@ export interface SiteConfig {
   savedTitle: Pair;
   footerLink: Pair;
   /** Indirizzi delle pagine fisse, con barra finale. */
-  routes: { catalog: Pair; prices: Pair; attractions: Pair; operators: Pair; guides: Pair };
+  routes: { catalog: Pair; prices: Pair; attractions?: Pair; operators: Pair; guides: Pair };
   /** Filtro → pagina dedicata, se il sito ce l’ha (es. tramonto, vela, partenza-stintino). */
   filterPages: Record<string, Pair>;
   /** Voci «Tipi di gita» del menu; compaiono solo quelle con almeno un tour. */
@@ -32,6 +32,8 @@ export interface SiteConfig {
   homePlaces: string[];
   /** Disegno indicativo della costa: percorso SVG 400×200 e punti di partenza in percentuale. */
   coast: { path: string; spots: Record<string, [number, number]>; shortNames: Record<string, string> };
+  /** Nome del porto quando un tour ne ha più di uno. */
+  departureNames?: Record<string, string>;
   /** Parole dei dati da tradurre (tipi di barca, porti). */
   words: Record<string, string>;
   englishPlaces: Record<string, { name: string; type: string; line: string; path: string }>;
