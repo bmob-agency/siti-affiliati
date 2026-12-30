@@ -18,9 +18,11 @@ La mappa dei luoghi mostra la ricerca solo con più di 10 luoghi. Fino a 10 i se
 
 Nell’interfaccia «tipo app» non mostrare la barra di ricerca né in home né nel catalogo: la home guida con luoghi e idee e il catalogo completo è esplorabile con filtri. In home non mostrare neppure il pulsante «Filtri»; i filtri restano disponibili nel catalogo. Le categorie e le pagine tematiche restano percorsi di navigazione distinti.
 
-## Sezioni operatori e guide in home (2.1.4)
+## Sezioni operatori e guide in home (2.1.5)
 
 Nell’interfaccia «tipo app», mostra «Con chi andare» e «Prima di partire» come sezioni consecutive a tutta larghezza, operatori prima e guide subito dopo. Fino a 3 guide usa card semplici in griglia; da 4 in su evidenzia la prima e mostra al massimo altre 5 guide in righe editoriali con miniatura, titolo e breve descrizione. Mantieni l’elenco leggero e senza un riquadro alto che lasci spazio vuoto. Le descrizioni sono facoltative: usa `summary` nei dati italiani e la coppia IT/EN in `englishGuides`; non inventare testo se manca. Allinea tutte le guide pubblicate tra `site.json` e `englishGuides`, nello stesso ordine. Il link «Guide» nell’intestazione porta all’indice completo. La pagina indice delle guide mantiene la propria griglia.
+
+Nelle pagine Astro, usa lo stesso schema di `GuideMagazine` nell’archivio `/guide/` e nelle guide correlate degli articoli. L’archivio mantiene H1 e introduzione, poi mette in evidenza la prima guida e dispone le altre in righe; negli articoli escludi la guida corrente e metti per prima la relazione più pertinente.
 
 ## Scheda del tour in finestra (2.1.0)
 
