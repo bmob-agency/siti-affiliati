@@ -32,7 +32,7 @@ const localize = (html) =>
 
 function card(el) {
   return {
-    id: Number(el.getAttribute('data-tour-card') ?? el.getAttribute('id')),
+    id: Number((el.getAttribute('data-tour-card') ?? el.getAttribute('id') ?? '').replace(/^tour-/, '')),
     title: el.getAttribute('data-tour-title') ?? text(el.querySelector('h3')),
     href: el.getAttribute('href'),
     photo: el.getAttribute('data-tour-photo') ?? el.querySelector('img')?.getAttribute('src'),
