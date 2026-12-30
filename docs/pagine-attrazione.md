@@ -50,7 +50,7 @@ Con un solo tour i filtri (e con loro risultati e ordinamento) non si mostrano: 
 
 ## 6. Codice
 
-Usa `AttractionPageContent` con `story` e `faq`, `TourFilterControls` nello slot dei tour e `FinalActivityCta` nello slot `final-cta`. L’esempio completo è nel README, «Novità 1.20.0». Per i dati strutturati usa `faqPlainText`, per `llms-full.txt` `faqMarkdown`.
+Usa `AttractionPageContent` con `story` e `faq`, `TourFilterControls` nello slot dei tour e `FinalActivityCta` nello slot `final-cta`. Quando ci sono più tour, usa `mobileSheet showSearch`, passa solo opzioni presenti e aggiungi a ogni card `searchText` con titolo, esperienza e luoghi verificati. Le combinazioni senza risultati devono essere disattivate; il badge mostra solo il numero di filtri attivi, senza chip riepilogative. L’esempio completo è nel README, «Novità 1.20.0». Per i dati strutturati usa `faqPlainText`, per `llms-full.txt` `faqMarkdown`.
 
 ## 7. Da aggiornare a ogni pagina nuova
 

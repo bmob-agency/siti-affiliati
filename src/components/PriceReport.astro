@@ -4,6 +4,8 @@
  * cliccabili che aprono l’elenco dei tour. Va dentro il layout del sito (vedi README).
  */
 import StaticExperienceCard from "./StaticExperienceCard.astro";
+import TourComparisonTable from "./TourComparisonTable.astro";
+import type { TourComparisonItem } from "./tour-comparison";
 import { money, priceStats, type PriceOption, type PriceTour } from "./price-report";
 
 export interface Props {
@@ -23,6 +25,11 @@ export interface Props {
   budget?: number;
   typesTitle?: string;
   groupLabel?: string;
+  /** Tabella completa del catalogo, generata nel markup server-side della pagina prezzi. */
+  comparison?: {
+    items: readonly TourComparisonItem[];
+    checkedOn: string;
+  };
 }
 
 const {
@@ -30,8 +37,12 @@ const {
   bands, minPortTours, budget,
   typesTitle = lang === "en" ? "What you typically pay by boat" : "Quanto si spende di solito per barca",
   groupLabel = lang === "en" ? "Whole boat from" : "Barca tutta per voi da",
+  comparison,
 } = Astro.props;
 const en = lang === "en";
+if (comparison && (!comparison.items.length || !comparison.checkedOn.trim())) {
+  throw new Error("PriceReport: comparison richiede tour e data di verifica dei prezzi.");
+}
 
 const eur = money(lang);
 const tourCount = (n: number) => `${n} tour${en && n !== 1 ? "s" : ""}`;
@@ -61,6 +72,12 @@ const items = [...tours]
     };
   });
 const perPerson = en ? "price per person" : "prezzo a persona";
+const comparisonCount = comparison?.items.length ?? 0;
+const comparisonIntro = en
+  ? `Compare all ${comparisonCount} ${comparisonCount === 1 ? "trip" : "trips"} in the catalog by departure, boat type, duration and places mentioned.`
+  : comparisonCount === 1
+    ? "Confronta l’unico tour del catalogo per partenza, imbarcazione, durata e luoghi citati."
+    : `Confronta tutti i ${comparisonCount} tour del catalogo per partenza, imbarcazione, durata e luoghi citati.`;
 ---
 
 <article class="prices">
@@ -212,6 +229,27 @@ const perPerson = en ? "price per person" : "prezzo a persona";
     )}
   </div>
 
+  {comparison && (
+    <>
+      <TourComparisonTable
+        id="confronta-tour"
+        title={en ? "All trips compared" : "Tutti i tour a confronto"}
+        intro={comparisonIntro}
+        tableLabel={en ? `Comparison of ${comparisonCount} ${comparisonCount === 1 ? "trip" : "trips"}` : `Confronto di ${comparisonCount} tour`}
+        scrollHint={en ? "All trips comparison table. Scroll horizontally to see every column." : "Tabella di confronto di tutti i tour. Scorri orizzontalmente per vedere tutte le colonne."}
+        labels={en
+          ? { tour: "Tour", departure: "Departure", boat: "Boat", duration: "Duration", areas: "Places mentioned", notListed: "Not listed" }
+          : { tour: "Tour", departure: "Partenza", boat: "Imbarcazione", duration: "Durata", areas: "Luoghi citati", notListed: "Non indicato" }}
+        items={comparison.items}
+      />
+      <p class="comparison-note">
+        {en
+          ? `Prices checked on ${comparison.checkedOn}. They may change; the price shown on each tour page is the one that applies.`
+          : `Prezzi verificati il ${comparison.checkedOn}. Possono cambiare: fa fede il prezzo mostrato nella pagina di ogni tour.`}
+      </p>
+    </>
+  )}
+
   <dialog class="tour-dialog" aria-labelledby="tour-dialog-title">
     <div class="dialog-head">
       <h2 id="tour-dialog-title"></h2>
@@ -311,6 +349,7 @@ const perPerson = en ? "price per person" : "prezzo a persona";
     .tour-dialog { margin: auto 0 0; height: 88dvh; max-height: 88dvh; border-radius: 20px 20px 0 0; }
   }
   .note { margin: 1.5rem 0 0; color: var(--ink-soft); font-size: .85rem; }
+  .comparison-note { width: min(var(--max, 1180px), 100% - 2.25rem); margin: -.75rem auto 1.75rem; color: var(--ink-soft); font-size: .82rem; line-height: 1.5; }
   @media (min-width: 800px) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .kpi { gap: 1rem; }

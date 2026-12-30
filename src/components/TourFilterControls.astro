@@ -34,6 +34,10 @@ interface Props {
   mobileResetLabel?: string;
   mobileApplyLabel?: string;
   mobileAllSummary?: string;
+  showSearch?: boolean;
+  searchLabel?: string;
+  searchPlaceholder?: string;
+  searchClearLabel?: string;
   showSort?: boolean;
 }
 
@@ -63,6 +67,10 @@ const {
   mobileResetLabel = lang === "en" ? "Clear" : "Azzera",
   mobileApplyLabel = lang === "en" ? "Show tours" : "Mostra i tour",
   mobileAllSummary = lang === "en" ? "All departures · All boat types" : "Tutte le partenze · Tutti i tipi",
+  showSearch = false,
+  searchLabel = lang === "en" ? "Search tours" : "Cerca le escursioni",
+  searchPlaceholder = lang === "en" ? "Search by boat, experience or place" : "Cerca per barca, esperienza o luogo",
+  searchClearLabel = lang === "en" ? "Clear search" : "Cancella la ricerca",
   showSort = true,
 } = Astro.props;
 
@@ -146,12 +154,31 @@ const dropdownGroups = [
     data-label-less={showLessLabel}
     data-mobile-all-summary={mobileAllSummary}
     data-mobile-apply-label={mobileApplyLabel}
+    data-search-clear-label={searchClearLabel}
     data-result-one={copy.resultOne}
     data-result-many={copy.resultMany}
     data-lang={lang}
     data-quick-group={quickGroup ?? ""}
     data-any-of={anyOfCategories.join(" ")}
   >
+    {showSearch && (
+      <div class="tour-search" role="search">
+        <svg class="tour-search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false">
+          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7" />
+          <path d="m12.5 12.5 4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <input
+          class="tour-search-input"
+          type="search"
+          autocomplete="off"
+          aria-label={searchLabel}
+          placeholder={searchPlaceholder}
+          data-tour-search
+        />
+        <button type="button" class="tour-search-clear" data-tour-search-clear aria-label={searchClearLabel} hidden>×</button>
+      </div>
+    )}
+
     {groupCount > 0 && (
       <div class:list={["tour-filter-groups", "tour-filter-bar-row", singleGroup && "is-single-group"]} data-filter-variant="inline">
         {dropdownGroups.map(({ group, heading, ariaLabel, options }) => (
@@ -213,7 +240,7 @@ const dropdownGroups = [
                 ))}
               </div>
             )}
-          <div class="active-secondary-chips" data-active-secondary-chips hidden></div>
+          <p class="filter-summary-visually-hidden" data-filter-summary aria-live="polite">{mobileAllSummary}</p>
           <button type="button" class="filter-reset-inline" data-filter-reset-inline hidden>
             <span aria-hidden="true">×</span>
             <span>{copy.resetAll}</span>
@@ -282,6 +309,8 @@ const dropdownGroups = [
       const sortSelect = this.querySelector<HTMLSelectElement>("[data-sort-select]");
       const resultsCount = this.querySelector<HTMLElement>("[data-results-count]");
       const dialog = this.querySelector<HTMLDialogElement>("[data-filter-dialog]");
+      const searchInput = this.querySelector<HTMLInputElement>("[data-tour-search]");
+      const searchClearButton = this.querySelector<HTMLButtonElement>("[data-tour-search-clear]");
       const openButton = this.querySelector<HTMLButtonElement>("[data-filter-open]");
       const closeButton = this.querySelector<HTMLButtonElement>("[data-filter-close]");
       const resetButton = this.querySelector<HTMLButtonElement>("[data-filter-reset]");
@@ -306,6 +335,12 @@ const dropdownGroups = [
       let draft = empty();
       let visibleLimit = initialVisible;
       let sortMode = sortSelect?.value || "reviews";
+      const normalizeSearch = (value: string) => value
+        .normalize("NFD")
+        .replace(/\p{Diacritic}/gu, "")
+        .toLocaleLowerCase()
+        .trim();
+      let searchQuery = normalizeSearch(searchInput?.value || "");
 
       const isAll = () => groups.every((group) => active[group].size === 0);
       // Partenze, barche e durate si sommano; formule e soste devono esserci tutte.
@@ -314,7 +349,9 @@ const dropdownGroups = [
         const some = (group: Group, keys: string[]) => !keys.length || keys.some((key) => tags.has(`${group}-${key}`));
         const every = (group: Group, keys: string[]) => keys.every((key) => tags.has(`${group}-${key}`));
         const categories = [...selection.category];
-        return some("departure", [...selection.departure])
+        const searchText = normalizeSearch(card.dataset.searchText || `${card.dataset.tourTitle || ""} ${card.dataset.filterTags || ""}`);
+        return (!searchQuery || searchText.includes(searchQuery))
+          && some("departure", [...selection.departure])
           && some("category", categories.filter((key) => anyOf.includes(key)))
           && every("category", categories.filter((key) => !anyOf.includes(key)))
           && every("stop", [...selection.stop])
@@ -328,10 +365,6 @@ const dropdownGroups = [
       };
 
       const isEn = this.dataset.lang === "en";
-        // Le scelte senza una pill nella riga compaiono come chip rimovibili.
-        const rowKeys = new Set(Array.from(this.querySelectorAll<HTMLButtonElement>(".mobile-quick-filters [data-filter-key]"), (button) => `${button.dataset.filterGroup}:${button.dataset.filterKey}`));
-        const secondaryChipsWrap = this.querySelector<HTMLElement>("[data-active-secondary-chips]");
-
         buttons.forEach((button) => {
           if (!button.dataset.baseLabel) {
             const textHost = button.querySelector("span") ?? button;
@@ -375,30 +408,6 @@ const dropdownGroups = [
           if (variant === "sheet" || !variant) {
             syncApplyLabel(selection);
           }
-        };
-
-        const syncSecondaryChips = () => {
-          if (!secondaryChipsWrap) return;
-          secondaryChipsWrap.innerHTML = "";
-          let rendered = 0;
-          groups.forEach((group) => active[group].forEach((key) => {
-            if (rowKeys.has(`${group}:${key}`)) return;
-            const label = getOptionLabel(group, key);
-            if (!label) return;
-            const chip = document.createElement("button");
-            chip.type = "button";
-            chip.className = "mobile-quick-pill is-active is-secondary-chip";
-            chip.setAttribute("aria-label", isEn ? `Remove ${label} filter` : `Rimuovi filtro ${label}`);
-            chip.innerHTML = `<span>${label}</span><span aria-hidden="true">×</span>`;
-            chip.addEventListener("click", () => {
-              active[group].delete(key);
-              visibleLimit = initialVisible;
-              apply();
-            }, options);
-            secondaryChipsWrap.appendChild(chip);
-            rendered += 1;
-          }));
-          secondaryChipsWrap.hidden = rendered === 0;
         };
 
           const syncDropdownLabels = () => {
@@ -470,7 +479,6 @@ const dropdownGroups = [
         syncApplyLabel(active);
         syncDropdownLabels();
         syncMobileSummary();
-        syncSecondaryChips();
 
         if (resultsCount) {
           const unit = matchCount === 1 ? (this.dataset.resultOne || "risultato") : (this.dataset.resultMany || "risultati");
@@ -536,6 +544,23 @@ const dropdownGroups = [
       sortSelect?.addEventListener("change", () => {
         sortMode = sortSelect.value || "reviews";
         apply();
+      }, options);
+
+      searchInput?.addEventListener("input", () => {
+        searchQuery = normalizeSearch(searchInput.value);
+        if (searchClearButton) searchClearButton.hidden = !searchInput.value;
+        visibleLimit = initialVisible;
+        apply();
+      }, options);
+
+      searchClearButton?.addEventListener("click", () => {
+        if (!searchInput) return;
+        searchInput.value = "";
+        searchQuery = "";
+        searchClearButton.hidden = true;
+        visibleLimit = initialVisible;
+        apply();
+        searchInput.focus();
       }, options);
 
       openButton?.addEventListener("click", () => {
@@ -608,7 +633,17 @@ const dropdownGroups = [
 </script>
 
 <style>
-  tour-filter-controls { display: block; margin: 1.15rem 0 1.35rem; }
+  tour-filter-controls { display: block; margin: .85rem 0 1.1rem; }
+  .tour-search { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; margin: 0 0 .8rem; }
+  .tour-search-icon { position: absolute; left: 1rem; flex: none; color: var(--ink-soft); pointer-events: none; }
+  .tour-search-input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 52px; padding: .75rem 3.1rem .75rem 2.8rem; border: 1px solid transparent; border-radius: 999px; background: var(--card); color: var(--ink); font: 400 .95rem/1.3 var(--font-body); box-shadow: 0 8px 26px rgb(0 0 0 / 7%); }
+  .tour-search-input::-webkit-search-cancel-button { display: none; }
+  .tour-search-input::placeholder { color: var(--ink-soft); opacity: 1; }
+  .tour-search-input:focus-visible { border-color: var(--link); outline: 2px solid color-mix(in srgb, var(--link) 24%, transparent); outline-offset: 2px; }
+  .tour-search-clear { position: absolute; right: .35rem; display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-soft); font: 400 1.4rem/1 var(--font-body); cursor: pointer; }
+  .tour-search-clear[hidden] { display: none; }
+  .tour-search-clear:hover, .tour-search-clear:focus-visible { color: var(--ink); }
+  .filter-summary-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .tour-filter-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
   .filter-dropdown { position: relative; }
   .filter-pill-trigger { display: inline-flex; align-items: center; gap: .4rem; min-height: 42px; padding: .5rem .95rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 500 .9rem/1.2 var(--font-body); cursor: pointer; list-style: none; user-select: none; white-space: nowrap; }
@@ -643,7 +678,7 @@ const dropdownGroups = [
     .has-mobile-sheet .tour-filter-groups[data-filter-variant="inline"] { display: none; }
     .has-mobile-sheet .mobile-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .6rem; min-width: 0; }
     .has-mobile-sheet .mobile-filter-open { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: .35rem; min-width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 .9rem/1.2 var(--font-body); cursor: pointer; transition: border-color .15s ease, color .15s ease; }
-    .has-mobile-sheet .mobile-filter-open:has(.mobile-filter-count:not([hidden])) { padding: .55rem .75rem; border-color: var(--link); }
+    .has-mobile-sheet .mobile-filter-open:has(.mobile-filter-count:not([hidden])) { border-color: var(--link); }
     .has-mobile-sheet .mobile-filter-open:hover, .has-mobile-sheet .mobile-filter-open:focus-visible { border-color: var(--ink); }
     .has-mobile-sheet .mobile-filter-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding-inline: .25rem; border-radius: 999px; background: var(--link); color: #fff; font: 700 .75rem/1 var(--font-body); }
     .has-mobile-sheet .mobile-filter-count[hidden] { display: none; }
@@ -652,18 +687,14 @@ const dropdownGroups = [
     .has-mobile-sheet .mobile-quick-pill:hover:not(:disabled), .has-mobile-sheet .mobile-quick-pill:focus-visible:not(:disabled) { border-color: var(--ink); }
     .has-mobile-sheet .mobile-quick-pill.is-active { border-color: var(--link); background: rgb(0 113 235 / 8%); color: var(--link); font-weight: 650; }
     .has-mobile-sheet .mobile-quick-pill:disabled { opacity: .38; color: var(--ink-soft); cursor: not-allowed; }
-  .has-mobile-sheet .active-secondary-chips { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
-  .has-mobile-sheet .active-secondary-chips[hidden] { display: none; }
-  .has-mobile-sheet .active-secondary-chips :global(.is-secondary-chip) { appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 40px; padding: .45rem .95rem; border: 1px solid var(--link); border-radius: 999px; background: rgb(0 113 235 / 8%); color: var(--link); font: 650 .88rem/1.2 var(--font-body); white-space: nowrap; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
-  .has-mobile-sheet .active-secondary-chips :global(.is-secondary-chip:hover), .has-mobile-sheet .active-secondary-chips :global(.is-secondary-chip:focus-visible) { border-color: var(--ink); }
-    .has-mobile-sheet .mobile-filter-dialog[open] { box-sizing: border-box; display: block; position: fixed; inset: 0; width: min(520px, calc(100vw - 2rem)); max-width: none; max-height: min(86dvh, 46rem); margin: auto; padding: 1.25rem 1.35rem 1.25rem; overflow-y: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 20px 56px rgb(0 0 0 / 22%); }
+    .has-mobile-sheet .mobile-filter-dialog[open] { box-sizing: border-box; display: block; position: fixed; inset: 0; width: min(680px, calc(100vw - 2rem)); max-width: none; max-height: min(88dvh, 46rem); margin: auto; padding: 1.15rem 1.35rem 1.25rem; overflow-y: auto; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); color: var(--ink); box-shadow: 0 20px 56px rgb(0 0 0 / 22%); }
     .has-mobile-sheet .mobile-filter-dialog::backdrop { background: rgb(0 0 0 / 48%); backdrop-filter: blur(2px); }
     .has-mobile-sheet .mobile-filter-grip { display: none; }
-    .has-mobile-sheet .mobile-filter-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+    .has-mobile-sheet .mobile-filter-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 -1.35rem .9rem; padding: 0 1.35rem .8rem; border-bottom: 1px solid var(--line-soft); }
     .has-mobile-sheet .mobile-filter-dialog-kicker { margin: 0 0 .2rem; color: var(--ink-soft); font-size: .82rem; }
     .has-mobile-sheet .mobile-filter-dialog-head h2 { margin: 0; font: 600 1.35rem/1.2 var(--font-body); letter-spacing: -.02em; }
     .has-mobile-sheet .mobile-filter-close { box-sizing: border-box; display: grid; flex: none; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink); font: 400 1.4rem/1 var(--font-body); cursor: pointer; }
-    .has-mobile-sheet .mobile-filter-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.35rem; min-width: 0; }
+    .has-mobile-sheet .mobile-filter-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; min-width: 0; }
     .has-mobile-sheet .mobile-filter-actions { position: sticky; bottom: -1.25rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem; margin: 1.4rem -1.35rem -1.25rem; padding: .9rem 1.35rem; border-top: 1px solid var(--line-soft); background: var(--paper); }
     .has-mobile-sheet .mobile-filter-reset, .has-mobile-sheet .mobile-filter-apply { box-sizing: border-box; min-width: 0; min-height: 46px; padding: .65rem 1rem; border-radius: 10px; font: 600 .95rem/1.2 var(--font-body); cursor: pointer; }
     .has-mobile-sheet .mobile-filter-reset { border: 1px solid var(--line); background: var(--card); color: var(--ink); }
@@ -675,13 +706,13 @@ const dropdownGroups = [
       .has-mobile-sheet .mobile-quick-filters { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-right: .5rem; }
       .has-mobile-sheet .mobile-quick-filters::-webkit-scrollbar { display: none; }
       .has-mobile-sheet .mobile-quick-pill.is-active { order: -1; }
-      .has-mobile-sheet .active-secondary-chips { flex: 1 1 100%; width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; padding-top: .15rem; }
-      .has-mobile-sheet .active-secondary-chips[hidden] { display: none; }
       .has-mobile-sheet .mobile-filter-bar .filter-reset-inline { display: inline-flex; min-height: 36px; padding: .25rem .4rem; font-size: .86rem; }
       .has-mobile-sheet .mobile-filter-bar .filter-reset-inline[hidden] { display: none; }
-      .has-mobile-sheet .mobile-filter-dialog[open] { box-sizing: border-box; inset: auto 0 0; width: 100%; max-height: min(86dvh, 52rem); margin: 0; padding: .75rem 1rem calc(1rem + env(safe-area-inset-bottom)); border: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -16px 48px rgb(0 0 0 / 18%); }
+      .has-mobile-sheet .mobile-filter-dialog[open] { box-sizing: border-box; inset: auto 0 0; width: 100%; max-height: min(88dvh, 52rem); margin: 0; padding: .65rem 1rem calc(1rem + env(safe-area-inset-bottom)); border: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -16px 48px rgb(0 0 0 / 18%); }
+       .has-mobile-sheet .mobile-filter-dialog-head { margin: 0 -1rem .65rem; padding: 0 1rem .65rem; }
       .has-mobile-sheet .mobile-filter-grip { display: block; width: 2.5rem; height: .25rem; margin: 0 auto .9rem; border-radius: 999px; background: var(--line); }
       .has-mobile-sheet .mobile-filter-close { width: 44px; height: 44px; font-size: 1.5rem; }
+       .has-mobile-sheet .mobile-filter-groups { gap: .75rem; }
       .has-mobile-sheet .mobile-filter-actions { bottom: -1rem; margin: 1.4rem -1rem -1rem; padding: .9rem 1rem calc(.9rem + env(safe-area-inset-bottom)); }
     }
     @media (prefers-reduced-motion: no-preference) {

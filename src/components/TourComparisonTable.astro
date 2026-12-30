@@ -1,15 +1,6 @@
 ---
 import PortableSection from "./PortableSection.astro";
-
-interface TourComparisonItem {
-  id: string;
-  title: string;
-  href?: string;
-  departure: string;
-  boat: string;
-  duration: string;
-  areas: readonly string[];
-}
+import type { TourComparisonItem } from "./tour-comparison";
 
 interface Props {
   id?: string;

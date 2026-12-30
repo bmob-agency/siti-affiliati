@@ -39,6 +39,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
     border-radius: 0;
   }
   .static-experience-card-body {
@@ -152,6 +153,8 @@
       max-width: 148px;
       aspect-ratio: auto;
       height: auto;
+      min-height: 100%;
+      align-self: stretch;
     }
     .static-experience-card-body {
       min-height: 0;

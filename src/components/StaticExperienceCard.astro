@@ -9,6 +9,7 @@ export interface Props {
   id?: string;
   title: string;
   meta?: string;
+  searchText?: string;
   photo: string;
   photoAlt?: string;
   photoSrcSet?: string;
@@ -32,6 +33,7 @@ const {
   id,
   title,
   meta,
+  searchText,
   photo,
   photoAlt = title,
   photoSrcSet,
@@ -87,6 +89,7 @@ const numericPrice = Number(
   rel="sponsored noopener noreferrer"
   data-tour-card={id}
   data-tour-title={title}
+  data-search-text={searchText ?? `${title} ${filterTags.join(" ")}`}
   data-tour-photo={photo}
   data-tour-price={price}
   data-filter-tags={filterTags.join(" ")}
