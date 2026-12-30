@@ -34,3 +34,7 @@ Copia i testi delle pagine Astro, costruisce l’app, riscrive ogni pagina e con
 ## Dipendenze del sito
 
 Le `peerDependencies` facoltative di `package.json` (React, Vite, Tailwind, Leaflet, lucide-react, tw-animate-css, font Albert Sans).
+
+## Arrivare senza auto (facoltativo)
+
+Se una tratta del widget di Sardegna senza auto serve un porto del sito, merita una pagina dedicata con la ricerca in alto, non un paragrafo in una guida. In `config.ts` l’opzione `transit` (porto, indirizzo, titolo, nota) aggiunge il riquadro in home e il collegamento nella scheda dei tour che partono da quel porto.
