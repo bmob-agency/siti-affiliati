@@ -135,9 +135,66 @@ export function OperatorList() {
   );
 }
 
-export function GuideList({ className = 'grid gap-3' }: { className?: string }) {
+export function GuideList({
+  className = 'grid gap-3',
+  magazine = false,
+}: {
+  className?: string;
+  magazine?: boolean;
+}) {
+  if (magazine && guides.length >= 4) {
+    const featured = guides[0];
+    const remaining = guides.slice(1, 6);
+    return (
+      <div className="grid gap-3 md:grid-cols-[1.08fr_.92fr] md:gap-5" data-testid="guide-list-magazine">
+        <a
+          href={featured.path}
+          data-testid={`link-guide-${featured.path.split('/').at(-2)}`}
+          className="press group relative block aspect-[5/3] overflow-hidden rounded-2xl bg-secondary text-background md:aspect-auto md:min-h-[22rem]"
+        >
+          <img
+            src={image(featured.image)}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          />
+          <span className="photo-shade absolute inset-0" />
+          <span className="absolute inset-x-0 bottom-0 p-4 md:p-6">
+            <span className="mb-1 block text-xs font-bold uppercase tracking-[0.12em] text-background/80">
+              {tr('In evidenza', 'Featured guide')}
+            </span>
+            <span className="block max-w-[28ch] text-xl font-extrabold leading-tight md:text-2xl">{featured.title}</span>
+          </span>
+        </a>
+        <div className="divide-y divide-border rounded-2xl bg-card px-3 shadow-soft md:px-4">
+          {remaining.map((g) => (
+            <a
+              key={g.path}
+              href={g.path}
+              data-testid={`link-guide-${g.path.split('/').at(-2)}`}
+              className="press flex min-h-[5.25rem] items-center gap-3 py-2.5 md:gap-4 md:py-3"
+            >
+              <img
+                src={image(g.image)}
+                alt=""
+                width="96"
+                height="72"
+                loading="lazy"
+                decoding="async"
+                className="h-[4.25rem] w-[5.25rem] shrink-0 rounded-xl bg-secondary object-cover md:h-[4.5rem] md:w-24"
+              />
+              <span className="min-w-0 text-[15px] font-bold leading-snug md:text-base">{g.title}</span>
+              <ArrowRight aria-hidden className="size-4 shrink-0 text-primary" />
+            </a>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className={className}>
+    <div className={magazine ? 'grid gap-3 md:grid-cols-2 md:gap-5' : className}>
       {guides.map((g) => (
         <PhotoTile
           key={g.path}

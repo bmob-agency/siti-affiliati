@@ -336,14 +336,12 @@ function Feed({
         </div>
       </Section>
 
-      <div className="grid gap-9 md:grid-cols-2 md:gap-8">
-        <Section title={tr('Con chi andare', 'Who to sail with')} href={route(config.routes.operators)} more={tr('Confronta', 'Compare')}>
-          <OperatorList />
-        </Section>
-        <Section title={tr('Prima di partire', 'Before you go')} href={route(config.routes.guides)} more={tr('Guide', 'Guides')}>
-          <GuideList />
-        </Section>
-      </div>
+      <Section title={tr('Con chi andare', 'Who to sail with')} href={route(config.routes.operators)} more={tr('Confronta', 'Compare')}>
+        <OperatorList />
+      </Section>
+      <Section title={tr('Prima di partire', 'Before you go')} href={route(config.routes.guides)} more={tr('Guide', 'Guides')}>
+        <GuideList magazine />
+      </Section>
 
       <div className="grid gap-9 md:grid-cols-[1.4fr_1fr] md:items-start md:gap-8">
         <Section title={tr('Domande frequenti', 'FAQs')}>
