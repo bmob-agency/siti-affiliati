@@ -1,6 +1,6 @@
 ---
 /** Pagina articolo/guida nell'ordine standard: titolo, risposta breve, indice, testo (slot), FAQ aperte, altre guide, banner CTA. */
-import PortableQaList from "./PortableQaList.astro";
+import FaqAccordion from "./FaqAccordion.astro";
 import GuideMagazine, { type GuideMagazineItem } from "./GuideMagazine.astro";
 import FinalActivityCta from "./FinalActivityCta.astro";
 
@@ -43,10 +43,11 @@ if (tocItems.some((item) => /^(idea|section|sezione)-?\d+$/i.test(item.id))) {
       <ol>{tocItems.map((item) => <li><a href={`#${item.id}`}>{item.title}</a></li>)}</ol>
     </nav>
     <slot />
-    <section id={faq.id} class="article-faq" aria-labelledby="article-faq-title">
-      <h2 id="article-faq-title">{faq.title}</h2>
-      <PortableQaList groups={[{ items: faq.items.map(([q, a]) => ({ q, a })) }]} mode="details" variant="plain" />
-    </section>
+    <FaqAccordion
+      id={faq.id}
+      heading={faq.title}
+      items={faq.items.map(([question, answer]) => ({ question, answer }))}
+    />
   </article>
   <GuideMagazine id={related.id} items={related.items} title={related.title} ctaLabel={related.ctaLabel} />
   <FinalActivityCta title={cta.title} text={cta.text} button={cta.button} href={cta.href} image={cta.image} />
@@ -62,12 +63,12 @@ if (tocItems.some((item) => /^(idea|section|sezione)-?\d+$/i.test(item.id))) {
   .article-updated { margin-top: 1rem; }
   .article-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 8; object-fit: cover; border-radius: var(--r, 16px); margin-top: 1.5rem; }
   .article-toc { margin-block: 1.75rem 2.5rem; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: var(--r, 16px); background: var(--paper-2); }
-  .article-toc h2, .article-faq > h2 { margin: 0 0 1rem; font-size: 1.35rem; }
+  .article-toc h2 { margin: 0 0 1rem; font-size: 1.35rem; }
   .article-toc ol { columns: 2; column-gap: 2rem; margin: 0; padding-left: 1.25rem; }
   .article-toc li { margin: .35rem 0; break-inside: avoid; }
   .article-toc a { text-decoration: none; }
   .article-page .article-tip { margin: 1rem 0 0; padding: .85rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-2); font-size: .95rem; line-height: 1.6; }
-  .article-faq { margin-top: 2.5rem; scroll-margin-top: 5.5rem; }
+  .article-page .article .attraction-faq { margin-top: 2.5rem; }
   .article-page .guide-magazine.wrap, .article-page .wrap:has(> .final-activity-cta) { max-width: 920px; }
   @media (max-width: 700px) { .article-toc ol { columns: 1; } }
 </style>

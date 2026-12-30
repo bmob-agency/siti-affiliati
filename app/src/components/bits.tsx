@@ -222,9 +222,9 @@ export function GuideList({
 
 export function FaqList() {
   return (
-    <div id="faq" className="rounded-3xl bg-card px-5 shadow-soft">
+    <div id="faq" className="faq-accordion rounded-3xl bg-card px-5 shadow-soft">
       {faqs.map((f, i) => (
-        <details key={f.question} className="faq border-b border-border last:border-0">
+        <details key={f.question} className="faq-accordion-item faq border-b border-border last:border-0">
           <summary
             data-testid={`button-faq-${i}`}
             className="flex min-h-14 list-none items-center justify-between gap-4 py-3 font-bold"

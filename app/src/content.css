@@ -34,19 +34,24 @@
 .content :is(.article-updated, .note, .sample, .medians, .attraction-story-place, .port-points-intro) { font-size: .875rem; color: hsl(var(--muted-foreground)); }
 
 /* Riquadri */
-.content :is(.lp-quick-box, .overview-facts-grid, .facts, .operator-card, .operators-method, .article-toc, .article-faq .pq, .faq-section .pq, .card, .planning-block, .source-links, .meeting-map-place-card, .port-place, .ds-grid > li, .article-section .article-table) {
+.content :is(.lp-quick-box, .overview-facts-grid, .facts, .operator-card, .operators-method, .article-toc, .article-faq .pq, .faq-section .pq, .attraction-faq .faq-accordion, .card, .planning-block, .source-links, .meeting-map-place-card, .port-place, .ds-grid > li, .article-section .article-table) {
   background: hsl(var(--card)); border-radius: 1.5rem; box-shadow: var(--shadow-soft);
 }
 
 /* Domande */
-.content details:is(.attraction-faq > details, .pq-group details, .faq details), .content .attraction-faq details, .content .pq details, .content section.faq details {
+.content details:is(.pq-group details, .faq details), .content .pq details, .content section.faq details {
   background: hsl(var(--card)); border-radius: 1.25rem; box-shadow: var(--shadow-soft); margin-bottom: .6rem;
 }
-.content :is(.attraction-faq, .pq, section.faq) details > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.5rem; padding: .75rem 1.25rem; font-weight: 700; }
+.content .attraction-faq .faq-accordion { padding-inline: 1.25rem; }
+.content .attraction-faq details { background: transparent; border: 0; border-bottom: 1px solid hsl(var(--border)); border-radius: 0; box-shadow: none; margin: 0; }
+.content .attraction-faq details:last-child { border-bottom: 0; }
+.content :is(.pq, section.faq) details > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.5rem; padding: .75rem 1.25rem; font-weight: 700; }
+.content .attraction-faq details > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.5rem; padding: .75rem 0; font-weight: 700; }
 .content :is(.attraction-faq, .pq, section.faq) details > summary::after { content: '+'; font-size: 1.5rem; line-height: 1; color: hsl(var(--primary)); }
 .content :is(.attraction-faq, .pq, section.faq) details[open] > summary::after { content: '−'; }
 .content :is(.attraction-faq, .pq, section.faq) summary h3 { font-size: 1rem; }
-.content :is(.attraction-faq, .pq, section.faq) details > :not(summary) { padding: 0 1.25rem 1.1rem; color: hsl(var(--muted-foreground)); }
+.content :is(.pq, section.faq) details > :not(summary) { padding: 0 1.25rem 1.1rem; color: hsl(var(--muted-foreground)); }
+.content .attraction-faq details > :not(summary) { padding: 0 0 1.1rem; color: hsl(var(--muted-foreground)); }
 .content .pq { background: none; box-shadow: none; }
 .content summary::-webkit-details-marker { display: none; }
 

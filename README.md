@@ -32,6 +32,10 @@ Anche la pagina `/guide/` dell’interfaccia React usa `GuideList magazine`, cos
 
 Le pagine Astro mostrate dentro l’interfaccia React non portano con sé gli stili dei componenti: replica gli stili visibili in `app/src/content.css`. Per `GuideMagazine`, mantieni in `content.css` la prima card in evidenza, le righe laterali a desktop e la disposizione impilata su mobile, così archivio e articoli correlati hanno lo stesso aspetto nella preview app.
 
+## FAQ condivise tra home e guide (2.1.8)
+
+`ArticlePage.astro` usa `FaqAccordion`, lo stesso elemento riutilizzato nelle FAQ della home e nelle pagine attrazione. Mantieni un unico riquadro con separatori interni; le risposte sono chiuse all’apertura e si espandono con il controllo nativo, senza JavaScript. `app/src/content.css` deve conservarne la stessa presentazione quando le pagine Astro vengono mostrate nell’interfaccia React. Non usare `PortableQaList` o CSS FAQ locali negli articoli.
+
 ## Scheda del tour in finestra (2.1.0)
 
 Nell’interfaccia «tipo app» **ogni card deve aprire la scheda in finestra**: compila `tourSheets` per tutti i tour del catalogo. Ricava `description`, `included`, `meeting` e `know` dagli annunci del sito (JSON del catalogo), in breve e in tutte le lingue; se un annuncio si contraddice, ometti il dato. `advice` («Il mio consiglio») si scrive solo se è davvero un consiglio della guida: mai metterci il testo dell’operatore. Controlla che il numero di schede coincida con quello dei tour.
@@ -132,9 +136,9 @@ Regole valide per tutti i siti:
 
 `SiteHeader` accetta `operatorsHref`: se il sito ha una pagina di confronto degli operatori, passala in **tutte** le pagine, nella stessa lingua. La voce compare nel menu desktop e nella barra mobile. Non passarla se la pagina non esiste.
 
-## Novità 1.23.0: stesse domande in home e nelle pagine attrazione
+## Novità 1.23.0: domande condivise tra home e pagine attrazione
 
-**Regola attuale:** le domande frequenti della home usano `FaqAccordion`, lo stesso elemento delle pagine attrazione. Non usare `PortableSection` + `PortableQaList` in home e non aggiungere CSS locale.
+**Regola attuale:** le domande frequenti della home e delle pagine attrazione usano `FaqAccordion`; dalla versione 2.1.8 lo usano anche gli articoli guida. Non usare `PortableSection` + `PortableQaList` in home o guide e non aggiungere CSS locale.
 
 ```astro
 import FaqAccordion from "@workspace/landing-ui/FaqAccordion.astro";
@@ -907,7 +911,7 @@ Vale per ogni guida o articolo, in IT e EN. Usare i componenti condivisi: niente
 
 1. **Titolo (un solo H1), risposta breve, data di verifica e indice** numerato con ancore descrittive.
 2. **Testo**, con le fonti collegate dentro il paragrafo che sostengono (al massimo un link esterno per paragrafo, nessuna sezione «Fonti» a parte).
-3. **Domande frequenti** aperte (`PortableQaList`), coerenti con il JSON-LD `FAQPage`.
+3. **Domande frequenti** con `FaqAccordion`, lo stesso elemento della home; le risposte partono chiuse e si aprono al tocco. Mantieni il JSON-LD `FAQPage` allineato alle domande e risposte visibili.
 4. **Altre guide** (`GuideMagazine`), con foto e senza l’articolo corrente.
 5. **Banner CTA** (`FinalActivityCta`), ultimo contenuto prima del footer. Il link è HTTPS e tracciato e porta al tour più recensito tra quelli pertinenti all’articolo; nessun nome di piattaforma o partner nel testo.
 
@@ -933,7 +937,7 @@ Regole obbligatorie:
 - **Archivio:** tutte le guide in un’unica griglia, senza titoli di categoria. Ogni guida ha una foto propria, pertinente e non ripetuta nell’archivio.
 - **Foto nelle sezioni:** solo se mostrano davvero il luogo o l’attività; altrimenti la sezione resta senza. La didascalia indica autore, licenza e fonte, oppure il tour di provenienza (link `sponsored`).
 
-Controlli QA: ordine FAQ → altre guide → banner, tutte le domande aperte, link del banner tracciato, ogni ancora con una destinazione.
+Controlli QA: ordine FAQ → altre guide → banner, tutte le domande chiuse all’apertura e attivabili, link del banner tracciato, ogni ancora con una destinazione.
 
 ### Voce delle guide e riquadri consiglio
 
