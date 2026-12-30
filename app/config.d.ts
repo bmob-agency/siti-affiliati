@@ -17,6 +17,8 @@ export interface SiteConfig {
   catalogCrumb: Pair;
   savedTitle: Pair;
   footerLink: Pair;
+  /** Pagina «come arrivare senza auto» verso un porto: riquadro in home e collegamento nella scheda dei tour che partono da lì. */
+  transit?: { departure: string; path: Pair; title: Pair; note: Pair };
   /** Indirizzi delle pagine fisse, con barra finale. */
   routes: { catalog: Pair; prices: Pair; attractions?: Pair; operators: Pair; guides: Pair };
   /** Filtro → pagina dedicata, se il sito ce l’ha (es. tramonto, vela, partenza-stintino). */

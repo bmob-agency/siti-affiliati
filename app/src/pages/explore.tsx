@@ -630,6 +630,18 @@ export function Explore({ view, onOpenFinder, catalogPage = false }: { view: Vie
       {shortcuts}
       {!home && dialog}
 
+      {home && config.transit && (
+        <div className="mt-6 rounded-3xl bg-card px-4 shadow-soft">
+          <Row
+            href={route(config.transit.path)}
+            badge={null}
+            title={pick(config.transit.title)}
+            note={pick(config.transit.note)}
+            testId="link-transit"
+          />
+        </div>
+      )}
+
       <div className="mt-8 md:mt-12">
         {home ? (
           <Feed

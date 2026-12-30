@@ -1,4 +1,4 @@
-import config, { pick } from '@/lib/config';
+import config, { pick, route } from '@/lib/config';
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, MapPin, X } from 'lucide-react';
@@ -95,6 +95,11 @@ export function TourSheet({ tour, onClose }: { tour: Tour; onClose: () => void }
             <MapPin aria-hidden className="mt-1 size-4 shrink-0 text-primary" />
             {sheet.meeting}
           </p>
+          {config.transit && (tour.departureKeys ?? [tour.departureKey]).includes(config.transit.departure) && (
+            <a href={route(config.transit.path)} data-testid="link-sheet-transit" className="mt-2 inline-flex min-h-11 items-center font-bold text-accent-foreground underline">
+              {pick(config.transit.title)} →
+            </a>
+          )}
         </div>
         {sheet.know.length > 0 && (
           <div>
