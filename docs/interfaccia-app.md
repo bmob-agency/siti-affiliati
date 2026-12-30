@@ -1,0 +1,32 @@
+# Interfaccia «tipo app» (2.0.0): il modello di riferimento
+
+È l’interfaccia di escursioni-alghero.com, resa condivisa. **È il modello per tutti i siti affiliati.** I componenti Astro restano disponibili per i siti non ancora passati.
+
+Astro resta la fonte di testi, titoli, indirizzi e dati per Google. L’app sostituisce solo il contenuto visibile di ogni pagina.
+
+## Cosa contiene il sito
+
+Una cartella app (copia `templates/app-site/`) con:
+
+| File | Contenuto |
+|---|---|
+| `config.ts` | nome, indirizzi, porti, luoghi, testi e schede del sito (tipo `SiteConfig`, `app/config.d.ts`) |
+| `data/site.json` | `snapshotDate`, `tours`, `places`, `faqs`, `operators`, `guides` (forma usata in `app/src/lib/tours.ts`) |
+| `data/english.json`, `credits.json`, `pages.json` | generati alla build: partono come `{"tours":{},"faqs":[],"operators":[]}`, `{"it":[],"en":[]}`, `{}` |
+| `public/images` | foto dei cerchi, dei luoghi e delle guide |
+
+Nessun testo di una destinazione va nel pacchetto.
+
+## Build
+
+Dalla cartella app, dopo la build Astro:
+
+```bash
+landing-app-build ../sito/dist/public
+```
+
+Copia i testi delle pagine Astro, costruisce l’app, riscrive ogni pagina e controlla titoli, indirizzi, H1, catalogo, dati strutturati e link interni.
+
+## Dipendenze del sito
+
+Le `peerDependencies` facoltative di `package.json` (React, Vite, Tailwind, Leaflet, lucide-react, tw-animate-css, font Albert Sans).
