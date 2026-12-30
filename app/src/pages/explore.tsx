@@ -1,6 +1,6 @@
 import config, { pick, route } from '@/lib/config';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Anchor, ArrowLeft, ArrowRight, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Anchor, ArrowLeft, ArrowRight, MapPin, SlidersHorizontal, X } from 'lucide-react';
 import {
   FaqList,
   GuideList,
@@ -15,7 +15,7 @@ import { FilterDialog } from '@/components/filter-dialog';
 import { TourCard, TourTile } from '@/components/tour-card';
 import { CatalogEditorial } from '@/components/catalog-editorial';
 import { usePageData } from '@/pages/content';
-import { toFilter, toFilterSelection, toSearch, type View } from '@/hooks/use-view';
+import { toFilter, toFilterSelection, type View } from '@/hooks/use-view';
 import {
   countTours,
   departures,
@@ -34,115 +34,6 @@ import {
   type Tour,
 } from '@/lib/tours';
 import { homeHref, page, t as tr } from '@/lib/lang';
-
-function SearchBar({ query, catalogPage = false }: { query: string; catalogPage?: boolean }) {
-  const [text, setText] = useState(query);
-  const [open, setOpen] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  useEffect(() => setText(query), [query]);
-
-  const close = () => {
-    setOpen(false);
-    input.current?.blur();
-  };
-  const submit = () => {
-    const value = text.trim();
-    if (value && !catalogPage) {
-      window.location.assign(`${route(config.routes.catalog)}${toSearch(value)}`);
-    } else {
-      window.location.hash = value ? toSearch(value) : '#esplora';
-    }
-    close();
-  };
-  const found = text.trim() ? searchTours(text).length : 0;
-
-  return (
-    <form
-      role="search"
-      className="relative z-20"
-      onSubmit={(e) => {
-        e.preventDefault();
-        submit();
-      }}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') setOpen(false);
-      }}
-    >
-      <Search
-        aria-hidden
-        className="pointer-events-none absolute left-5 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground"
-      />
-      <input
-        ref={input}
-        type="search"
-        enterKeyHint="search"
-        autoComplete="off"
-        aria-label={tr('Cerca un’escursione', 'Search boat tours')}
-        placeholder={tr('Cerca per barca, esperienza o luogo', 'Search by boat, experience or place')}
-        data-testid="input-search"
-        value={text}
-        onFocus={() => setOpen(true)}
-        onChange={(e) => {
-          setText(e.target.value);
-          setOpen(true);
-        }}
-        className={`${catalogPage ? 'h-11' : 'h-14'} w-full rounded-full bg-card pl-12 pr-12 text-base shadow-soft placeholder:text-muted-foreground`}
-      />
-      {text && (
-        <button
-          type="button"
-          aria-label={tr('Cancella la ricerca', 'Clear search')}
-          data-testid="button-clear-search"
-          onClick={() => {
-            setText('');
-            if (query) window.location.hash = '#esplora';
-            input.current?.focus();
-          }}
-          className={`absolute right-1.5 grid size-11 place-items-center rounded-full ${catalogPage ? 'top-0' : 'top-1.5'}`}
-        >
-          <X aria-hidden className="size-4" />
-        </button>
-      )}
-      {open && (
-        <div
-          onMouseDown={(e) => e.preventDefault()}
-          className="absolute inset-x-0 top-full mt-2 rounded-3xl bg-card p-4 shadow-pin"
-        >
-          {text.trim() ? (
-            <button
-              type="submit"
-              data-testid="button-submit-search"
-              className="flex min-h-11 w-full items-center justify-between gap-3 text-left font-bold"
-            >
-              {found ? `${tr('Vedi', 'See')} ${countTours(found)}` : tr('Nessun risultato per ora', 'No results yet')}
-              <ArrowRight aria-hidden className="size-4 text-primary" />
-            </button>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              {['tramonto', 'mezza-giornata', 'giornata-intera'].map((key) => (
-                <a
-                  key={key}
-                  href={toFilter(key)}
-                  onClick={close}
-                  data-testid={`link-suggestion-${key}`}
-                  className="flex min-h-11 items-center rounded-full bg-accent px-4 text-[15px] font-semibold text-accent-foreground"
-                >
-                  {findFilter(key)?.title}
-                </a>
-              ))}
-            </div>
-          )}
-          <p className="mt-2 text-sm text-muted-foreground">
-            {tr('Puoi scrivere anche “pranzo”, “catamarano” o un luogo. Le date libere sono nella pagina di ogni tour.', 'You can also type “lunch”, “catamaran” or a place. Available dates are on each tour page.')}
-          </p>
-        </div>
-      )}
-    </form>
-  );
-}
 
 function FinderCard({ onOpen }: { onOpen: () => void }) {
   return (
@@ -262,7 +153,7 @@ function Results({ list, title, subtitle, own = false, showBack = own, backHref 
         <div className="rounded-3xl bg-card p-7 shadow-soft">
           <p className="text-lg font-bold">{tr('Qui non abbiamo trovato niente.', 'We found nothing here.')}</p>
           <p className="mt-1 text-muted-foreground">
-            {tr('Prova una parola sola, come “tramonto” o “vela”. Le date non si possono cercare qui: quelle libere sono nella pagina di ogni tour.', 'Try a single word, such as “sunset” or “sailing”. You cannot search by date here: availability is on each tour page.')}
+            {tr('Prova a cambiare i filtri oppure guarda tutte le escursioni.', 'Try changing the filters or view all boat tours.')}
           </p>
           <a
             href={toFilter('tutte')}
@@ -331,10 +222,8 @@ function CoastSketch() {
 
 function Feed({
   onOpenFinder,
-  onOpenFilters,
 }: {
   onOpenFinder: () => void;
-  onOpenFilters: () => void;
 }) {
   const kinds = config.kinds.map((k) => ({ ...k, title: pick(k.title) }));
   const prices = [
@@ -559,32 +448,34 @@ export function Explore({ view, onOpenFinder, catalogPage = false }: { view: Vie
         })}
       </nav>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded={filtersOpen}
-          data-testid="button-open-filters"
-          onClick={() => setFiltersOpen(true)}
-          className={`press inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[15px] font-bold ${selected.length ? 'border-primary bg-accent text-accent-foreground' : 'border-border bg-card'}`}
-        >
-          <SlidersHorizontal aria-hidden className="size-4" />
-          {tr('Filtri', 'Filters')}
-          {selected.length > 0 && (
-            <span className="grid size-6 place-items-center rounded-full bg-accent-foreground text-xs text-background">
-              {selected.length}
-            </span>
-          )}
-        </button>
-        {selected.map((key) => {
-          const choice = findFilter(key);
-          return choice ? (
-            <span key={key} className="rounded-full bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground">
-              {choice.label}
-            </span>
-          ) : null;
-        })}
-      </div>
+      {!home && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={filtersOpen}
+            data-testid="button-open-filters"
+            onClick={() => setFiltersOpen(true)}
+            className={`press inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[15px] font-bold ${selected.length ? 'border-primary bg-accent text-accent-foreground' : 'border-border bg-card'}`}
+          >
+            <SlidersHorizontal aria-hidden className="size-4" />
+            {tr('Filtri', 'Filters')}
+            {selected.length > 0 && (
+              <span className="grid size-6 place-items-center rounded-full bg-accent-foreground text-xs text-background">
+                {selected.length}
+              </span>
+            )}
+          </button>
+          {selected.map((key) => {
+            const choice = findFilter(key);
+            return choice ? (
+              <span key={key} className="rounded-full bg-accent px-3 py-2 text-sm font-semibold text-accent-foreground">
+                {choice.label}
+              </span>
+            ) : null;
+          })}
+        </div>
+      )}
     </>
   );
 
@@ -628,59 +519,54 @@ export function Explore({ view, onOpenFinder, catalogPage = false }: { view: Vie
           title={catalogTitle}
           subtitle={summary}
         >
-          <div className="md:flex md:items-center md:gap-3">
-            <div className="md:w-[23rem] md:shrink-0">
-              <SearchBar query={query} catalogPage />
-            </div>
-            <div className="mt-2 flex min-w-0 flex-1 items-center gap-2 md:mt-0" data-testid="catalog-filter-row">
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                aria-expanded={filtersOpen}
-                data-testid="button-open-filters"
-                onClick={() => setFiltersOpen(true)}
-                aria-label={tr('Filtri', 'Filters')}
-                className={`press relative grid size-9 shrink-0 place-items-center rounded-full border ${selected.length ? 'border-primary bg-accent text-accent-foreground' : 'border-border bg-card'}`}
-              >
-                <SlidersHorizontal aria-hidden className="size-4" />
-                {selected.length > 0 && (
-                  <span data-testid="filter-count-badge" className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-accent-foreground text-[10px] text-background">
-                    {selected.length}
-                  </span>
-                )}
-              </button>
-              <nav
-                aria-label={tr('Filtra per partenza', 'Filter by departure')}
-                data-testid="catalog-departures"
-                className="swipe min-w-0 flex-1 gap-2 py-1"
-              >
-                {departureGroup?.options.map((option) => {
-                  const on = selected.includes(option.key);
-                  const unavailable = !on && toursForFilters([...selected, option.key], searchBase).length === 0;
-                  return (
-                    <button
-                      key={option.key}
-                      type="button"
-                      aria-pressed={on}
-                      disabled={unavailable}
-                      aria-disabled={unavailable}
-                      data-testid={`button-catalog-departure-${option.key}`}
-                      onClick={() => {
-                        const next = on
-                          ? selected.filter((key) => key !== option.key)
-                          : [...selected, option.key];
-                        window.location.hash = next.length || query ? toFilterSelection(next, query) : '';
-                      }}
-                      className={`press min-h-9 shrink-0 rounded-full border px-3 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${on ? 'border-foreground bg-secondary text-secondary-foreground' : 'border-border bg-card'}`}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-            {dialog}
+          <div className="mt-2 flex min-w-0 items-center gap-2 md:mt-0" data-testid="catalog-filter-row">
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-expanded={filtersOpen}
+              data-testid="button-open-filters"
+              onClick={() => setFiltersOpen(true)}
+              aria-label={tr('Filtri', 'Filters')}
+              className={`press relative grid size-9 shrink-0 place-items-center rounded-full border ${selected.length ? 'border-primary bg-accent text-accent-foreground' : 'border-border bg-card'}`}
+            >
+              <SlidersHorizontal aria-hidden className="size-4" />
+              {selected.length > 0 && (
+                <span data-testid="filter-count-badge" className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-accent-foreground text-[10px] text-background">
+                  {selected.length}
+                </span>
+              )}
+            </button>
+            <nav
+              aria-label={tr('Filtra per partenza', 'Filter by departure')}
+              data-testid="catalog-departures"
+              className="swipe min-w-0 flex-1 gap-2 py-1"
+            >
+              {departureGroup?.options.map((option) => {
+                const on = selected.includes(option.key);
+                const unavailable = !on && toursForFilters([...selected, option.key], searchBase).length === 0;
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    aria-pressed={on}
+                    disabled={unavailable}
+                    aria-disabled={unavailable}
+                    data-testid={`button-catalog-departure-${option.key}`}
+                    onClick={() => {
+                      const next = on
+                        ? selected.filter((key) => key !== option.key)
+                        : [...selected, option.key];
+                      window.location.hash = next.length || query ? toFilterSelection(next, query) : '';
+                    }}
+                    className={`press min-h-9 shrink-0 rounded-full border px-3 text-[13px] font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${on ? 'border-foreground bg-secondary text-secondary-foreground' : 'border-border bg-card'}`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </nav>
           </div>
+          {dialog}
         </Results>
         <CatalogEditorial />
         {catalogData?.catalogIntroHtml && (
@@ -736,24 +622,20 @@ export function Explore({ view, onOpenFinder, catalogPage = false }: { view: Vie
           {pick(config.homeTitle)}{' '}
           <span className="text-primary">{pick(config.homeTitleAccent)}</span>
         </h1>
-        <div className={home ? 'lg:grid lg:grid-cols-[1.4fr_1fr] lg:items-center lg:gap-4' : 'lg:max-w-2xl'}>
-          <SearchBar query={query} />
-          {home && (
-            <div className="hidden lg:block">
-              <FinderCard onOpen={onOpenFinder} />
-            </div>
-          )}
-        </div>
+        {home && (
+          <div className="hidden max-w-md lg:block">
+            <FinderCard onOpen={onOpenFinder} />
+          </div>
+        )}
       </header>
 
       {shortcuts}
-      {dialog}
+      {!home && dialog}
 
       <div className="mt-8 md:mt-12">
         {home ? (
           <Feed
             onOpenFinder={onOpenFinder}
-            onOpenFilters={() => setFiltersOpen(true)}
           />
         ) : query ? (
           <Results key={query} list={activeTours} title={`“${query}”`} />
