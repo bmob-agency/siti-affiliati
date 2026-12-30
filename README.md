@@ -655,7 +655,7 @@ Senza le nuove proprietà i siti esistenti restano invariati.
 
 ## Larghezza del testo (obbligatoria)
 
-**Titoli e paragrafi occupano tutta la larghezza del loro contenitore, allineati a filtri, card e tabelle.** Vale per home, pagine dei tour, guide, articoli, FAQ e crediti.
+**Titoli e paragrafi occupano tutta la larghezza del loro contenitore, allineati a filtri, card e tabelle.** Vale per home, pagine dei tour, guide, articoli, FAQ e crediti. Nelle pagine delle guide è il contenitore a essere più stretto (920 px, vedi le regole delle guide), non il singolo testo.
 
 - Vietato `max-width` (o `max-inline-size`) in `ch`, `px` o `rem` su `h1`, `h2`, `h3`, `p`, introduzioni e intestazioni di pagina, anche nel CSS locale del sito.
 - Vietato `text-wrap: balance` sui titoli di pagina, perché lascia righe corte.
@@ -901,7 +901,7 @@ La pagina «Guide» usa `GuideHub.astro` (`title`, `intro`, `items`).
 
 Regole obbligatorie:
 
-- **Larghezza:** il corpo dell’articolo è centrato e largo come «Altre guide» e il banner finale (920 px). Il sito non deve sovrascrivere la larghezza di `.article`.
+- **Larghezza (obbligatoria):** nella pagina di una guida tutto il contenitore è centrato e largo al massimo **920 px**, più stretto del resto del sito (catalogo, home e archivio guide restano larghi): percorso, titolo, foto, indice, testo, tour, FAQ, «Altre guide» e banner finale. Vale per le pagine Astro e per l’interfaccia «tipo app». Il sito non deve sovrascrivere questa larghezza. Dentro il contenitore, titoli e paragrafi lo occupano per intero.
 - **Archivio:** tutte le guide in un’unica griglia, senza titoli di categoria. Ogni guida ha una foto propria, pertinente e non ripetuta nell’archivio.
 - **Foto nelle sezioni:** solo se mostrano davvero il luogo o l’attività; altrimenti la sezione resta senza. La didascalia indica autore, licenza e fonte, oppure il tour di provenienza (link `sponsored`).
 

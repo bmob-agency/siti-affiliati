@@ -257,3 +257,6 @@
 .content div.wrap > * + h2 { margin-top: 2.25rem; }
 .content .operator-list + section { margin-top: 2.25rem; }
 .content article.article { gap: 2.25rem; }
+
+/* Guide: contenitore più stretto del resto del sito, come `ArticlePage.astro` (920 px). */
+.content:has(> article.article) { max-width: 920px; margin-inline: auto; }
