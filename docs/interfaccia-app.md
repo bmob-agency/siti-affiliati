@@ -17,6 +17,10 @@ Una cartella app (copia `templates/app-site/`) con:
 
 Nessun testo di una destinazione va nel pacchetto.
 
+## Larghezza delle guide (obbligatoria)
+
+La pagina di una guida ha tutto il contenitore centrato, largo al massimo **920 px**: percorso, titolo, foto, indice, testo, tour, FAQ e guide collegate. Catalogo, home e archivio guide restano larghi. La regola è in `app/src/content.css` (`.content:has(> article.article)`): i siti non la sovrascrivono. Dentro il contenitore, titoli e paragrafi lo occupano per intero.
+
 ## Build
 
 Dalla cartella app, dopo la build Astro:
