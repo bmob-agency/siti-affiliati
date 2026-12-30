@@ -10,6 +10,10 @@ Segui **[docs/interfaccia-app.md](docs/interfaccia-app.md)**. Le sezioni sotto r
 
 Parti da **[docs/allineare-un-sito.md](docs/allineare-un-sito.md)**: procedura unica, controlli e richiesta pronta da incollare. In caso di conflitto con una vecchia nota di versione, vale la guida più recente.
 
+## Scheda del tour in finestra (2.1.0)
+
+Nell’interfaccia «tipo app» **ogni card deve aprire la scheda in finestra**: compila `tourSheets` per tutti i tour del catalogo. Ricava `description`, `included`, `meeting` e `know` dagli annunci del sito (JSON del catalogo), in breve e in tutte le lingue; se un annuncio si contraddice, ometti il dato. `advice` («Il mio consiglio») si scrive solo se è davvero un consiglio della guida: mai metterci il testo dell’operatore. Controlla che il numero di schede coincida con quello dei tour.
+
 ## Pagine compatte
 
 Home senza foto grande, titolo e filtri in alto, date ed etichette leggibili: **[docs/pagine-compatte.md](docs/pagine-compatte.md)**.

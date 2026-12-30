@@ -93,7 +93,7 @@ export function Price({ tour, compactMobile = false }: { tour: Tour; compactMobi
   );
 }
 
-/** Tutta la scheda è toccabile: per i tour in prova apre la scheda sul sito, per gli altri GetYourGuide. */
+/** Tutta la scheda è toccabile: apre la scheda sul sito; senza dati della scheda va a GetYourGuide. */
 function TourLink({ tour }: { tour: Tour }) {
   const [open, setOpen] = useState(false);
   const sheet = tour.id in sheets;
