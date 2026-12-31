@@ -1,6 +1,8 @@
 /* Le pagine copiate dal sito, vestite come l'app. */
 .content { display: flex; flex-direction: column; gap: 2.25rem; line-height: 1.6; overflow-wrap: break-word; }
 .content > *, .content section, .content .wrap, .content li, .content article, .content div { min-width: 0; }
+/* I widget con menu esterni devono poter dipingere sopra la sezione successiva. */
+.content [data-overlay-host] { position: relative; z-index: 1; overflow: visible; }
 .content img:not(.absolute) { max-width: 100%; height: auto; }
 .content :where([id]) { scroll-margin-top: 5.5rem; }
 .content h1 { font-size: 2.1rem; line-height: 1.05; font-weight: 800; letter-spacing: -.03em; margin: 0 0 .75rem; }
@@ -219,6 +221,19 @@
 .content .content-map { height: 20rem; border-radius: 1.5rem; overflow: hidden; }
 .content .content-map .pin-dot { background: hsl(var(--primary)); width: 18px; height: 18px; left: -9px; top: -9px; }
 .content .content-map a { color: hsl(var(--accent-foreground)); }
+
+/* Hero per le pagine con ricerca di collegamenti: neutra, senza foto o fasce di colore. */
+.content > .transit-search-hero > .transit-search-hero__inner { padding-right: 0; }
+.content .transit-search-hero { position: relative; padding-block: clamp(2rem, 6vw, 4rem); }
+.content .transit-search-hero__inner { display: grid; gap: clamp(1.25rem, 3vw, 2rem); }
+.content .transit-search-hero__copy { width: 100%; }
+.content .transit-search-hero h1 { width: 100%; margin: 0; font-size: clamp(2.15rem, 5vw, 3.5rem); line-height: 1.08; letter-spacing: -.035em; }
+.content .transit-search-hero__intro { width: 100%; max-width: none; margin: .75rem 0 0; color: hsl(var(--muted-foreground)); font-size: clamp(1.05rem, 2vw, 1.2rem); line-height: 1.55; }
+.content .transit-search-hero__panel { position: relative; z-index: 1; width: min(100%, 960px); padding: clamp(.75rem, 2.5vw, 1.5rem); overflow: visible; border: 1px solid hsl(var(--border)); border-radius: clamp(1rem, 2.5vw, 1.5rem); background: hsl(var(--card)); box-shadow: var(--shadow-soft); }
+.content .transit-search-hero__panel > * { display: block; width: 100%; }
+.content .transit-search-hero__breadcrumbs { margin-top: -.5rem; color: hsl(var(--muted-foreground)); font-size: .875rem; }
+.content .transit-search-hero__breadcrumbs a { color: hsl(var(--accent-foreground)); text-decoration: none; }
+.content .transit-search-hero__breadcrumbs a:hover, .content .transit-search-hero__breadcrumbs a:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
 
 /* Prezzi */
 .content .prices > .section-shell { display: flex; flex-direction: column; gap: 1.25rem; }
