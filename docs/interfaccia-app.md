@@ -42,3 +42,5 @@ Le `peerDependencies` facoltative di `package.json` (React, Vite, Tailwind, Leaf
 ## Arrivare senza auto (facoltativo)
 
 Se una tratta del widget di Sardegna senza auto serve un porto del sito, merita una pagina dedicata con la ricerca in alto, non un paragrafo in una guida. In `config.ts` l’opzione `transit` (porto, indirizzo, titolo, nota) aggiunge il riquadro in home e il collegamento nella scheda dei tour che partono da quel porto.
+
+Per la pagina dedicata usa `TransitSearchHero.astro`: titolo, introduzione e widget sono l’apertura della pagina; i breadcrumb sono facoltativi e, se usati, compaiono sotto il widget. Non aggiungere una foto hero o un colore di sfondo estraneo al sito. La guida completa e i vincoli sulle raccomandazioni sono in [docs/pagina-trasporto-senza-auto.md](pagina-trasporto-senza-auto.md).

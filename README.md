@@ -72,6 +72,10 @@ pnpm add "@workspace/landing-ui@github:bmob-agency/siti-affiliati"
 
 Poi segui docs/allineare-un-sito.md.
 
+## Novità 2.1.11: pagina di trasporto pubblico
+
+`TransitSearchHero.astro` offre una hero riutilizzabile per le pagine di ricerca di autobus, treni o altri collegamenti pubblici: titolo, introduzione, pannello neutro con widget e breadcrumb facoltativi sotto la ricerca. L’host gestisce i menu e i calendari a comparsa; `app/src/content.css` conserva lo stesso layout nelle pagine copiate nell’interfaccia React. Per la struttura editoriale e i controlli obbligatori, seguire **[docs/pagina-trasporto-senza-auto.md](docs/pagina-trasporto-senza-auto.md)**.
+
 ## Novità 1.30.0: modello condiviso per home, catalogo e prezzi
 
 `PriceReport` può renderizzare il confronto completo dei tour nella pagina prezzi, con conteggio dinamico e nota sulla data di verifica. `TourFilterControls` supporta la ricerca; il pannello mantiene le pills, disattiva le combinazioni senza risultati e non ripete i nomi dei filtri selezionati sotto la barra. Le card mobile riempiono l’area immagine e il footer usa gruppi compatti di link.
@@ -883,6 +887,7 @@ import ViatorAvailabilitySearch from "@workspace/landing-ui/ViatorAvailabilitySe
 
 - `SourceLinks.astro` (elenco "Tutti i tour" con link GYG, prima del footer)
 - `PortableHero.astro` (H1 SEO, risposta diretta, slot CTA)
+- `TransitSearchHero.astro` (apertura riutilizzabile per pagine di ricerca del trasporto pubblico)
 - `DestinationContext.astro` (card in formato storia e mappa neutra SVG facoltativa; fascia di dati e foto panoramica restano per compatibilità con siti esistenti, non nel template predefinito)
 - `DestinationSights.astro`, `CoastalRouteMap.astro`, `DepartureLocations.astro`, `TourMeetingPointMap.astro`, `AvailabilityGrid.astro`, `TourFilterBar.astro`, `TourFilterControls.astro`, `TourFilterGroup.astro`, `TourTypeCards.astro`, `GuideMagazine.astro`, `ViatorAvailabilitySearch.astro`, `StaticExperienceCard.astro`, `StaticExperienceGrid.astro`, `StickyTourCta.astro`, `TourComparisonTable.astro`, `FinalActivityCta.astro`, `GuideNavigation.astro`, `HeaderTourLink.astro`, `OperatorLinks.astro`, `PlanningSections.astro`, `PlanningIcon.astro`, `PortableCard.astro`, `PortableQaList.astro`, `PortableSection.astro`, `QuickChoice.astro`
 - Stili condivisi: `styles/fonts.css`, `styles/portable.css`, `styles/guide-index.css`, `styles/site-shell.css`, `styles/experience-cards.css`
