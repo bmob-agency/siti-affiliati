@@ -21,6 +21,10 @@ Nessun testo di una destinazione va nel pacchetto.
 
 La pagina di una guida ha tutto il contenitore centrato, largo al massimo **920 px**: percorso, titolo, foto, indice, testo, tour, FAQ e guide collegate. Catalogo, home e archivio guide restano larghi. La regola è in `app/src/content.css` (`.content:has(> article.article)`): i siti non la sovrascrivono. Dentro il contenitore, titoli e paragrafi lo occupano per intero.
 
+## Widget con menu, datepicker e popover
+
+Nel markup Astro aggiungi `data-overlay-host` al contenitore più vicino che racchiude il widget interattivo. La regola condivisa è in `app/src/content.css`: mantiene il contenitore posizionato, non ritaglia il popover e lo mette davanti al contenuto che segue. Non applicare `overflow: hidden`, `overflow: clip` o `overflow: auto` al contenitore o a un suo antenato. Se serve ritagliare angoli o immagini, sposta quel clipping su un elemento interno che non contiene il widget. I dettagli di stacking, Shadow DOM e verifica sono in [docs/widget-popovers.md](widget-popovers.md).
+
 ## Build
 
 Dalla cartella app, dopo la build Astro:

@@ -36,6 +36,10 @@ Le pagine Astro mostrate dentro l’interfaccia React non portano con sé gli st
 
 `ArticlePage.astro` usa `FaqAccordion`, lo stesso elemento riutilizzato nelle FAQ della home e nelle pagine attrazione. Mantieni un unico riquadro con separatori interni; le risposte sono chiuse all’apertura e si espandono con il controllo nativo, senza JavaScript. `app/src/content.css` deve conservarne la stessa presentazione quando le pagine Astro vengono mostrate nell’interfaccia React. Non usare `PortableQaList` o CSS FAQ locali negli articoli.
 
+## Overlay e widget a comparsa (2.1.10)
+
+Nel contenuto dell’interfaccia app, marca con `data-overlay-host` il contenitore più vicino che deve lasciare uscire un menu, un calendario o un altro popover. Il template gli applica `position: relative`, `z-index: 1` e `overflow: visible`, così il popover può sovrapporsi alla sezione successiva senza essere tagliato. Non usare `overflow: hidden`, `clip` o `auto` sul contenitore o sui suoi antenati. Per la procedura completa, i casi con Shadow DOM e i controlli desktop/mobile, segui **[docs/widget-popovers.md](docs/widget-popovers.md)**.
+
 ## Scheda del tour in finestra (2.1.0)
 
 Nell’interfaccia «tipo app» **ogni card deve aprire la scheda in finestra**: compila `tourSheets` per tutti i tour del catalogo. Ricava `description`, `included`, `meeting` e `know` dagli annunci del sito (JSON del catalogo), in breve e in tutte le lingue; se un annuncio si contraddice, ometti il dato. `advice` («Il mio consiglio») si scrive solo se è davvero un consiglio della guida: mai metterci il testo dell’operatore. Controlla che il numero di schede coincida con quello dei tour.
