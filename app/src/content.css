@@ -229,7 +229,7 @@
 .content .transit-search-hero__copy { width: 100%; }
 .content .transit-search-hero h1 { width: 100%; margin: 0; font-size: clamp(2.15rem, 5vw, 3.5rem); line-height: 1.08; letter-spacing: -.035em; }
 .content .transit-search-hero__intro { width: 100%; max-width: none; margin: .75rem 0 0; color: hsl(var(--muted-foreground)); font-size: clamp(1.05rem, 2vw, 1.2rem); line-height: 1.55; }
-.content .transit-search-hero__panel { position: relative; z-index: 1; width: min(100%, 960px); padding: clamp(.75rem, 2.5vw, 1.5rem); overflow: visible; border: 1px solid hsl(var(--border)); border-radius: clamp(1rem, 2.5vw, 1.5rem); background: hsl(var(--card)); box-shadow: var(--shadow-soft); }
+.content .transit-search-hero__panel { position: relative; z-index: 1; width: min(100%, 560px); padding: clamp(.75rem, 2.5vw, 1.5rem); overflow: visible; border: 1px solid hsl(var(--border)); border-radius: clamp(1rem, 2.5vw, 1.5rem); background: hsl(var(--card)); box-shadow: var(--shadow-soft); }
 .content .transit-search-hero__panel > * { display: block; width: 100%; }
 .content .transit-search-hero__breadcrumbs { margin-top: -.5rem; color: hsl(var(--muted-foreground)); font-size: .875rem; }
 .content .transit-search-hero__breadcrumbs a { color: hsl(var(--accent-foreground)); text-decoration: none; }
