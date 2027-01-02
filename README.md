@@ -36,6 +36,8 @@ Le pagine Astro mostrate dentro l’interfaccia React non portano con sé gli st
 
 `ArticlePage.astro` usa `FaqAccordion`, lo stesso elemento riutilizzato nelle FAQ della home e nelle pagine attrazione. Mantieni un unico riquadro con separatori interni; le risposte sono chiuse all’apertura e si espandono con il controllo nativo, senza JavaScript. `app/src/content.css` deve conservarne la stessa presentazione quando le pagine Astro vengono mostrate nell’interfaccia React. Non usare `PortableQaList` o CSS FAQ locali negli articoli.
 
+Nelle pagine React usa `FaqAccordionReact` (`@workspace/landing-ui/FaqAccordionReact`). Il componente condivide il parser dei link e lo stesso foglio di stile con `FaqAccordion.astro`; il comportamento resta basato su `<details>` nativo.
+
 ## Scheda del tour in finestra (2.1.0)
 
 Nell’interfaccia «tipo app» **ogni card deve aprire la scheda in finestra**: compila `tourSheets` per tutti i tour del catalogo. Ricava `description`, `included`, `meeting` e `know` dagli annunci del sito (JSON del catalogo), in breve e in tutte le lingue; se un annuncio si contraddice, ometti il dato. `advice` («Il mio consiglio») si scrive solo se è davvero un consiglio della guida: mai metterci il testo dell’operatore. Controlla che il numero di schede coincida con quello dei tour.
