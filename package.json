@@ -61,6 +61,7 @@
     "./AttractionDirectory.astro": "./src/components/AttractionDirectory.astro",
     "./app/vite": "./app/vite.mjs",
     "./app/main": "./app/src/main.tsx",
+    "./app/mobile-navigation": "./app/src/components/mobile-navigation.tsx",
     "./app/entry-server": "./app/src/entry-server.tsx",
     "./app/config": "./app/config.d.ts"
   },
@@ -86,7 +87,7 @@
     "README.md"
   ],
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --import tsx --test tests/*.test.mjs"
   },
   "repository": {
     "type": "git",
@@ -98,8 +99,15 @@
     "node-html-parser": "^9.0.24"
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
     "@types/leaflet": "^1.9.23",
-    "@types/leaflet.markercluster": "^1.5.6"
+    "@types/leaflet.markercluster": "^1.5.6",
+    "jsdom": "^26.1.0",
+    "lucide-react": "^0.545.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tsx": "^4.20.5"
   },
   "bin": {
     "landing-app-build": "./app/build.mjs"

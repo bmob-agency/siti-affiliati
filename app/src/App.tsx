@@ -1,13 +1,13 @@
 import config, { pick, route } from '@/lib/config';
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Heart, Map, Menu as MenuIcon, Search } from "lucide-react";
+import { MobileNavigation } from "@/components/mobile-navigation";
 import { Footer } from "@/components/bits";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { Finder } from "@/components/finder";
 import { Menu } from "@/components/menu";
 import { useSaved } from "@/hooks/use-saved";
 import { useLocation, useView } from "@/hooks/use-view";
-import { base, homeHref, isEnglish, page, t as tr } from "@/lib/lang";
+import { base, homeHref, isEnglish, t as tr } from "@/lib/lang";
 import pages from "@/data/pages.json";
 import { Content } from "@/pages/content";
 import { Explore } from "@/pages/explore";
@@ -15,122 +15,6 @@ import { Guides } from "@/pages/guides";
 import { Saved } from "@/pages/saved";
 
 const MapView = lazy(() => import("@/pages/map-view"));
-
-const tabs = [
-  { key: "esplora", label: tr("Esplora", "Explore"), Icon: Search },
-  { key: "mappa", label: tr("Mappa", "Map"), Icon: Map },
-  { key: "salvati", label: tr("Salvati", "Saved"), Icon: Heart },
-];
-
-function TabBar({
-  current,
-  alternate,
-  menuOpen,
-  onMenu,
-}: {
-  current: string;
-  alternate: string;
-  menuOpen: boolean;
-  onMenu: () => void;
-}) {
-  const language = (
-    <a
-      href={alternate}
-      data-full
-      data-testid="link-language"
-      aria-label={tr(
-        "Read this page in English",
-        "Leggi la pagina in italiano",
-      )}
-      className="press grid size-11 place-items-center rounded-full bg-card text-sm font-bold shadow-soft"
-    >
-      {isEnglish ? "IT" : "EN"}
-    </a>
-  );
-  const savedCount = useSaved().length;
-  return (
-    <>
-      <nav
-        aria-label={tr("Menu principale", "Main menu")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:bottom-auto md:top-0 md:border-b md:border-t-0 md:pb-0"
-      >
-        <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center md:gap-2 md:px-8">
-          <a
-            href={`${homeHref}#esplora`}
-            data-testid="link-logo"
-            className="mr-auto hidden text-xl font-extrabold tracking-tight md:block"
-          >
-            {config.brand.name}{" "}
-            <span className="text-primary">{pick(config.brand.accent)}</span>
-          </a>
-          {tabs.map(({ key, label, Icon }) => {
-            const on = current === key;
-            const href = key === "esplora"
-              ? route(config.routes.catalog)
-              : `${homeHref}#${key}`;
-            return (
-              <a
-                key={key}
-                href={href}
-                aria-current={on ? "page" : undefined}
-                data-testid={`link-tab-${key}`}
-                onClick={(event) => {
-                  if (key === "esplora" && window.location.pathname === href) {
-                    event.preventDefault();
-                    window.scrollTo({ top: 0 });
-                  } else if (on && key !== "esplora") {
-                    window.scrollTo({ top: 0 });
-                  }
-                }}
-                className={`press flex h-full flex-1 flex-col items-center justify-center gap-1 text-[13px] md:h-11 md:flex-none md:flex-row md:gap-2 md:rounded-full md:px-4 md:text-[15px] ${on ? "font-bold text-accent-foreground md:bg-accent" : "text-muted-foreground"}`}
-              >
-                <span className="relative">
-                  <Icon
-                    aria-hidden
-                    className="size-[22px] md:size-[18px]"
-                    strokeWidth={on ? 2.5 : 2}
-                  />
-                  {key === "salvati" && savedCount > 0 && (
-                    <span
-                      data-testid="text-saved-badge"
-                      className="absolute -right-3 -top-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent-foreground px-1 text-[11px] font-bold text-background"
-                    >
-                      {savedCount}
-                      <span className="sr-only">
-                        {" "}
-                        {tr("gite salvate", "saved tours")}
-                      </span>
-                    </span>
-                  )}
-                </span>
-                {label}
-              </a>
-            );
-          })}
-          <button
-            type="button"
-            onClick={onMenu}
-            aria-haspopup="dialog"
-            aria-expanded={menuOpen}
-            aria-controls="site-menu"
-            data-testid="button-menu"
-            className={`press flex h-full flex-1 flex-col items-center justify-center gap-1 text-[13px] md:h-11 md:flex-none md:flex-row md:gap-2 md:rounded-full md:px-4 md:text-[15px] ${current === "guide" ? "font-bold text-accent-foreground md:bg-accent" : "text-muted-foreground"}`}
-          >
-            <MenuIcon aria-hidden className="size-[22px] md:size-[18px]" />
-            Menu
-          </button>
-          <div className="hidden md:block">{language}</div>
-        </div>
-      </nav>
-      {/* Sul telefono scorre via con la pagina, per non coprire il testo. */}
-      {current !== "mappa" && (
-        <div className="absolute right-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-30 md:hidden">
-          {language}
-        </div>
-      )}
-    </>
-  );
-}
 
 function MapLoading() {
   return (
@@ -154,6 +38,7 @@ function App() {
   const [finderOpen, setFinderOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const isMap = !isContent && view.name === "mappa";
+  const savedCount = useSaved().length;
   const tab = isContent
     ? /guid/.test(path)
       ? "guide"
@@ -176,7 +61,35 @@ function App() {
 
   return (
     <div className="min-h-[100dvh] pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:pt-[4.5rem]">
-      <TabBar current={tab} alternate={alternate} menuOpen={menuOpen} onMenu={() => setMenuOpen(true)} />
+      <MobileNavigation
+        activeItem={tab === "guide" ? "menu" : tab === "mappa" ? "map" : tab === "salvati" ? "saved" : "explore"}
+        navigationLabel={tr("Menu principale", "Main menu")}
+        explore={{ href: route(config.routes.catalog), label: tr("Esplora", "Explore") }}
+        map={{ href: `${homeHref}#mappa`, label: tr("Mappa", "Map") }}
+        language={{
+          href: alternate,
+          label: isEnglish ? "IT" : "EN",
+          ariaLabel: tr("Read this page in English", "Leggi la pagina in italiano"),
+        }}
+        savedHref={`${homeHref}#salvati`}
+        savedLabel={tr("Salvati", "Saved")}
+        savedCount={savedCount}
+        savedCountLabel={tr("gite salvate", "saved tours")}
+        menuLabel="Menu"
+        menuOpen={menuOpen}
+        menuDialogId="site-menu"
+        brand={{ name: config.brand.name, accent: pick(config.brand.accent), href: `${homeHref}#esplora` }}
+        showFloatingLanguage={tab !== "mappa"}
+        onOpenMenu={() => setMenuOpen(true)}
+        onNavigate={(action, event) => {
+          if (action === "explore" && window.location.pathname === route(config.routes.catalog)) {
+            event.preventDefault();
+            window.scrollTo({ top: 0 });
+          } else if ((action === "map" && tab === "mappa") || (action === "saved" && tab === "salvati")) {
+            window.scrollTo({ top: 0 });
+          }
+        }}
+      />
       <ErrorBoundary resetKey={`${location}${view.name}`}>
         {isMap ? (
           <main>
