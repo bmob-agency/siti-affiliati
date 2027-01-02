@@ -1,12 +1,20 @@
 import config, { pick, route } from '@/lib/config';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { toFilter } from '@/hooks/use-view';
 import { homeHref, page, t as tr } from '@/lib/lang';
 import { departures, toursFor } from '@/lib/tours';
 
 /** Menu con tutte le sezioni del sito: si apre dal basso sul telefono, al centro sul computer. */
-export function Menu({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function Menu({
+  open,
+  onClose,
+  returnFocusRef,
+}: {
+  open: boolean;
+  onClose: () => void;
+  returnFocusRef: RefObject<HTMLButtonElement | null>;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -57,7 +65,10 @@ export function Menu({ open, onClose }: { open: boolean; onClose: () => void }) 
       id="site-menu"
       aria-label="Menu"
       data-testid="dialog-menu"
-      onClose={onClose}
+      onClose={() => {
+        onClose();
+        requestAnimationFrame(() => returnFocusRef.current?.focus());
+      }}
       onClick={(e) => {
         // Un tocco fuori dal pannello, o su una voce, lo chiude.
         if (e.target === e.currentTarget || (e.target as Element).closest('a')) onClose();
