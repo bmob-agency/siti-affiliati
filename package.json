@@ -10,6 +10,7 @@
     "./DestinationSights.astro": "./src/components/DestinationSights.astro",
     "./AttractionPageContent.astro": "./src/components/AttractionPageContent.astro",
     "./FaqAccordion.astro": "./src/components/FaqAccordion.astro",
+    "./FaqAccordionReact": "./src/components/FaqAccordionReact.tsx",
     "./faq-links": "./src/components/faq-links.ts",
     "./FinalActivityCta.astro": "./src/components/FinalActivityCta.astro",
     "./GuideNavigation.astro": "./src/components/GuideNavigation.astro",
